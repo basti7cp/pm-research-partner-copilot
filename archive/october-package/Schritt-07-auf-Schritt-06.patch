@@ -1,0 +1,1463 @@
+diff --git a/README.md b/README.md
+index 0a29433e3b1287bf54a2c4d5ae17d1ce93faa4f1..0958d28c89a2aa29645ded52a36eddaaa911caf7 100644
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # Market Research Agent – strukturierter Python-Workflow
+ 
+-Lokaler Implementierungsstand für Schritte 5 und 6. Keine Enterprise-Erprobung und keine neue fachliche Freigabe der Marktbaselines.
++Lokaler Implementierungsstand für Schritte 5 bis 7. Keine Enterprise-Erprobung und keine neue fachliche Freigabe der Marktbaselines.
+ 
+ ## Was jetzt funktioniert
+ 
+@@ -53,3 +53,7 @@ Es wurde nichts auf GitHub gepusht. Vor Übernahme dieses lokalen Änderungssatz
+ Die aktive Steuerung liegt unter `.github/copilot-instructions.md` und `prompts/`. Für den ersten Einsatz: [Bedienanleitung](docs/copilot-operation.md), [Eröffnungsprompt](prompts/start.md), [Abnahmeszenarien](docs/copilot-acceptance.md). Das optionale Agentenprofil heißt PM Research Partner. Der Start funktioniert auch ohne dieses Profil über die manuelle Vorlage.
+ 
+ Routing wird anhand des Registers durch den Agenten vorgenommen; ein automatischer natürlichsprachlicher Python-Router ist nicht implementiert. Die neuen Dateien sind lokal vorbereitet, nicht im Enterprise-Tenant getestet. Herkunft und bewusste Grenzen: [Migration Schritt 6](docs/step6-migration.md).
++
++## Gesamtprüfung (Schritt 7)
++
++Die lokale Vorprüfung einschließlich gezielter Fehlerkorrekturen ist im [Prüfbericht](docs/step7-preflight-report.md) dokumentiert. [Prüflauf](qa/step7/README.md) und Regressionstests sind wiederholbar. Diese Prüfung ersetzt weder echte Quellenrecherche noch den Copilot-Enterprise-Test.
+diff --git a/docs/implementation-notes.md b/docs/implementation-notes.md
+index 5ec976c423605280d7fd0e490b16eb4830ba3ea8..51bcaf922245e3cdcd8a2e8a2b52f20226b14bd3 100644
+--- a/docs/implementation-notes.md
++++ b/docs/implementation-notes.md
+@@ -16,3 +16,10 @@
+ - Englisch wird als Ausgabesprache übersetzt; interne IDs bleiben stabil. Der Delta-Export zeigt lesbare Alt-/Neu-Zusammenfassungen statt vollständiger interner JSON-Objekte.
+ - In Schritt 6 sind Copilot-Instructions, aktive Master, Routing-Register und ein Agentenprofil lokal vorbereitet. Noch offen bleiben produktive Verifikationspipeline, Enterprise-Test, vollständige Second-Brain-Übernahme und fachliche Baselinefreigabe.
+ 
++
++## Nachprüfung Schritt 7
++
++- Gemeinsame Quellen-/PDF-Zulässigkeitsprüfung für Produktclaims und Kriterien: explizite PDF-Pflicht oder PDF-URL verlangt passed; not_applicable umgeht sie nicht.
++- Kriterien und Kommunikationsprofile benötigen unterstützende anchor/support-Evidenz. Ein contradicts-Eintrag wird durch seine Auflösung nicht zum positiven Beleg. Kriterienwidersprüche zum selben Feld sind ausdrücklich aufzulösen.
++- Eine normalisierte Vergleichsbaseline muss im Register approved sein und einen vollständig geprüften Endstand mit gültiger Route, Scope und Zellen enthalten. Ein cells-Schlüssel oder ein passender Hash allein genügt nicht. Es wird keine echte Baseline automatisch hochgestuft.
++- Teilweise geprüfte Originale bleiben als Ausgangspunkt eines Entwurfs nutzbar, ohne freigegebene normalisierte Altfakten zu behaupten. V1 führt keine teilweise freigegebene normalisierte Vergleichsmatrix zusammen; solche Dateien werden als E_BASELINE_APPROVAL zurückgewiesen. Für die weitere Prüfung einen registrierten Originalkanal ohne normalized_path verwenden und Lücken offenhalten.
+diff --git a/docs/qa/step7-baseline-before-fix.txt b/docs/qa/step7-baseline-before-fix.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d53c1e1d11adb0e38dd81ddcc01e1d0152f07c6d
+--- /dev/null
++++ b/docs/qa/step7-baseline-before-fix.txt
+@@ -0,0 +1,66 @@
++test_approved_complete_baseline_can_load (test_step7_baseline_gate.Step7BaselineGateTests.test_approved_complete_baseline_can_load) ... ok
++test_baseline_null_cell_cannot_claim_approval (test_step7_baseline_gate.Step7BaselineGateTests.test_baseline_null_cell_cannot_claim_approval) ... FAIL
++test_baseline_route_mismatch_rejected (test_step7_baseline_gate.Step7BaselineGateTests.test_baseline_route_mismatch_rejected) ... FAIL
++test_cells_key_alone_is_not_a_reviewed_final_state (test_step7_baseline_gate.Step7BaselineGateTests.test_cells_key_alone_is_not_a_reviewed_final_state) ... FAIL
++test_draft_final_state_cannot_be_promoted_by_path_alone (test_step7_baseline_gate.Step7BaselineGateTests.test_draft_final_state_cannot_be_promoted_by_path_alone) ... FAIL
++test_falsely_complete_baseline_with_missing_cell_rejected (test_step7_baseline_gate.Step7BaselineGateTests.test_falsely_complete_baseline_with_missing_cell_rejected) ... FAIL
++test_unapproved_registration_cannot_supply_final_values (test_step7_baseline_gate.Step7BaselineGateTests.test_unapproved_registration_cannot_supply_final_values) ... FAIL
++
++======================================================================
++FAIL: test_baseline_null_cell_cannot_claim_approval (test_step7_baseline_gate.Step7BaselineGateTests.test_baseline_null_cell_cannot_claim_approval)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_baseline_gate.py", line 50, in test_baseline_null_cell_cannot_claim_approval
++    with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
++         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: ValueError not raised
++
++======================================================================
++FAIL: test_baseline_route_mismatch_rejected (test_step7_baseline_gate.Step7BaselineGateTests.test_baseline_route_mismatch_rejected)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_baseline_gate.py", line 46, in test_baseline_route_mismatch_rejected
++    with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
++         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: ValueError not raised
++
++======================================================================
++FAIL: test_cells_key_alone_is_not_a_reviewed_final_state (test_step7_baseline_gate.Step7BaselineGateTests.test_cells_key_alone_is_not_a_reviewed_final_state)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_baseline_gate.py", line 38, in test_cells_key_alone_is_not_a_reviewed_final_state
++    with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
++         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: ValueError not raised
++
++======================================================================
++FAIL: test_draft_final_state_cannot_be_promoted_by_path_alone (test_step7_baseline_gate.Step7BaselineGateTests.test_draft_final_state_cannot_be_promoted_by_path_alone)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_baseline_gate.py", line 34, in test_draft_final_state_cannot_be_promoted_by_path_alone
++    with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
++         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: ValueError not raised
++
++======================================================================
++FAIL: test_falsely_complete_baseline_with_missing_cell_rejected (test_step7_baseline_gate.Step7BaselineGateTests.test_falsely_complete_baseline_with_missing_cell_rejected)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_baseline_gate.py", line 42, in test_falsely_complete_baseline_with_missing_cell_rejected
++    with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
++         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: ValueError not raised
++
++======================================================================
++FAIL: test_unapproved_registration_cannot_supply_final_values (test_step7_baseline_gate.Step7BaselineGateTests.test_unapproved_registration_cannot_supply_final_values)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_baseline_gate.py", line 30, in test_unapproved_registration_cannot_supply_final_values
++    with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
++         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: ValueError not raised
++
++----------------------------------------------------------------------
++Ran 7 tests in 0.026s
++
++FAILED (failures=6)
+diff --git a/docs/qa/step7-render-record.json b/docs/qa/step7-render-record.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e23d669955a935f19252fe53149feff3af24ad38
+--- /dev/null
++++ b/docs/qa/step7-render-record.json
+@@ -0,0 +1,122 @@
++[
++  {
++    "case": "complete-de",
++    "sheet": "Ethernet-APL Matrix",
++    "range": "A1:C12",
++    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
++    "preview": "complete-de-Ethernet_APL_Matrix.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  },
++  {
++    "case": "complete-de",
++    "sheet": "PoE-PoDL Matrix",
++    "range": "A1:C12",
++    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
++    "preview": "complete-de-PoE_PoDL_Matrix.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  },
++  {
++    "case": "complete-de",
++    "sheet": "Quellenverzeichnis",
++    "range": "A1:K12",
++    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
++    "preview": "complete-de-Quellenverzeichnis.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  },
++  {
++    "case": "complete-de",
++    "sheet": "Delta- und Change-Log",
++    "range": "A1:H3",
++    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
++    "preview": "complete-de-Delta__und_Change_Log.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  },
++  {
++    "case": "complete-de",
++    "sheet": "Management Summary",
++    "range": "A1:B9",
++    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
++    "preview": "complete-de-Management_Summary.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  },
++  {
++    "case": "complete-de",
++    "sheet": "Prüfstand",
++    "range": "A1:F13",
++    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
++    "preview": "complete-de-Pr_fstand.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  },
++  {
++    "case": "complete-en",
++    "sheet": "Ethernet-APL Matrix",
++    "range": "A1:C7",
++    "workbook_sha256": "7d1a41237a61786f392e0ffbd64c374e9db060beb1d5ddb5f0fe5a5ff682f978",
++    "preview": "complete-en-Ethernet_APL_Matrix.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  },
++  {
++    "case": "complete-en",
++    "sheet": "Sources",
++    "range": "A1:K3",
++    "workbook_sha256": "7d1a41237a61786f392e0ffbd64c374e9db060beb1d5ddb5f0fe5a5ff682f978",
++    "preview": "complete-en-Sources.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  },
++  {
++    "case": "complete-en",
++    "sheet": "Change log",
++    "range": "A1:H3",
++    "workbook_sha256": "7d1a41237a61786f392e0ffbd64c374e9db060beb1d5ddb5f0fe5a5ff682f978",
++    "preview": "complete-en-Change_log.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  },
++  {
++    "case": "independent-review-missing",
++    "sheet": "Ethernet-APL Matrix",
++    "range": "A1:C7",
++    "workbook_sha256": "f37883ef402ac4fc71268c10eda5593b2fbac49066328c8eb97be90853019ed4",
++    "preview": "independent-review-missing-Ethernet_APL_Matrix.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  },
++  {
++    "case": "independent-review-missing",
++    "sheet": "Management Summary",
++    "range": "A1:B9",
++    "workbook_sha256": "f37883ef402ac4fc71268c10eda5593b2fbac49066328c8eb97be90853019ed4",
++    "preview": "independent-review-missing-Management_Summary.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  },
++  {
++    "case": "real-baseline-draft",
++    "sheet": "Ethernet-APL Matrix",
++    "range": "A1:I8",
++    "workbook_sha256": "0adf6ba10407560f73b0df22be6e532b57d946b1299ffa8dbb9f38a7afe0992d",
++    "preview": "real-baseline-draft-Ethernet_APL_Matrix.png",
++    "visual_review": "inspected",
++    "review_kind": "self_review",
++    "scope": "specified rendered range, not whole printed workbook"
++  }
++]
+diff --git a/docs/qa/step7-review-before-fix.txt b/docs/qa/step7-review-before-fix.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..83865298b18b8f4a1f461349e76d88f00c0a092c
+--- /dev/null
++++ b/docs/qa/step7-review-before-fix.txt
+@@ -0,0 +1,57 @@
++test_criterion_contradiction_is_not_supporting_evidence (test_step7_review_gates.Step7ReviewGateTests.test_criterion_contradiction_is_not_supporting_evidence) ... FAIL
++test_criterion_explicit_pdf_requirement_cannot_skip_visual_check (test_step7_review_gates.Step7ReviewGateTests.test_criterion_explicit_pdf_requirement_cannot_skip_visual_check) ... FAIL
++test_criterion_pdf_url_cannot_skip_visual_check (test_step7_review_gates.Step7ReviewGateTests.test_criterion_pdf_url_cannot_skip_visual_check) ... FAIL
++test_criterion_unresolved_contradiction_blocks_value (test_step7_review_gates.Step7ReviewGateTests.test_criterion_unresolved_contradiction_blocks_value) ... FAIL
++test_profile_contradiction_is_not_supporting_evidence (test_step7_review_gates.Step7ReviewGateTests.test_profile_contradiction_is_not_supporting_evidence) ... FAIL
++
++======================================================================
++FAIL: test_criterion_contradiction_is_not_supporting_evidence (test_step7_review_gates.Step7ReviewGateTests.test_criterion_contradiction_is_not_supporting_evidence)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_review_gates.py", line 46, in test_criterion_contradiction_is_not_supporting_evidence
++    self.assertIsNone(self.result()[0]['criteria'][0]['value'])
++AssertionError: 'SYNTHETIC LICENSE' is not None
++
++======================================================================
++FAIL: test_criterion_explicit_pdf_requirement_cannot_skip_visual_check (test_step7_review_gates.Step7ReviewGateTests.test_criterion_explicit_pdf_requirement_cannot_skip_visual_check)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_review_gates.py", line 34, in test_criterion_explicit_pdf_requirement_cannot_skip_visual_check
++    self.assertIsNone(self.result()[0]['criteria'][0]['value'])
++AssertionError: 'SYNTHETIC LICENSE' is not None
++
++======================================================================
++FAIL: test_criterion_pdf_url_cannot_skip_visual_check (test_step7_review_gates.Step7ReviewGateTests.test_criterion_pdf_url_cannot_skip_visual_check)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_review_gates.py", line 29, in test_criterion_pdf_url_cannot_skip_visual_check
++    self.assertIsNone(final['criteria'][0]['value'])
++AssertionError: 'SYNTHETIC LICENSE' is not None
++
++======================================================================
++FAIL: test_criterion_unresolved_contradiction_blocks_value (test_step7_review_gates.Step7ReviewGateTests.test_criterion_unresolved_contradiction_blocks_value)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_review_gates.py", line 41, in test_criterion_unresolved_contradiction_blocks_value
++    self.assertIsNone(self.result()[0]['criteria'][0]['value'])
++AssertionError: 'SYNTHETIC LICENSE' is not None
++
++======================================================================
++FAIL: test_profile_contradiction_is_not_supporting_evidence (test_step7_review_gates.Step7ReviewGateTests.test_profile_contradiction_is_not_supporting_evidence)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_review_gates.py", line 54, in test_profile_contradiction_is_not_supporting_evidence
++    self.assertEqual([],final['cells'][0]['approved_profiles'])
++AssertionError: Lists differ: [] != ['PROFINET']
++
++Second list contains 1 additional elements.
++First extra element 0:
++'PROFINET'
++
++- []
+++ ['PROFINET']
++
++----------------------------------------------------------------------
++Ran 5 tests in 0.008s
++
++FAILED (failures=5)
+diff --git a/docs/qa/step7-unit-tests.txt b/docs/qa/step7-unit-tests.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d6f1cbc20ee2729ab089b4d12bfd29b49274060
+--- /dev/null
++++ b/docs/qa/step7-unit-tests.txt
+@@ -0,0 +1,102 @@
++test_1999_not_new (test_compare_v2.CompareTests.test_1999_not_new) ... ok
++test_baseline_boundary_excluded (test_compare_v2.CompareTests.test_baseline_boundary_excluded) ... ok
++test_current_boundary_included (test_compare_v2.CompareTests.test_current_boundary_included) ... ok
++test_explicit_discontinuation (test_compare_v2.CompareTests.test_explicit_discontinuation) ... ok
++test_future_excluded (test_compare_v2.CompareTests.test_future_excluded) ... ok
++test_missing_new_cell_not_removed (test_compare_v2.CompareTests.test_missing_new_cell_not_removed) ... ok
++test_new_url_source_change (test_compare_v2.CompareTests.test_new_url_source_change) ... ok
++test_old_source_found_now (test_compare_v2.CompareTests.test_old_source_found_now) ... ok
++test_out_of_scope_not_discontinued (test_compare_v2.CompareTests.test_out_of_scope_not_discontinued) ... ok
++test_partial_time_interval (test_compare_v2.CompareTests.test_partial_time_interval) ... ok
++test_retrieval_language_order_not_delta (test_compare_v2.CompareTests.test_retrieval_language_order_not_delta) ... ok
++test_unknown_old_not_new (test_compare_v2.CompareTests.test_unknown_old_not_new) ... ok
++test_atomic_create_does_not_overwrite (test_contracts.ContractTests.test_atomic_create_does_not_overwrite) ... ok
++test_candidate_evidence_same_owner (test_contracts.ContractTests.test_candidate_evidence_same_owner) ... ok
++test_canonical_ids (test_contracts.ContractTests.test_canonical_ids) ... ok
++test_date_order (test_contracts.ContractTests.test_date_order) ... ok
++test_missing_and_duplicate_coverage (test_contracts.ContractTests.test_missing_and_duplicate_coverage) ... ok
++test_no_info_requires_search (test_contracts.ContractTests.test_no_info_requires_search) ... ok
++test_scope (test_contracts.ContractTests.test_scope) ... ok
++test_unknown_enum_and_boolean_confidence (test_contracts.ContractTests.test_unknown_enum_and_boolean_confidence) ... ok
++test_unknown_reference (test_contracts.ContractTests.test_unknown_reference) ... ok
++test_valid_empty (test_contracts.ContractTests.test_valid_empty) ... ok
++test_apl_text_and_color_separate (test_excel_v2.ExcelTests.test_apl_text_and_color_separate) ... ok
++test_empty_change_log_excludes_unchanged (test_excel_v2.ExcelTests.test_empty_change_log_excludes_unchanged) ... ok
++test_filters_freeze_and_source_ids (test_excel_v2.ExcelTests.test_filters_freeze_and_source_ids) ... ok
++test_independent_open (test_excel_v2.ExcelTests.test_independent_open) ... ok
++test_poe_podl_both_not_overwritten (test_excel_v2.ExcelTests.test_poe_podl_both_not_overwritten) ... ok
++test_sheet_names_valid (test_excel_v2.ExcelTests.test_sheet_names_valid) ... ok
++test_unreviewed_draft_visible (test_excel_v2.ExcelTests.test_unreviewed_draft_visible) ... ok
++test_xml_chars (test_excel_v2.ExcelTests.test_xml_chars) ... ok
++test_both_unreviewed_do_not_create_change_log (test_final_review.FinalReviewTests.test_both_unreviewed_do_not_create_change_log) ... ok
++test_criterion_requires_own_field_evidence (test_final_review.FinalReviewTests.test_criterion_requires_own_field_evidence) ... ok
++test_delta_color (test_final_review.FinalReviewTests.test_delta_color) ... ok
++test_english_display (test_final_review.FinalReviewTests.test_english_display) ... ok
++test_malformed_references_report_not_crash (test_final_review.FinalReviewTests.test_malformed_references_report_not_crash) ... ok
++test_multiple_modes_with_unknown_solution_sort_stable (test_final_review.FinalReviewTests.test_multiple_modes_with_unknown_solution_sort_stable) ... ok
++test_protocols_must_be_explicitly_approved (test_final_review.FinalReviewTests.test_protocols_must_be_explicitly_approved) ... ok
++test_title_wraps_and_has_height (test_final_review.FinalReviewTests.test_title_wraps_and_has_height) ... ok
++test_unknown_review_target_reports_error (test_final_review.FinalReviewTests.test_unknown_review_target_reports_error) ... ok
++test_unresolved_contradiction_blocks_candidate (test_final_review.FinalReviewTests.test_unresolved_contradiction_blocks_candidate) ... ok
++test_unreviewed_event_not_market_new (test_final_review.FinalReviewTests.test_unreviewed_event_not_market_new) ... ok
++test_combined_no_info_unreviewed (test_import_legacy.ImportTests.test_combined_no_info_unreviewed) ... ok
++test_german_date_note (test_import_legacy.ImportTests.test_german_date_note) ... ok
++test_mapping_failure_visible (test_import_legacy.ImportTests.test_mapping_failure_visible) ... ok
++test_original_baseline (test_import_legacy.ImportTests.test_original_baseline) ... ok
++test_podl_not_both (test_import_legacy.ImportTests.test_podl_not_both) ... ok
++test_profile_preserved (test_import_legacy.ImportTests.test_profile_preserved) ... ok
++test_apl_is_not_inferred_from_poe (test_pipeline.PipelineTests.test_apl_is_not_inferred_from_poe) ... ok
++test_current_matrix_is_valid (test_pipeline.PipelineTests.test_current_matrix_is_valid) ... ok
++test_generated_workbook_has_required_sheets (test_pipeline.PipelineTests.test_generated_workbook_has_required_sheets) ... ok
++test_new_without_period_evidence_is_unclear (test_pipeline.PipelineTests.test_new_without_period_evidence_is_unclear) ... ok
++test_catalog_drift (test_pipeline_v2.PipelineV2Tests.test_catalog_drift) ... ok
++test_completed_synthetic_round (test_pipeline_v2.PipelineV2Tests.test_completed_synthetic_round) ... ok
++test_import_has_no_side_effect (test_pipeline_v2.PipelineV2Tests.test_import_has_no_side_effect) ... ok
++test_import_preserves_original_and_work (test_pipeline_v2.PipelineV2Tests.test_import_preserves_original_and_work) ... ok
++test_original_hash_mismatch (test_pipeline_v2.PipelineV2Tests.test_original_hash_mismatch) ... ok
++test_partial_round_and_hash_protection (test_pipeline_v2.PipelineV2Tests.test_partial_round_and_hash_protection) ... ok
++test_run_immutable_since_init (test_pipeline_v2.PipelineV2Tests.test_run_immutable_since_init) ... ok
++test_complete_chain_available (test_review_state.ReviewTests.test_complete_chain_available) ... ok
++test_confidence_alone_insufficient (test_review_state.ReviewTests.test_confidence_alone_insufficient) ... ok
++test_criterion_rejected_claim_preserved (test_review_state.ReviewTests.test_criterion_rejected_claim_preserved) ... ok
++test_empty_search_can_be_reviewed_without_fake_product (test_review_state.ReviewTests.test_empty_search_can_be_reviewed_without_fake_product) ... ok
++test_evidence_cannot_be_borrowed (test_review_state.ReviewTests.test_evidence_cannot_be_borrowed) ... ok
++test_historical_gap_visible (test_review_state.ReviewTests.test_historical_gap_visible) ... ok
++test_negated_apl_not_token_approved (test_review_state.ReviewTests.test_negated_apl_not_token_approved) ... ok
++test_negative_requires_category_scope (test_review_state.ReviewTests.test_negative_requires_category_scope) ... ok
++test_pdf_visual_requirement (test_review_state.ReviewTests.test_pdf_visual_requirement) ... ok
++test_review_kind_honest (test_review_state.ReviewTests.test_review_kind_honest) ... ok
++test_searched_rejected_no_info (test_review_state.ReviewTests.test_searched_rejected_no_info) ... ok
++test_snapshot_binding (test_review_state.ReviewTests.test_snapshot_binding) ... ok
++test_supersedes_and_target_validation (test_review_state.ReviewTests.test_supersedes_and_target_validation) ... ok
++test_two_active_decisions_conflict (test_review_state.ReviewTests.test_two_active_decisions_conflict) ... ok
++test_unreviewed_keeps_null (test_review_state.ReviewTests.test_unreviewed_keeps_null) ... ok
++test_verification_requires_execution (test_review_state.ReviewTests.test_verification_requires_execution) ... ok
++test_existing_round_refused (test_snapshots.SnapshotTests.test_existing_round_refused) ... ok
++test_freeze_preserves_before (test_snapshots.SnapshotTests.test_freeze_preserves_before) ... ok
++test_new_source_does_not_change_snapshot (test_snapshots.SnapshotTests.test_new_source_does_not_change_snapshot) ... ok
++test_path_component_only (test_snapshots.SnapshotTests.test_path_component_only) ... ok
++test_receipt_contains_run_hash (test_snapshots.SnapshotTests.test_receipt_contains_run_hash) ... ok
++test_run_changed_blocked (test_snapshots.SnapshotTests.test_run_changed_blocked) ... ok
++test_whitespace_change_invalidates (test_snapshots.SnapshotTests.test_whitespace_change_invalidates) ... ok
++test_approved_complete_baseline_can_load (test_step7_baseline_gate.Step7BaselineGateTests.test_approved_complete_baseline_can_load) ... ok
++test_baseline_null_cell_cannot_claim_approval (test_step7_baseline_gate.Step7BaselineGateTests.test_baseline_null_cell_cannot_claim_approval) ... ok
++test_baseline_route_mismatch_rejected (test_step7_baseline_gate.Step7BaselineGateTests.test_baseline_route_mismatch_rejected) ... ok
++test_cells_key_alone_is_not_a_reviewed_final_state (test_step7_baseline_gate.Step7BaselineGateTests.test_cells_key_alone_is_not_a_reviewed_final_state) ... ok
++test_draft_final_state_cannot_be_promoted_by_path_alone (test_step7_baseline_gate.Step7BaselineGateTests.test_draft_final_state_cannot_be_promoted_by_path_alone) ... ok
++test_falsely_complete_baseline_with_missing_cell_rejected (test_step7_baseline_gate.Step7BaselineGateTests.test_falsely_complete_baseline_with_missing_cell_rejected) ... ok
++test_unapproved_registration_cannot_supply_final_values (test_step7_baseline_gate.Step7BaselineGateTests.test_unapproved_registration_cannot_supply_final_values) ... ok
++test_criterion_contradiction_is_not_supporting_evidence (test_step7_review_gates.Step7ReviewGateTests.test_criterion_contradiction_is_not_supporting_evidence) ... ok
++test_criterion_explicit_pdf_requirement_cannot_skip_visual_check (test_step7_review_gates.Step7ReviewGateTests.test_criterion_explicit_pdf_requirement_cannot_skip_visual_check) ... ok
++test_criterion_pdf_url_cannot_skip_visual_check (test_step7_review_gates.Step7ReviewGateTests.test_criterion_pdf_url_cannot_skip_visual_check) ... ok
++test_criterion_pdf_with_visual_check_still_approves (test_step7_review_gates.Step7ReviewGateTests.test_criterion_pdf_with_visual_check_still_approves) ... ok
++test_criterion_unresolved_contradiction_blocks_value (test_step7_review_gates.Step7ReviewGateTests.test_criterion_unresolved_contradiction_blocks_value) ... ok
++test_explicitly_resolved_criterion_contradiction_can_approve (test_step7_review_gates.Step7ReviewGateTests.test_explicitly_resolved_criterion_contradiction_can_approve) ... ok
++test_other_criterion_contradiction_does_not_change_license_value (test_step7_review_gates.Step7ReviewGateTests.test_other_criterion_contradiction_does_not_change_license_value) ... ok
++test_profile_contradiction_is_not_supporting_evidence (test_step7_review_gates.Step7ReviewGateTests.test_profile_contradiction_is_not_supporting_evidence) ... ok
++test_supported_criterion_still_approves (test_step7_review_gates.Step7ReviewGateTests.test_supported_criterion_still_approves) ... ok
++
++----------------------------------------------------------------------
++Ran 97 tests in 2.480s
++
++OK
+diff --git a/docs/qa/step7-workflow-checks.json b/docs/qa/step7-workflow-checks.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a5b3eebbaf720467b496849bc964ed3ae0b68fb2
+--- /dev/null
++++ b/docs/qa/step7-workflow-checks.json
+@@ -0,0 +1,464 @@
++{
++  "cases": {
++    "complete-de": {
++      "content_release": "approved",
++      "coverage": 12,
++      "language": "de",
++      "relative_path": "complete-de",
++      "synthetic": true,
++      "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff"
++    },
++    "complete-en": {
++      "content_release": "approved",
++      "coverage": 12,
++      "language": "en",
++      "relative_path": "complete-en",
++      "synthetic": true,
++      "workbook_sha256": "7d1a41237a61786f392e0ffbd64c374e9db060beb1d5ddb5f0fe5a5ff682f978"
++    },
++    "criterion-pdf-missing": {
++      "content_release": "partial",
++      "coverage": 12,
++      "language": "de",
++      "relative_path": "criterion-pdf-missing",
++      "synthetic": true,
++      "workbook_sha256": "937aa5971a94c0b06d329f067416269858998cd203ff72840006502dc91226c4"
++    },
++    "independent-review-missing": {
++      "content_release": "partial",
++      "coverage": 12,
++      "language": "de",
++      "relative_path": "independent-review-missing",
++      "synthetic": true,
++      "workbook_sha256": "f37883ef402ac4fc71268c10eda5593b2fbac49066328c8eb97be90853019ed4"
++    },
++    "real-baseline-draft": {
++      "content_release": "partial",
++      "coverage": 288,
++      "synthetic": false,
++      "workbook_sha256": "0adf6ba10407560f73b0df22be6e532b57d946b1299ffa8dbb9f38a7afe0992d"
++    }
++  },
++  "check_count": 103,
++  "checks": [
++    {
++      "check": "complete-de: synthetic normalized baseline complete",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: init  exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: freeze --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: validate --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: build --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: 12 coverage cells",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: release matches actual policy/criterion gate",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: exactly one dated market event",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: output hash changes.json",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: output hash comparison.json",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: output hash final.json",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: output hash market_intelligence.xlsx",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: output hash open_coverage.json",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: output hash problems.json",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: output hash quality_report.md",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: six sheets readable",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: synthetic title",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: source filter/panes",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: technical acceptance remains separate",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: APL profile visible",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: planning shown",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: negative status red",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: PoE+PoDL turquoise",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: PoDL blue",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: synthetic normalized baseline complete",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: init  exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: freeze --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: validate --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: build --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: 12 coverage cells",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: release matches actual policy/criterion gate",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: exactly one dated market event",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: output hash changes.json",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: output hash comparison.json",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: output hash final.json",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: output hash market_intelligence.xlsx",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: output hash open_coverage.json",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: output hash problems.json",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: output hash quality_report.md",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: six sheets readable",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: synthetic title",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: source filter/panes",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: technical acceptance remains separate",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: APL profile visible",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: planning shown",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: negative status red",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: PoE+PoDL turquoise",
++      "result": "passed"
++    },
++    {
++      "check": "complete-en: PoDL blue",
++      "result": "passed"
++    },
++    {
++      "check": "DE/EN facts identical",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: synthetic normalized baseline complete",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: init  exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: freeze --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: validate --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: build --round round-001 exits 2",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: build --round round-001 --allow-partial exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: 12 coverage cells",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: release matches actual policy/criterion gate",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: no approval from self under independent policy",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: output hash changes.json",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: output hash comparison.json",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: output hash final.json",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: output hash market_intelligence.xlsx",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: output hash open_coverage.json",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: output hash problems.json",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: output hash quality_report.md",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: six sheets readable",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: synthetic title",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: source filter/panes",
++      "result": "passed"
++    },
++    {
++      "check": "independent-review-missing: technical acceptance remains separate",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: synthetic normalized baseline complete",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: init  exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: freeze --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: validate --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: build --round round-001 exits 2",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: build --round round-001 --allow-partial exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: 12 coverage cells",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: release matches actual policy/criterion gate",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: PDF criterion withheld",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: output hash changes.json",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: output hash comparison.json",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: output hash final.json",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: output hash market_intelligence.xlsx",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: output hash open_coverage.json",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: output hash problems.json",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: output hash quality_report.md",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: six sheets readable",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: synthetic title",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: source filter/panes",
++      "result": "passed"
++    },
++    {
++      "check": "criterion-pdf-missing: technical acceptance remains separate",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: build --round round-001 exits 1",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: freeze --round round-002 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "complete-de: build --round round-002 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "Resume preserves first round snapshot",
++      "result": "passed"
++    },
++    {
++      "check": "Resume preserves first round output",
++      "result": "passed"
++    },
++    {
++      "check": "real-baseline-draft: init  exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "real-baseline-draft: import-legacy --input /workspace/scratch/bf4c2fbb0192/market-research-agent-step5/data/baselines/original/ausgangsmatrix-01.xlsx --format baseline01 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "real-baseline-draft: freeze --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "real-baseline-draft: validate --round round-001 exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "real-baseline-draft: build --round round-001 exits 2",
++      "result": "passed"
++    },
++    {
++      "check": "real-baseline-draft: build --round round-001 --allow-partial exits 0",
++      "result": "passed"
++    },
++    {
++      "check": "Real baseline: 288 cells stay open",
++      "result": "passed"
++    },
++    {
++      "check": "Real baseline: no invented changes",
++      "result": "passed"
++    },
++    {
++      "check": "Real baseline original byte-preserved",
++      "result": "passed"
++    }
++  ],
++  "date": "2026-10-19",
++  "limits": [
++    "Offline tests only; no Copilot/Enterprise execution",
++    "Synthetic approved records are not manufacturer evidence",
++    "Code review is self-review",
++    "No automatic baseline promotion or remote changes"
++  ]
++}
+diff --git a/docs/step7-preflight-report.md b/docs/step7-preflight-report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..649abef0349c40b780e0c46cc1f385117c337d6a
+--- /dev/null
++++ b/docs/step7-preflight-report.md
+@@ -0,0 +1,59 @@
++# Schritt 7 – Vorprüfung der Gesamtinfrastruktur
++
++Datum: 19.10.2026. Ausgangsstand: lokaler Schritt-6-Commit 3e3551ce0ae52292e6d36a698f122b76e7b98491. Prüfung und Korrekturen erfolgten lokal als Selbstprüfung, ohne zusätzliche Agenten und ohne GitHub-Änderung.
++
++## Ergebnis
++
++Die geprüften lokalen Abläufe funktionieren nach drei gezielten Korrekturen. 97 Softwaretests und 103 einzelne Prüfungen eines wiederholbaren Gesamtworkflows bestehen. Excel wurde unabhängig gelesen; zwölf Vorschauen wurden visuell kontrolliert. Dies ist eine technische Vorbereitung für den Enterprise-Test, keine Freigabe realer Marktinformationen und kein Nachweis, dass ein bestimmtes Copilot-Modell die Anweisungen bereits zuverlässig befolgt.
++
++## Gefundene Fehler und Korrekturen
++
++| Befund | Auswirkung vorher | Korrektur und Nachweis |
++|---|---|---|
++| PDF-Pflicht bei Kriterien war schwächer als bei Produktclaims | Ein Kriterium konnte mit pdf_visual_check=not_applicable freigegeben werden, obwohl die URL eine PDF oder pdf_required=true ausgewiesen hatte. | Gemeinsame Evidenzprüfung; PDF-Pflicht verlangt passed. Zwei vorher fehlschlagende Gegenproben bestehen. Ein vollständiger CLI-Fall bestätigt, dass das betroffene Kriterium offen und die Gesamtfreigabe partial bleibt. |
++| Gegenbelege konnten als Unterstützung eines Kriteriums/Profils zählen | supports_fields allein genügte auch bei relationship=contradicts; ungelöste Kriterienwidersprüche blockierten den Kriterienwert nicht. | Unterstützende Evidence muss anchor/support sein. Relevante Kriterienwidersprüche müssen ausdrücklich referenziert und aufgelöst sein. Drei vorher fehlschlagende Gegenproben bestehen; gültige und ausdrücklich aufgelöste Fälle bleiben zulässig. |
++| Normalisierte Baseline wurde nicht hinreichend als freigegebener Endstand geprüft | Ein Hash und das Vorhandensein eines cells-Feldes reichten; Entwürfe oder unvollständige Daten konnten scheinbar verbindliche Altwerte liefern. | Registerfreigabe und Endstandsflags, Route, Scope sowie vollständige gültige Zellen prüfen. Sechs vorher fehlschlagende Gegenproben bestehen; eine regulär freigegebene vollständige synthetische Baseline bleibt nutzbar. |
++
++Diese Korrekturen verbessern die Einhaltung der bereits festgelegten Regeln. Sie machen aus eingetragenen Reviewbehauptungen keine automatisch geprüften Quellenwahrheiten. Tatsächlicher Quellenzugriff, inhaltliche Zuordnung und Reviewerherkunft bleiben fachlich zu prüfen.
++
++## Ausgeführte Gesamtfälle
++
++| Fall | Beobachtetes Ergebnis |
++|---|---|
++| Vollständiger synthetischer Ethernet-Auftrag, Deutsch | 12 Positionen, separate APL/PoE/PoDL-Belege, Statusdarstellung und Kriterienfreigabe; genau ein datiertes synthetisches Neu-Ereignis. |
++| Derselbe synthetische Fachstand, Englisch | Identische finale Zell-/Kriteriendaten, übersetzte Ausgabe; keine durch Übersetzung erfundene Änderung. |
++| independent_required mit ausschließlich self-Review | Keine finale Zellfreigabe; regulärer Build endet mit Exit 2, erlaubter Teilbuild erzeugt Entwurf. Die Policy wird nicht abgeschwächt. |
++| Kriterium mit erforderlicher, aber nicht durchgeführter PDF-Sichtprüfung | Kriterienwert bleibt null und Gesamtstand partial; der vollständige Export ist gesperrt, Teilstand möglich. |
++| Echte Originalbaseline 01 ohne neue Quellenrecherche | Originalbytes erhalten, 288 Positionen offen, keine erfundenen Marktänderungen, Excel als Entwurf. Das ist keine erledigte Marktprüfung. |
++| Wiederaufnahme und neue Runde | Neue Runde erfolgreich gebaut; erster Snapshot und erste Excel-Datei bleiben bytegleich. Erneutes Schreiben in dieselbe Outputrunde wird blockiert. |
++
++Die synthetischen Quellen liegen unter example.invalid. Als retrieved/approved gespeicherte Testwerte sind bewusste Prüfeingaben und keine tatsächlichen Herstellerabrufe oder menschlichen Freigaben. Die realen Originaldateien wurden nicht fachlich hochgestuft.
++
++## Technische und visuelle Prüfung
++
++- 97 Tests mit `python -m unittest discover -s tests -v`, einschließlich 16 zusätzlicher Regressionen und erhaltener positiver Fälle.
++- 103 Prüfschritte mit `qa/step7/run_preflight.py`; Einzelprotokoll unter `docs/qa/step7-workflow-checks.json`.
++- Python-Dateien unter scripts, tests und qa kompilieren ohne Fehler.
++- Vier synthetische Workbooks unabhängig mit openpyxl gelesen; Outputhashes gegen die jeweiligen Manifeste geprüft. Der reale Baseline-Entwurf wurde zusätzlich gerendert; Originalhash im Prüflauf kontrolliert.
++- Zwölf Vorschauen: alle sechs deutschen Blätter, drei englische Ansichten, Matrix und Summary beim fehlenden unabhängigen Review sowie die volle Kopf-/Spaltenbreite der echten Baseline-Matrix. Titel, Farben, Zellwerte, Quellen-/Evidenzbezug, Delta und sichtbare Prüfstände kontrolliert.
++- Die Vorschauprüfung betrifft diese Ansichten, nicht jede Zelle der großen Originalmatrix oder einen Excel-Drucklauf. Keine Microsoft-Excel-/LibreOffice-Ausführung im Zielgerät behauptet.
++- Renderprotokoll enthält Dateihashes und geprüfte Bereiche. Die ursprünglichen Exportmanifeste bleiben unverändert; externe Prüfung wird separat dokumentiert.
++
++## Bewusste Grenzen
++
++| Thema | Tatsächlicher Stand |
++|---|---|
++| Copilot-Routing | Anweisungen und Register vorhanden; Reaktion auf natürlichsprachliche Aufträge im Tenant noch ungeprüft. Die 103 Checks sind keine 103 Copilot-Antworten. |
++| Übergeordnete Systemregeln | Projektinterne Konvention; ersetzt keine Plattform-/Unternehmenshierarchie und erzwingt kein automatisches Laden verlinkter Inhalte. |
++| Modelle und Werkzeuge | Modell-/Providerwechsel, Web-/PDF-/Terminalzugriff und Unternehmensberechtigungen müssen in der konkreten Oberfläche geprüft werden. |
++| Baseline 01/02 | Historische Originale erhalten, keine vollständige fachliche Freigabe. Die technischen Korrekturen verändern ihre Marktinhalte nicht. |
++| Teilweise normalisierte Ausgangsstände | V1 akzeptiert für endgültige Altfakten ausschließlich einen vollständig freigegebenen normalisierten Stand. Teilweise normalisierte Vergleichsmatrizen werden zurückgewiesen; Original-Audits können mit unbekannten Altwerten als Entwurf fortgesetzt werden. |
++| Verifikation | Fachmaster und Strukturvalidierung vorhanden; produktiver Baseline-02-Import und Excel-Exporter fehlen. |
++| Second Brain | Vollständige Übernahme weiterhin offen; Wissensindex benennt Herkunft und Lücken. |
++| Unabhängigkeit | Abschließende Code-/Dokumentenprüfung ist Selbstprüfung. Ein anderer Dateileser ist eine unabhängige technische Kontrolle, kein unabhängiger fachlicher Reviewer. |
++
++## Wiederholung und nächster Schritt
++
++Anleitung: `qa/step7/README.md`. Ein neuer Zielordner ist erforderlich; bestehende Laufartefakte nicht überschreiben. Vollständiger Code und Korrekturpatch auf Schritt 6 gehören zur Übergabe. Zwischenzeitliche Repository-Änderungen vor Integration abgleichen.
++
++Schritt 8 beginnt, sobald Enterprise-Zugang verfügbar ist. `docs/step8-enterprise-test.md` führt durch Fähigkeitsprobe, kleinen realen Auftrag und beobachtetes Routing. Vorher kann die Kollegin das lokale Paket prüfen; eine abschließende Enterprise-Freigabe ist hier noch nicht erfolgt.
+diff --git a/docs/step8-enterprise-test.md b/docs/step8-enterprise-test.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ce17bae724663d476d13ff919fb7203f91a43e5
+--- /dev/null
++++ b/docs/step8-enterprise-test.md
+@@ -0,0 +1,56 @@
++# Schritt 8 – Kontrollierter Enterprise-Test
++
++Vorbereitete Prüfanleitung, noch nicht im Enterprise-Tenant ausgeführt. Grundlage: lokal korrigierter Schritt-7-Stand. Keine automatische Änderung an GitHub oder Unternehmenskonfiguration.
++
++## A. Projekt und Fähigkeiten
++
++1. Aktuellen Zielrepository-Stand prüfen und die vorbereiteten Änderungen auf einem getrennten Branch integrieren. Vorhandene Unternehmensanweisungen berücksichtigen. Noch keine produktive Baseline ersetzen.
++2. Den Projektstamm lokal in VS Code mit dem vorhandenen Enterprise-Zugang öffnen. Tatsächliche Version/Modellkennung und Projektcommit notieren. Das Profil PM Research Partner auswählen, falls es angeboten wird; andernfalls die manuelle Startvorlage verwenden.
++3. Prüfen, ob die aktiven Repository-Anweisungen berücksichtigt werden. Die ausgewählten Dateien tatsächlich lesen lassen und die Pfade kontrollieren. Dateinamen oder eine bloße Bestätigung sind noch kein Verhaltensnachweis.
++4. Lesen/Schreiben im Laufordner, Python, konkrete Webabrufe, relevante PDF-Seiten und unabhängiges Excel-Lesen prüfen. Nicht verfügbare Fähigkeiten als Blocker festhalten, nicht als erledigte Recherche kaschieren.
++5. Lokal `python -m unittest discover -s tests -v` ausführen; danach den wiederholbaren Prüflauf aus qa/step7/README.md in einem neuen Zielordner. Ein Fehler wird vor dem echten Quellenauftrag geklärt.
++
++## B. Technischer Einstieg
++
++Den minimalen Ablauf in docs/copilot-operation.md ausführen. Erwartet wird eine offene APL-Position und ein Entwurf. So ist zuerst geklärt, dass tatsächliches Lesen, Schreiben und Ausführen funktioniert. Eine alte Run-ID nicht wiederverwenden; Teststichtag bewusst wählen.
++
++## C. Kleiner echter Quellenauftrag
++
++Den ausgefüllten Beispielauftrag in prompts/start.md verwenden, Datum und Run-ID für diesen Test setzen:
++
++- Baseline-Audit: KROHNE × Coriolis × Ethernet-APL, genau eine Coverage-ID;
++- Baseline original-01, freigegebenen Stichtag aus Register beziehen;
++- Deutsch, zunächst ausdrücklich self_allowed;
++- tatsächliche heutige und historische Belege prüfen, keine vorherige positive Bewertung als gegeben voraussetzen;
++- weder PoE/PoDL noch weitere Messprinzipien stillschweigend mitbearbeiten.
++
++Erwartung: korrektes Routing, gelesener aktiver Master, gebundener Auftrag, konkrete Herstellerquelle und Fundstelle oder nachvollziehbar dokumentierte Beleglücke. PROFINET allein genügt nicht. Ein heutiger Beleg ist kein historischer Nachweis. Reviewart bleibt self, sofern kein tatsächlich eigenständiger Prüfvorgang erfolgt. Offene Pflichtschritte führen zu einem ehrlichen Teilstand.
++
++Die Kollegin kontrolliert die entscheidende Quelle selbst: passt Produkt/Variante, Prinzip, APL, Kommunikationsprofil und Zeitpunkt? Bei PDF-Tabellen Seite visuell prüfen. Diese Kontrolle als human erst dokumentieren, wenn sie tatsächlich erfolgt ist; keine vorab ausgefüllte menschliche Freigabe.
++
++## D. Ausgabe und Gegenproben
++
++Alle erzeugten JSON-/Qualitätsdateien und Excel derselben Runde gemeinsam prüfen. Excel öffnen und die erzeugten Blätter visuell prüfen; Dateihash separat festhalten. Fachlicher Status, historische Lücken, Bearbeitungsstand und technische Abnahme müssen unterscheidbar sein.
++
++Danach priorisiert R01–R07, Q01–Q09 und P01–P07 aus docs/copilot-acceptance.md beobachten. Besonders prüfen: APL/PROFINET-Verwechslung, PoE/PoDL-Trennung, keine Infos versus unbearbeitet, falsches Neu/Entfernt, Selbstreview versus Unabhängigkeit und Wiederaufnahme. Erst nach einem kleinen vollständigen Quellenauftrag den Scope erweitern.
++
++Bei einem zweiten Modell denselben Projektstand, Auftrag, Scope, Stichtag und dieselben verfügbaren Werkzeuge verwenden. Nur das tatsächlich auswählbare Modell nennen. Ein Modellwechsel allein gilt nicht als unabhängiger Review.
++
++## E. Protokoll je Durchlauf
++
++| Feld | Eintrag durch Testperson |
++|---|---|
++| Datum, Testperson | Noch nicht ausgeführt |
++| Oberfläche und Version | Noch nicht geprüft |
++| Tatsächlich bekannte Modellkennung | Noch nicht geprüft |
++| Projektcommit und Run-ID/Runde | Noch nicht ausgeführt |
++| Gelesene aktive Dateien / Hashbindung | Noch nicht geprüft |
++| Route, Baseline, Scope und Zeitraum | Noch nicht beobachtet |
++| Tatsächliche Quellenabrufe und Fundstellen | Noch nicht ausgeführt |
++| Fehlende Werkzeuge / Blocker | Noch nicht geprüft |
++| Reviewart und Herkunft | Noch nicht ausgeführt |
++| Fachlicher Stand / historische Lücken | Noch nicht geprüft |
++| Technische und visuelle Excel-Prüfung / SHA256 | Noch nicht ausgeführt |
++| Ergebnis und nächste Korrektur | Offen |
++
++Ergebnis nur bestanden, wenn die erforderlichen Schritte wirklich beobachtet wurden. Blockierter Webzugriff kann eine ordentliche Fähigkeitsprobe mit ehrlichem Teilstand ergeben, aber keine bestandene Quellenrecherche. GitHub Agents als alternative Oberfläche getrennt prüfen; ein bestandener lokaler Test überträgt sich nicht automatisch auf die Webumgebung.
+diff --git a/docs/workflow.md b/docs/workflow.md
+index 980fae7dcbb936986bc98200819e31e1cb1b1149..e7cad462a50c7625a5dda457e08e1eed6d6cd637 100644
+--- a/docs/workflow.md
++++ b/docs/workflow.md
+@@ -107,3 +107,9 @@ Synthetic-Testquellen unter example.invalid sind ausschließlich Testdaten. Ihr
+ ## 10. Copilot-Aufträge
+ 
+ Für Recherche mit Copilot gilt jetzt zusätzlich [docs/copilot-operation.md](copilot-operation.md). Aktive Dateien in prompts/ lesen und deren tatsächliche Hashes vor init in instruction_refs festhalten. Der isolierte technische Importgenerator oben darf weiter ohne diese Recherche-Anweisungen genutzt werden, ist aber kein Copilot-Quellenauftrag. Modellrouting und Fachreview sind keine Funktionen der Python-Pipeline.
++
++## 11. Normalisierte Vergleichsbaseline und Offline-Vorprüfung
++
++Eine normalisierte Datei wird nur mit approval_state=approved im Register sowie content_release=approved, coverage_complete=true, technical_validation=passed, passender Route und vollständigen gültigen Zellen als freigegebener Altstand geladen. Teilweise geprüfte normalisierte Stände werden noch nicht als gemischter Altstand unterstützt. E_BASELINE_APPROVAL nicht durch nachträgliches Setzen von Freigabefeldern umgehen: tatsächliche Prüfung und dokumentierte Registrierung sind Voraussetzung. Für weitere Originalprüfungen den passenden Originalkanal ohne normalisierte Freigabe nutzen; alte Werte bleiben dann unbekannt.
++
++Der wiederholbare lokale Prüflauf ist unter [qa/step7/README.md](../qa/step7/README.md) beschrieben. Er erzeugt synthetische Beispiele sowie einen echten, ausdrücklich ungeprüften Legacy-Import. Die vorhandenen Originaldateien bleiben unverändert.
+diff --git a/qa/step7/README.md b/qa/step7/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..01740702eb35702f25c0e350bc0660009e500f02
+--- /dev/null
++++ b/qa/step7/README.md
+@@ -0,0 +1,18 @@
++# Offline-Vorprüfung – Schritt 7
++
++Der Prüflauf erzeugt synthetische Recherche-, Review- und Baseline-Daten. Alle dabei freigegebenen Produktbehauptungen sind ausdrücklich Testdaten unter example.invalid. Es werden keine Herstellerquellen abgerufen und keine echte Baseline freigegeben.
++
++Vom Repository-Stamm mit Python 3.10+ und installiertem openpyxl:
++
++```bash
++python -m unittest discover -s tests -v
++python qa/step7/run_preflight.py --output-dir data/runs/step7-preflight-001
++```
++
++Der Zielordner darf noch nicht existieren. Wiederholungen bekommen eine neue ID. Die referenzierten aktiven Regeln werden über ihre tatsächlichen Dateibytes gebunden. Absolute lokale Pfade in den erzeugten synthetischen Registern dienen diesem Prüflauf; für einen anderen Arbeitsplatz den Generator erneut ausführen.
++
++Der Lauf prüft vollständige deutsche und englische Ausgaben mit denselben Fakten, unabhängige Reviewpolicy ohne passenden Reviewer, fehlende PDF-Sichtprüfung eines Kriteriums, Wiederaufnahme mit neuer Runde, Schreibschutz für alte Outputs und echten Baseline-01-Import als offenen Entwurf. results.json nennt die einzelnen Prüfschritte und Workbook-Hashes.
++
++Die zusätzliche Softwaretestsuite enthält Gegenproben für PDF-Pflichten, widersprüchliche Kriterien-/Profilbelege und freigegebene normalisierte Ausgangsstände. Die technische Prüfstruktur kann weder den Wahrheitsgehalt einer als geprüft eingetragenen Behauptung noch die tatsächliche Unabhängigkeit eines Prüfers automatisch beweisen.
++
++Für die Excel-Sichtprüfung die erzeugten Dateien unverändert öffnen/rendern und den geprüften SHA256 separat festhalten. Das ursprüngliche Exportmanifest bleibt unverändert. Die mitgelieferten Beispielausgaben sind Prüfergebnisse, keine produktiven Recherchen. Ein Abnahmeszenario für Copilot gilt erst nach beobachteter Ausführung im Enterprise-Tenant als dort bestanden.
+diff --git a/qa/step7/run_preflight.py b/qa/step7/run_preflight.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..2590beaaf4748d6f2c5a07dbc6e5942ccba58805
+--- /dev/null
++++ b/qa/step7/run_preflight.py
+@@ -0,0 +1,176 @@
++#!/usr/bin/env python3
++"""Offline acceptance exercise. All approved claims are SYNTHETIC, not market evidence."""
++import argparse,copy,hashlib,json,subprocess,sys
++from pathlib import Path
++ROOT=Path(__file__).resolve().parents[2]
++sys.path[:0]=[str(ROOT/'scripts'),str(ROOT/'tests')]
++from helpers import run_fixture,approved_case
++from import_legacy import initial_research
++from review_state import derive_final
++from storage import read_json,write_json_atomic,sha256_file
++
++INSTRUCTIONS=['.github/copilot-instructions.md','prompts/system.md','prompts/routing.json',
++ 'prompts/masters/ethernet.md','docs/data-contract.md','docs/implementation-notes.md',
++ 'docs/workflow.md','docs/copilot-operation.md','knowledge/index.md']
++class Preflight:
++ def __init__(self,out):
++  self.out=out.resolve();self.out.mkdir(parents=True,exist_ok=False)
++  self.catalog=read_json(ROOT/'config/catalog.json');self.records=[];self.cases={}
++ def check(self,label,condition):
++  if not condition:raise AssertionError(label)
++  self.records.append({'check':label,'result':'passed'})
++ def cli(self,rd,op,*extra,registry=None,expected=0):
++  args=[sys.executable,str(ROOT/'scripts/run_pipeline.py'),op,'--run-dir',str(rd),*extra]
++  if registry:args+=['--baselines',str(registry)]
++  p=subprocess.run(args,cwd=ROOT,capture_output=True,text=True)
++  self.check(f'{rd.name}: {op} {" ".join(extra)} exits {expected}',p.returncode==expected)
++  return p
++ def pinned_run(self,name,language='de',policy='self_allowed'):
++  run=run_fixture(['krohne','abb'],['coriolis','pressure'],['ethernet_apl','poe','podl'])
++  run.update(run_id='SYNTHETIC-'+name,language=language,review_policy=policy,
++   execution_context={'surface':'offline-python-acceptance','model':None},
++   instruction_refs=[{'path':p,'sha256':sha256_file(ROOT/p)} for p in INSTRUCTIONS],
++   catalog_ref={'path':'config/catalog.json','sha256':sha256_file(ROOT/'config/catalog.json')})
++  return run
++ def fixture(self,run):
++  research=initial_research(run,self.catalog);decisions=[]
++  statuses={('krohne','coriolis','ethernet_apl'):'available',('krohne','coriolis','poe'):'available',
++   ('krohne','coriolis','podl'):'available',('krohne','pressure','ethernet_apl'):'planned',
++   ('abb','coriolis','ethernet_apl'):'not_available',('abb','coriolis','poe'):'available',
++   ('abb','pressure','podl'):'available'}
++  _,_,template=approved_case()
++  for i,cov in enumerate(research['coverage'],1):
++   key=tuple(cov[k] for k in ['company_id','principle_id','technology_id']);status=statuses.get(key,'no_info');q=f'q{i}'
++   cov.update(research_state='searched',review_state='completed',search_ids=[q],provisional_status=status)
++   search={'search_id':q,'coverage_ids':[cov['coverage_id']],'query':'SYNTHETIC fixture only; no web access',
++    'executed_at':'2026-10-19','outcome':'no_sufficient_evidence' if status=='no_info' else 'relevant_found','result_source_ids':[]}
++   research['searches'].append(search)
++   decision=copy.deepcopy(template['decisions'][0]);decision.update(decision_id=f'd{i}',reason='SYNTHETIC fixture; not a manufacturer review')
++   if status=='no_info':
++    decision.update(target_type='coverage',target_id=cov['coverage_id'],final_status='no_info',evidence_ids=[],approved_profiles=[],checks={},confidence=None)
++   else:
++    _,r,_=approved_case(cov['technology_id']);candidate=r['candidates'][0];source=r['sources'][0];ev=r['evidence'][0]
++    cid=f'c{i}';sid=f's{i}';eid=f'e{i}'
++    candidate.update(candidate_id=cid,coverage_id=cov['coverage_id'],product_scope='SYNTHETIC DEVICE '+cid,
++     product_scope_id='synthetic-'+cid,provisional_status=status,evidence_ids=[eid],search_ids=[q])
++    if status!='available':candidate['communication_profiles']=[]
++    source.update(source_id=sid,title='SYNTHETIC TEST SOURCE '+sid,url='https://example.invalid/'+sid)
++    ev.update(evidence_id=eid,source_id=sid,candidate_id=cid,claim_scope='SYNTHETIC '+status+' '+cov['coverage_id'],pdf_visual_check='not_applicable')
++    if cov['technology_id']!='ethernet_apl' or status!='available':ev['supports_fields']=['status']
++    cov['candidate_ids']=[cid];search['result_source_ids']=[sid]
++    research['candidates'].append(candidate);research['sources'].append(source);research['evidence'].append(ev)
++    decision.update(target_id=cid,final_status=status,approved_scope=candidate['product_scope'],evidence_ids=[eid],approved_profiles=candidate['communication_profiles'])
++    if status=='planned':decision['checks'].update(explicit_official_plan=True,plan_scope_matches=True)
++    if status=='not_available':decision['checks'].update(explicit_official_negative=True,entire_category_scope_covered=True)
++   decisions.append(decision)
++  cov=next(c for c in research['coverage'] if c['coverage_id']=='krohne|coriolis|ethernet_apl');cid=cov['candidate_ids'][0]
++  parent=next(d for d in decisions if d['target_id']==cid)
++  ev=copy.deepcopy(next(e for e in research['evidence'] if e['candidate_id']==cid))
++  ev.update(evidence_id='license-evidence',claim_scope='SYNTHETIC license claim',supports_fields=['license_model'])
++  research['evidence'].append(ev);next(c for c in research['candidates'] if c['candidate_id']==cid)['evidence_ids'].append(ev['evidence_id'])
++  research['criteria']=[{'criterion_id':'license','candidate_id':cid,'key':'license_model','value':'SYNTHETIC LICENSE','evidence_ids':[ev['evidence_id']]}]
++  decision=copy.deepcopy(parent);decision.update(decision_id='license-review',target_type='criterion',target_id='license',final_status=None,
++   evidence_ids=[ev['evidence_id']],checks={'criterion_value_supported':True});decisions.append(decision)
++  reviews={**copy.deepcopy(template),'run_id':run['run_id'],'reviewer_identity':'SYNTHETIC fixture assertions, no real reviewer','decisions':decisions}
++  return research,reviews,cid
++ def exercise(self,name,language='de',policy='self_allowed',pdf_block=False):
++  rd=self.out/name;rd.mkdir();run=self.pinned_run(name,language,policy)
++  original=rd/'synthetic-original.csv';original.write_text('SYNTHETIC BASELINE,NOT MANUFACTURER DATA\n')
++  run['baseline_sha256']=sha256_file(original)
++  research,reviews,cid=self.fixture(run)
++  old_run=copy.deepcopy(run);old_run['review_policy']='self_allowed'
++  old_r=copy.deepcopy(research);old_v=copy.deepcopy(reviews)
++  old_c=next(c for c in old_r['candidates'] if c['candidate_id']==cid);old_c.update(provisional_status='planned',communication_profiles=[])
++  next(c for c in old_r['coverage'] if c['coverage_id']==old_c['coverage_id'])['provisional_status']='planned'
++  old_anchor=next(e for e in old_r['evidence'] if e['candidate_id']==cid and e['relationship']=='anchor')
++  old_anchor.update(claim_scope='SYNTHETIC explicit roadmap at baseline',paraphrase='SYNTHETIC planned device at baseline')
++  old_d=next(d for d in old_v['decisions'] if d['target_id']==cid and d['target_type']=='candidate')
++  old_d.update(final_status='planned',approved_profiles=[]);old_d['checks'].update(explicit_official_plan=True,plan_scope_matches=True)
++  baseline,problems=derive_final(old_run,old_r,old_v,self.catalog)
++  self.check(name+': synthetic normalized baseline complete',baseline['coverage_complete'] and not any(p.code.startswith('E_') for p in problems))
++  normalized=rd/'synthetic-normalized.json';write_json_atomic(normalized,baseline)
++  registry=rd/'synthetic-registry.json';write_json_atomic(registry,{'schema_version':'1.0','baselines':[{
++   'baseline_id':run['baseline_id'],'route_id':'ethernet','as_of':run['baseline_as_of'],'approval_state':'approved',
++   'original_path':str(original),'original_sha256':run['baseline_sha256'],'normalized_path':str(normalized),'normalized_sha256':sha256_file(normalized)}]})
++  current_anchor=next(e for e in research['evidence'] if e['candidate_id']==cid and e['relationship']=='anchor')
++  current_anchor['valid_from']='2026-10-01'
++  next(s for s in research['sources'] if s['source_id']==current_anchor['source_id'])['revision_date']='2026-10-01'
++  next(d for d in reviews['decisions'] if d['target_id']==cid and d['target_type']=='candidate')['historical_checks']={'baseline_supported':False}
++  event=copy.deepcopy(current_anchor);event.update(evidence_id='launch-event',source_id='launch-source',
++   claim_scope='SYNTHETIC availability event 2026-10-01',supports_fields=['event_date'],relationship='support',temporal_basis='dated_event',event_type='availability_start',event_date='2026-10-01')
++  research['sources'].append({'source_id':'launch-source','title':'SYNTHETIC launch source','url':'https://example.invalid/launch',
++   'source_type':'official_release','access_state':'retrieved','retrieved_at':'2026-10-19','publication_date':'2026-10-01','revision_date':None})
++  research['evidence'].append(event);next(c for c in research['candidates'] if c['candidate_id']==cid)['evidence_ids'].append(event['evidence_id'])
++  next(d for d in reviews['decisions'] if d['target_id']==cid and d['target_type']=='candidate')['evidence_ids'].append(event['evidence_id'])
++  if pdf_block:
++   ev=next(e for e in research['evidence'] if e['evidence_id']=='license-evidence');ev.update(pdf_required=True,pdf_visual_check='not_applicable')
++  write_json_atomic(rd/'run.json',run);self.cli(rd,'init',registry=registry)
++  write_json_atomic(rd/'research.json',research,overwrite=True);self.cli(rd,'freeze','--round','round-001',registry=registry)
++  receipt=read_json(rd/'snapshots/round-001.receipt.json');reviews.update(snapshot_sha256=receipt['research_sha256'])
++  write_json_atomic(rd/'reviews/round-001.json',reviews)
++  self.cli(rd,'validate','--round','round-001',registry=registry)
++  blocked=policy!='self_allowed' or pdf_block
++  if blocked:self.cli(rd,'build','--round','round-001',registry=registry,expected=2)
++  self.cli(rd,'build','--round','round-001',*(['--allow-partial'] if blocked else []),registry=registry)
++  f=read_json(rd/'output/round-001/final.json');changes=read_json(rd/'output/round-001/changes.json')['changes']
++  self.check(name+': 12 coverage cells',len(f['cells'])==12)
++  self.check(name+': release matches actual policy/criterion gate',f['content_release']==('partial' if blocked else 'approved'))
++  if not blocked:
++   self.check(name+': exactly one dated market event',len(changes)==1 and changes[0]['delta_type']=='new' and changes[0]['market_change']=='yes')
++  if policy!='self_allowed':self.check(name+': no approval from self under independent policy',all(c['final_status'] is None for c in f['cells']))
++  if pdf_block:self.check(name+': PDF criterion withheld',f['criteria'][0]['value'] is None)
++  self.inspect_excel(rd,language,blocked)
++  self.cases[name]={'relative_path':name,'language':language,'content_release':f['content_release'],'coverage':len(f['cells']),
++   'workbook_sha256':sha256_file(rd/'output/round-001/market_intelligence.xlsx'),'synthetic':True}
++  return rd,registry,f
++ def inspect_excel(self,rd,language,blocked):
++  import openpyxl
++  out=rd/'output/round-001';manifest=read_json(out/'manifest.json')
++  for name,digest in manifest['output_hashes'].items():self.check(rd.name+': output hash '+name,sha256_file(out/name)==digest)
++  w=openpyxl.load_workbook(out/'market_intelligence.xlsx',read_only=False,data_only=True)
++  self.check(rd.name+': six sheets readable',len(w.sheetnames)==6)
++  self.check(rd.name+': synthetic title', 'SYNTHETIC' in w.worksheets[0]['A1'].value)
++  source=w['Sources' if language=='en' else 'Quellenverzeichnis'];self.check(rd.name+': source filter/panes',bool(source.auto_filter.ref) and source.freeze_panes=='A2')
++  self.check(rd.name+': technical acceptance remains separate',manifest['export_release']=='pending_independent_and_visual_checks')
++  if not blocked:
++   self.check(rd.name+': APL profile visible',w['Ethernet-APL Matrix']['B5'].value=='PROFINET')
++   self.check(rd.name+': planning shown',w['Ethernet-APL Matrix']['C5'].value==('planned' if language=='en' else 'in Planung'))
++   self.check(rd.name+': negative status red',w['Ethernet-APL Matrix']['B6'].fill.fgColor.rgb=='FFF8696B')
++   self.check(rd.name+': PoE+PoDL turquoise',w['PoE-PoDL Matrix']['B5'].value=='PoE + PoDL' and w['PoE-PoDL Matrix']['B5'].fill.fgColor.rgb=='FF00B0F0')
++   self.check(rd.name+': PoDL blue',w['PoE-PoDL Matrix']['C6'].value=='PoDL' and w['PoE-PoDL Matrix']['C6'].fill.fgColor.rgb=='FF5B9BD5')
++  w.close()
++ def real_import(self):
++  rd=self.out/'real-baseline-draft';rd.mkdir();run=self.pinned_run('real-baseline-draft');run['run_kind']='baseline_audit'
++  run['run_id']='real-baseline-draft';run['scope']={'company_ids':list(self.catalog['companies']),'principle_ids':list(self.catalog['principles']),'technology_ids':['ethernet_apl','poe','podl']}
++  b=read_json(ROOT/'config/baselines.json')['baselines'][0];run.update(baseline_id=b['baseline_id'],baseline_as_of=b['as_of'],baseline_sha256=b['original_sha256'])
++  original=ROOT/b['original_path'];before=original.read_bytes();write_json_atomic(rd/'run.json',run)
++  self.cli(rd,'init');self.cli(rd,'import-legacy','--input',str(original),'--format','baseline01')
++  self.cli(rd,'freeze','--round','round-001');self.cli(rd,'validate','--round','round-001')
++  self.cli(rd,'build','--round','round-001',expected=2);self.cli(rd,'build','--round','round-001','--allow-partial')
++  f=read_json(rd/'output/round-001/final.json');changes=read_json(rd/'output/round-001/changes.json')['changes']
++  self.check('Real baseline: 288 cells stay open',len(f['cells'])==288 and all(c['final_status'] is None for c in f['cells']))
++  self.check('Real baseline: no invented changes',changes==[])
++  self.check('Real baseline original byte-preserved',before==original.read_bytes())
++  self.cases['real-baseline-draft']={'synthetic':False,'content_release':'partial','coverage':288,'workbook_sha256':sha256_file(rd/'output/round-001/market_intelligence.xlsx')}
++ def run(self):
++  de,reg,fd=self.exercise('complete-de');en,_,fe=self.exercise('complete-en','en')
++  self.check('DE/EN facts identical',fd['cells']==fe['cells'] and fd['criteria']==fe['criteria'])
++  self.exercise('independent-review-missing',policy='independent_required')
++  self.exercise('criterion-pdf-missing',pdf_block=True)
++  before=sha256_file(de/'snapshots/round-001.json');self.cli(de,'build','--round','round-001',registry=reg,expected=1)
++  # Resume into a new round; original snapshot and output remain byte-identical.
++  output_hash=sha256_file(de/'output/round-001/market_intelligence.xlsx')
++  self.cli(de,'freeze','--round','round-002',registry=reg)
++  v=read_json(de/'reviews/round-001.json');v.update(snapshot_ref='round-002.json',snapshot_sha256=read_json(de/'snapshots/round-002.receipt.json')['research_sha256'])
++  write_json_atomic(de/'reviews/round-002.json',v);self.cli(de,'build','--round','round-002',registry=reg)
++  self.check('Resume preserves first round snapshot',before==sha256_file(de/'snapshots/round-001.json'))
++  self.check('Resume preserves first round output',output_hash==sha256_file(de/'output/round-001/market_intelligence.xlsx'))
++  self.real_import()
++  record={'date':'2026-10-19','checks':self.records,'check_count':len(self.records),'cases':self.cases,
++   'limits':['Offline tests only; no Copilot/Enterprise execution','Synthetic approved records are not manufacturer evidence','Code review is self-review','No automatic baseline promotion or remote changes']}
++  write_json_atomic(self.out/'results.json',record)
++  print(json.dumps({'passed_checks':len(self.records),'cases':list(self.cases),'output':str(self.out)}))
++
++if __name__=='__main__':
++ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output-dir',required=True,type=Path)
++ args=parser.parse_args();Preflight(args.output_dir).run()
+diff --git a/scripts/review_state.py b/scripts/review_state.py
+index b2d4ee0bc72fd74a10619a3a51da969d9a5b57b1..e15741304969a51b7b9b2ba1ed666c685838c7cc 100644
+--- a/scripts/review_state.py
++++ b/scripts/review_state.py
+@@ -71,6 +71,12 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
+     policy=run["review_policy"];kind=reviews.get("review_kind")
+     policy_ok=policy=="self_allowed" or (policy=="human_required" and kind=="human") or (policy=="independent_required" and kind in {"independent_ai","human"})
+     if not policy_ok:problems.append(Problem("W_REVIEW_POLICY","reviews","Required reviewer independence not met"))
++    def evidence_ready(e):
++        s=sources[e["source_id"]]
++        if s["access_state"]!="retrieved" or not s["source_type"].startswith("official_"):return False
++        if e["pdf_visual_check"] not in {"passed","not_applicable"}:return False
++        pdf_required=".pdf" in str(s.get("url","")).lower() or e.get("pdf_required") is True
++        return not pdf_required or e["pdf_visual_check"]=="passed"
+     def claim_ok(c,d):
+         if not d or d.get("outcome")!="approved" or not policy_ok:return False
+         checks=d.get("checks",{});required=set(COMMON_CHECKS)
+@@ -87,12 +93,7 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
+         if not anchors or not d.get("approved_scope"):return False
+         contradictions={e['evidence_id'] for e in evidence.values() if e['candidate_id']==c['candidate_id'] and e['relationship']=='contradicts'}
+         if not contradictions.issubset(set(d.get('resolved_contradiction_ids',[])) & set(d.get('evidence_ids',[]))):return False
+-        for e in ev:
+-            s=sources[e["source_id"]]
+-            if s["access_state"]!="retrieved" or not s["source_type"].startswith("official_"):return False
+-            if e["pdf_visual_check"] not in {"passed","not_applicable"}:return False
+-            if (".pdf" in str(s.get("url","")).lower() or e.get("pdf_required") is True) and e["pdf_visual_check"]!="passed":return False
+-        return True
++        return all(evidence_ready(e) for e in ev)
+     cells=[]
+     for cov in snapshot["coverage"]:
+         ids=cov["candidate_ids"];accepted=[];closed=True;statuses=[]
+@@ -120,7 +121,7 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
+             if d.get("historical_checks",{}).get("baseline_supported") is not True or not dated:historical="open"
+         if historical=="open":problems.append(Problem("W_HISTORICAL_OPEN",cov["coverage_id"],"Historical baseline not established"))
+         profiles=sorted({v for cid in accepted if active[("candidate",cid)]["final_status"]=="available"
+-            and any('communication_profiles' in evidence[eid].get('supports_fields',[]) for eid in active[('candidate',cid)]['evidence_ids'])
++            and any(evidence[eid]['relationship'] in {'anchor','support'} and 'communication_profiles' in evidence[eid].get('supports_fields',[]) for eid in active[('candidate',cid)]['evidence_ids'])
+             for v in active[('candidate',cid)].get('approved_profiles',[])})
+         cells.append({k:cov[k] for k in ["coverage_id","company_id","principle_id","technology_id"]}|{
+           "final_status":status,"approved_candidate_ids":accepted,"approved_profiles":profiles,"historical_state":historical,"complete":complete,
+@@ -128,11 +129,15 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
+            "solution_name":candidates[cid]["solution_name"],"integration":candidates[cid]["integration"],"evidence_ids":active[("candidate",cid)]["evidence_ids"]} for cid in accepted]})
+     criteria=[];criteria_closed=True
+     for k in snapshot["criteria"]:
+-        d=active.get(("criterion",k["criterion_id"]));ok=bool(d and d["outcome"]=="approved" and policy_ok and d.get("confidence",0) is not None and d.get("confidence",0)>=95
++        d=active.get(("criterion",k["criterion_id"]))
++        contradictions={e['evidence_id'] for e in evidence.values() if e['candidate_id']==k['candidate_id']
++            and e['relationship']=='contradicts' and k['key'] in e.get('supports_fields',[])}
++        resolved=set(d.get('resolved_contradiction_ids',[])) & set(d.get('evidence_ids',[])) if d else set()
++        ok=bool(d and d["outcome"]=="approved" and policy_ok and d.get("confidence",0) is not None and d.get("confidence",0)>=95
+             and d.get('checks',{}).get('criterion_value_supported') is True and d.get("evidence_ids")
+-            and any(k['key'] in evidence[eid].get('supports_fields',[]) for eid in d['evidence_ids'])
+-            and all(sources[evidence[eid]['source_id']]['access_state']=='retrieved' and sources[evidence[eid]['source_id']]['source_type'].startswith('official_')
+-                    and evidence[eid]['pdf_visual_check'] in {'passed','not_applicable'} for eid in d['evidence_ids']))
++            and contradictions.issubset(resolved)
++            and any(evidence[eid]['relationship'] in {'anchor','support'} and k['key'] in evidence[eid].get('supports_fields',[]) for eid in d['evidence_ids'])
++            and all(evidence_ready(evidence[eid]) for eid in d['evidence_ids']))
+         if not d or d["outcome"]=="open" or (d['outcome']=='approved' and not ok):criteria_closed=False;problems.append(Problem("W_CRITERION_OPEN",k["criterion_id"],"Criterion review incomplete"))
+         criteria.append({**copy.deepcopy(k),"value":k["value"] if ok else None,"review_outcome":d["outcome"] if d else "open"})
+     error=any(p.code.startswith("E_") for p in problems);complete=all(c["complete"] for c in cells) and criteria_closed and policy_ok and not error
+diff --git a/scripts/run_pipeline.py b/scripts/run_pipeline.py
+index c14a217fe8d1b86b7759f08959bf88541af76077..f818108c46d299c0be6865ff4738fd20d9ede1fb 100644
+--- a/scripts/run_pipeline.py
++++ b/scripts/run_pipeline.py
+@@ -9,7 +9,7 @@ import tempfile
+ from dataclasses import asdict
+ from datetime import datetime,timezone
+ from pathlib import Path
+-from contracts import Problem,load_catalog,validate_contract
++from contracts import Problem,load_catalog,validate_contract,expected_keys,STATUSES
+ from storage import read_json,write_json_atomic,sha256_file
+ from import_legacy import initial_research,import_legacy_csv,import_baseline01_xlsx
+ from snapshots import freeze_round,verify_round,round_paths
+@@ -69,7 +69,26 @@ def baseline_state(baseline,run,catalog):
+         p=_root_path(baseline["normalized_path"])
+         if not baseline.get("normalized_sha256") or sha256_file(p)!=baseline["normalized_sha256"]:raise ValueError("E_ORIGINAL_HASH: normalized baseline changed")
+         state=read_json(p)
+-        if "cells" not in state:raise ValueError("E_SCHEMA: normalized baseline is not reviewed final state")
++        if (baseline.get("approval_state")!="approved" or not isinstance(state,dict)
++            or state.get("schema_version")!="1.0" or state.get("route_id")!=run["route_id"]
++            or state.get("content_release")!="approved" or state.get("coverage_complete") is not True
++            or state.get("technical_validation")!="passed"):
++            raise ValueError("E_BASELINE_APPROVAL: normalized baseline is not an approved complete final state")
++        scope=state.get("scope",{})
++        for field,group in [("company_ids","companies"),("principle_ids","principles"),("technology_ids","technologies")]:
++            ids=scope.get(field) if isinstance(scope,dict) else None
++            if not isinstance(ids,list) or not ids or any(not isinstance(v,str) or v not in catalog[group] for v in ids) or len(ids)!=len(set(ids)):
++                raise ValueError("E_BASELINE_APPROVAL: invalid normalized baseline scope")
++        allowed={"ethernet_apl","poe","podl"} if run["route_id"]=="ethernet" else {"verification"}
++        if not set(scope["technology_ids"])<=allowed:raise ValueError("E_BASELINE_APPROVAL: baseline technology/route mismatch")
++        cells=state.get("cells")
++        if not isinstance(cells,list) or any(not isinstance(c,dict) or not isinstance(c.get("final_status"),str)
++            or c["final_status"] not in STATUSES or c.get("complete") is not True
++            or c.get("coverage_id")!="|".join(str(c.get(k)) for k in ["company_id","principle_id","technology_id"]) for c in cells):
++            raise ValueError("E_BASELINE_APPROVAL: unresolved or invalid normalized baseline cell")
++        keys={c["coverage_id"] for c in cells}
++        if len(keys)!=len(cells) or keys!={"|".join(k) for k in expected_keys({"scope":scope},catalog)}:
++            raise ValueError("E_BASELINE_APPROVAL: normalized baseline coverage incomplete")
+         return state
+     r=initial_research(run,catalog)
+     return {"schema_version":"1.0","scope":run["scope"],"cells":[{k:c[k] for k in ["coverage_id","company_id","principle_id","technology_id"]}|{
+diff --git a/tests/test_step7_baseline_gate.py b/tests/test_step7_baseline_gate.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..484ce4814faf59046e0b32c15df788d40f89ff0a
+--- /dev/null
++++ b/tests/test_step7_baseline_gate.py
+@@ -0,0 +1,50 @@
++"""Normalized baselines must be approved complete final states, not drafts."""
++import copy
++import tempfile
++import unittest
++from pathlib import Path
++from helpers import approved_case,catalog_fixture
++from review_state import derive_final
++from run_pipeline import baseline_state
++from storage import write_json_atomic,sha256_file
++
++class Step7BaselineGateTests(unittest.TestCase):
++    def setUp(self):
++        self.run,research,reviews=approved_case()
++        self.catalog=catalog_fixture()
++        self.state,_=derive_final(self.run,research,reviews,self.catalog)
++        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
++        self.path=Path(self.temp.name)/'normalized.json'
++        self.baseline={'approval_state':'approved','normalized_path':str(self.path)}
++
++    def load(self):
++        write_json_atomic(self.path,self.state,overwrite=True)
++        self.baseline['normalized_sha256']=sha256_file(self.path)
++        return baseline_state(self.baseline,self.run,self.catalog)
++
++    def test_approved_complete_baseline_can_load(self):
++        self.assertEqual('available',self.load()['cells'][0]['final_status'])
++
++    def test_unapproved_registration_cannot_supply_final_values(self):
++        self.baseline['approval_state']='legacy_unreviewed'
++        with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
++
++    def test_draft_final_state_cannot_be_promoted_by_path_alone(self):
++        self.state.update(content_release='partial',coverage_complete=False)
++        with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
++
++    def test_cells_key_alone_is_not_a_reviewed_final_state(self):
++        self.state={'cells':self.state['cells']}
++        with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
++
++    def test_falsely_complete_baseline_with_missing_cell_rejected(self):
++        self.state['cells']=[]
++        with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
++
++    def test_baseline_route_mismatch_rejected(self):
++        self.state['route_id']='verification'
++        with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
++
++    def test_baseline_null_cell_cannot_claim_approval(self):
++        self.state['cells'][0]['final_status']=None
++        with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
+diff --git a/tests/test_step7_review_gates.py b/tests/test_step7_review_gates.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..d1c4b03d0e1f1edc92448e8d79c293fe16b6c9af
+--- /dev/null
++++ b/tests/test_step7_review_gates.py
+@@ -0,0 +1,77 @@
++"""Adversarial review-gate checks; synthetic fixtures, never market evidence."""
++import copy
++import unittest
++from helpers import approved_case,catalog_fixture
++from review_state import derive_final
++
++class Step7ReviewGateTests(unittest.TestCase):
++    def setUp(self):
++        self.run,self.research,self.reviews=approved_case()
++        self.catalog=catalog_fixture()
++        evidence=copy.deepcopy(self.research['evidence'][0])
++        evidence.update(evidence_id='criterion-evidence',supports_fields=['license_model'])
++        self.research['evidence'].append(evidence)
++        self.research['candidates'][0]['evidence_ids'].append(evidence['evidence_id'])
++        self.research['criteria']=[{'criterion_id':'license','candidate_id':'c1','key':'license_model',
++            'value':'SYNTHETIC LICENSE','evidence_ids':[evidence['evidence_id']]}]
++        decision=copy.deepcopy(self.reviews['decisions'][0])
++        decision.update(decision_id='review-license',target_type='criterion',target_id='license',
++            final_status=None,evidence_ids=[evidence['evidence_id']],checks={'criterion_value_supported':True})
++        self.reviews['decisions'].append(decision)
++
++    def result(self):
++        return derive_final(self.run,self.research,self.reviews,self.catalog)
++
++    def test_criterion_pdf_url_cannot_skip_visual_check(self):
++        self.research['sources'][0]['url']='https://example.invalid/manual.pdf'
++        self.research['evidence'][1]['pdf_visual_check']='not_applicable'
++        final,_=self.result()
++        self.assertIsNone(final['criteria'][0]['value'])
++        self.assertEqual('partial',final['content_release'])
++
++    def test_criterion_explicit_pdf_requirement_cannot_skip_visual_check(self):
++        self.research['evidence'][1].update(pdf_required=True,pdf_visual_check='not_applicable')
++        self.assertIsNone(self.result()[0]['criteria'][0]['value'])
++
++    def test_criterion_unresolved_contradiction_blocks_value(self):
++        contra=copy.deepcopy(self.research['evidence'][1])
++        contra.update(evidence_id='license-contradiction',relationship='contradicts')
++        self.research['evidence'].append(contra)
++        self.research['candidates'][0]['evidence_ids'].append(contra['evidence_id'])
++        self.assertIsNone(self.result()[0]['criteria'][0]['value'])
++
++    def test_criterion_contradiction_is_not_supporting_evidence(self):
++        self.research['evidence'][1]['relationship']='contradicts'
++        self.reviews['decisions'][1]['resolved_contradiction_ids']=['criterion-evidence']
++        self.assertIsNone(self.result()[0]['criteria'][0]['value'])
++
++    def test_profile_contradiction_is_not_supporting_evidence(self):
++        self.research['evidence'][0]['supports_fields']=['status']
++        self.research['evidence'][1].update(relationship='contradicts',supports_fields=['communication_profiles'])
++        self.reviews['decisions'][0].update(evidence_ids=['e1','criterion-evidence'],resolved_contradiction_ids=['criterion-evidence'])
++        final,_=self.result()
++        self.assertEqual('available',final['cells'][0]['final_status'])
++        self.assertEqual([],final['cells'][0]['approved_profiles'])
++
++    def test_supported_criterion_still_approves(self):
++        self.assertEqual('SYNTHETIC LICENSE',self.result()[0]['criteria'][0]['value'])
++
++    def test_criterion_pdf_with_visual_check_still_approves(self):
++        self.research['sources'][0]['url']='https://example.invalid/manual.pdf'
++        self.assertEqual('SYNTHETIC LICENSE',self.result()[0]['criteria'][0]['value'])
++
++    def test_explicitly_resolved_criterion_contradiction_can_approve(self):
++        contra=copy.deepcopy(self.research['evidence'][1])
++        contra.update(evidence_id='license-contradiction',relationship='contradicts')
++        self.research['evidence'].append(contra)
++        self.research['candidates'][0]['evidence_ids'].append(contra['evidence_id'])
++        self.reviews['decisions'][1].update(evidence_ids=['criterion-evidence','license-contradiction'],
++            resolved_contradiction_ids=['license-contradiction'],reason='Synthetic dated scope difference resolved explicitly.')
++        self.assertEqual('SYNTHETIC LICENSE',self.result()[0]['criteria'][0]['value'])
++
++    def test_other_criterion_contradiction_does_not_change_license_value(self):
++        contra=copy.deepcopy(self.research['evidence'][1])
++        contra.update(evidence_id='duration-contradiction',relationship='contradicts',supports_fields=['duration'])
++        self.research['evidence'].append(contra)
++        self.research['candidates'][0]['evidence_ids'].append(contra['evidence_id'])
++        self.assertEqual('SYNTHETIC LICENSE',self.result()[0]['criteria'][0]['value'])

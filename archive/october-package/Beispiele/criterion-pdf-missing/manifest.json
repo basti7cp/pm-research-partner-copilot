@@ -1,0 +1,29 @@
+{
+  "baseline_hash": "46f89bbbb8d447c067f037e7ff37d3eb099706a9acab3955e201adf909fcbffd",
+  "catalog_hash": "76eaaa239f12ff86beba8dadf90e08f349f5fa0ac29edbedf52caa966ad296c5",
+  "content_release": "partial",
+  "created_at": "2026-10-19T14:57:19.597226+00:00",
+  "export_release": "pending_independent_and_visual_checks",
+  "exporter_version": "1.0",
+  "independent_excel_validation": "not_run",
+  "output_hashes": {
+    "changes.json": "aea272aa8b228c464b3d2b3464a61d85ef7377345416ca2aaa40318dfcfad9eb",
+    "comparison.json": "97f32a893ec4b24e66b21570240fe990b912b6e7a7f7965c943d55781cf2e6ee",
+    "final.json": "fdb5d4a189786f0beb80c2bdc2e5e42d5b18a5731ee6cb440c66a24e6fabd805",
+    "market_intelligence.xlsx": "937aa5971a94c0b06d329f067416269858998cd203ff72840006502dc91226c4",
+    "open_coverage.json": "d0fc7dbfd195c33c251e64bdb1886603a31be21247bd34314043970021f4c10a",
+    "problems.json": "1a696af17081dbc49116d03ce49b67694e70b68c2b9daeff98102900d8710532",
+    "quality_report.md": "43856ddbd1a1d1102dbda045ade9dd013f093570e96bf8d278f82c1a7fa22690"
+  },
+  "review_hash": "5516a4ab9b914a445b08fb506b5f7bab521084c2b478071e67121cc40ea5e6ce",
+  "review_state": "recorded",
+  "round_id": "round-001",
+  "rule_version": "1.0",
+  "run_hash": "d1d89d5269c3e17e5698a8540aaab638be3d6ab4e91ee019a043ec32113862a2",
+  "run_id": "SYNTHETIC-criterion-pdf-missing",
+  "schema_version": "1.0",
+  "snapshot_hash": "f4fe197be6aff13b5852ce89e3f672a4aa0ad1e9c194aa005d9a023ebf45b06e",
+  "technical_data_validation": "passed",
+  "visual_excel_validation": "not_run",
+  "xml_package_check": "passed"
+}

@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Offline acceptance exercise. All approved claims are SYNTHETIC, not market evidence."""
+import argparse,copy,hashlib,json,subprocess,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path[:0]=[str(ROOT/'scripts'),str(ROOT/'tests')]
+from helpers import run_fixture,approved_case
+from import_legacy import initial_research
+from review_state import derive_final
+from storage import read_json,write_json_atomic,sha256_file
+
+INSTRUCTIONS=['.github/copilot-instructions.md','prompts/system.md','prompts/routing.json',
+ 'prompts/masters/ethernet.md','docs/data-contract.md','docs/implementation-notes.md',
+ 'docs/workflow.md','docs/copilot-operation.md','knowledge/index.md']
+class Preflight:
+ def __init__(self,out):
+  self.out=out.resolve();self.out.mkdir(parents=True,exist_ok=False)
+  self.catalog=read_json(ROOT/'config/catalog.json');self.records=[];self.cases={}
+ def check(self,label,condition):
+  if not condition:raise AssertionError(label)
+  self.records.append({'check':label,'result':'passed'})
+ def cli(self,rd,op,*extra,registry=None,expected=0):
+  args=[sys.executable,str(ROOT/'scripts/run_pipeline.py'),op,'--run-dir',str(rd),*extra]
+  if registry:args+=['--baselines',str(registry)]
+  p=subprocess.run(args,cwd=ROOT,capture_output=True,text=True)
+  self.check(f'{rd.name}: {op} {" ".join(extra)} exits {expected}',p.returncode==expected)
+  return p
+ def pinned_run(self,name,language='de',policy='self_allowed'):
+  run=run_fixture(['krohne','abb'],['coriolis','pressure'],['ethernet_apl','poe','podl'])
+  run.update(run_id='SYNTHETIC-'+name,language=language,review_policy=policy,
+   execution_context={'surface':'offline-python-acceptance','model':None},
+   instruction_refs=[{'path':p,'sha256':sha256_file(ROOT/p)} for p in INSTRUCTIONS],
+   catalog_ref={'path':'config/catalog.json','sha256':sha256_file(ROOT/'config/catalog.json')})
+  return run
+ def fixture(self,run):
+  research=initial_research(run,self.catalog);decisions=[]
+  statuses={('krohne','coriolis','ethernet_apl'):'available',('krohne','coriolis','poe'):'available',
+   ('krohne','coriolis','podl'):'available',('krohne','pressure','ethernet_apl'):'planned',
+   ('abb','coriolis','ethernet_apl'):'not_available',('abb','coriolis','poe'):'available',
+   ('abb','pressure','podl'):'available'}
+  _,_,template=approved_case()
+  for i,cov in enumerate(research['coverage'],1):
+   key=tuple(cov[k] for k in ['company_id','principle_id','technology_id']);status=statuses.get(key,'no_info');q=f'q{i}'
+   cov.update(research_state='searched',review_state='completed',search_ids=[q],provisional_status=status)
+   search={'search_id':q,'coverage_ids':[cov['coverage_id']],'query':'SYNTHETIC fixture only; no web access',
+    'executed_at':'2026-10-19','outcome':'no_sufficient_evidence' if status=='no_info' else 'relevant_found','result_source_ids':[]}
+   research['searches'].append(search)
+   decision=copy.deepcopy(template['decisions'][0]);decision.update(decision_id=f'd{i}',reason='SYNTHETIC fixture; not a manufacturer review')
+   if status=='no_info':
+    decision.update(target_type='coverage',target_id=cov['coverage_id'],final_status='no_info',evidence_ids=[],approved_profiles=[],checks={},confidence=None)
+   else:
+    _,r,_=approved_case(cov['technology_id']);candidate=r['candidates'][0];source=r['sources'][0];ev=r['evidence'][0]
+    cid=f'c{i}';sid=f's{i}';eid=f'e{i}'
+    candidate.update(candidate_id=cid,coverage_id=cov['coverage_id'],product_scope='SYNTHETIC DEVICE '+cid,
+     product_scope_id='synthetic-'+cid,provisional_status=status,evidence_ids=[eid],search_ids=[q])
+    if status!='available':candidate['communication_profiles']=[]
+    source.update(source_id=sid,title='SYNTHETIC TEST SOURCE '+sid,url='https://example.invalid/'+sid)
+    ev.update(evidence_id=eid,source_id=sid,candidate_id=cid,claim_scope='SYNTHETIC '+status+' '+cov['coverage_id'],pdf_visual_check='not_applicable')
+    if cov['technology_id']!='ethernet_apl' or status!='available':ev['supports_fields']=['status']
+    cov['candidate_ids']=[cid];search['result_source_ids']=[sid]
+    research['candidates'].append(candidate);research['sources'].append(source);research['evidence'].append(ev)
+    decision.update(target_id=cid,final_status=status,approved_scope=candidate['product_scope'],evidence_ids=[eid],approved_profiles=candidate['communication_profiles'])
+    if status=='planned':decision['checks'].update(explicit_official_plan=True,plan_scope_matches=True)
+    if status=='not_available':decision['checks'].update(explicit_official_negative=True,entire_category_scope_covered=True)
+   decisions.append(decision)
+  cov=next(c for c in research['coverage'] if c['coverage_id']=='krohne|coriolis|ethernet_apl');cid=cov['candidate_ids'][0]
+  parent=next(d for d in decisions if d['target_id']==cid)
+  ev=copy.deepcopy(next(e for e in research['evidence'] if e['candidate_id']==cid))
+  ev.update(evidence_id='license-evidence',claim_scope='SYNTHETIC license claim',supports_fields=['license_model'])
+  research['evidence'].append(ev);next(c for c in research['candidates'] if c['candidate_id']==cid)['evidence_ids'].append(ev['evidence_id'])
+  research['criteria']=[{'criterion_id':'license','candidate_id':cid,'key':'license_model','value':'SYNTHETIC LICENSE','evidence_ids':[ev['evidence_id']]}]
+  decision=copy.deepcopy(parent);decision.update(decision_id='license-review',target_type='criterion',target_id='license',final_status=None,
+   evidence_ids=[ev['evidence_id']],checks={'criterion_value_supported':True});decisions.append(decision)
+  reviews={**copy.deepcopy(template),'run_id':run['run_id'],'reviewer_identity':'SYNTHETIC fixture assertions, no real reviewer','decisions':decisions}
+  return research,reviews,cid
+ def exercise(self,name,language='de',policy='self_allowed',pdf_block=False):
+  rd=self.out/name;rd.mkdir();run=self.pinned_run(name,language,policy)
+  original=rd/'synthetic-original.csv';original.write_text('SYNTHETIC BASELINE,NOT MANUFACTURER DATA\n')
+  run['baseline_sha256']=sha256_file(original)
+  research,reviews,cid=self.fixture(run)
+  old_run=copy.deepcopy(run);old_run['review_policy']='self_allowed'
+  old_r=copy.deepcopy(research);old_v=copy.deepcopy(reviews)
+  old_c=next(c for c in old_r['candidates'] if c['candidate_id']==cid);old_c.update(provisional_status='planned',communication_profiles=[])
+  next(c for c in old_r['coverage'] if c['coverage_id']==old_c['coverage_id'])['provisional_status']='planned'
+  old_anchor=next(e for e in old_r['evidence'] if e['candidate_id']==cid and e['relationship']=='anchor')
+  old_anchor.update(claim_scope='SYNTHETIC explicit roadmap at baseline',paraphrase='SYNTHETIC planned device at baseline')
+  old_d=next(d for d in old_v['decisions'] if d['target_id']==cid and d['target_type']=='candidate')
+  old_d.update(final_status='planned',approved_profiles=[]);old_d['checks'].update(explicit_official_plan=True,plan_scope_matches=True)
+  baseline,problems=derive_final(old_run,old_r,old_v,self.catalog)
+  self.check(name+': synthetic normalized baseline complete',baseline['coverage_complete'] and not any(p.code.startswith('E_') for p in problems))
+  normalized=rd/'synthetic-normalized.json';write_json_atomic(normalized,baseline)
+  registry=rd/'synthetic-registry.json';write_json_atomic(registry,{'schema_version':'1.0','baselines':[{
+   'baseline_id':run['baseline_id'],'route_id':'ethernet','as_of':run['baseline_as_of'],'approval_state':'approved',
+   'original_path':str(original),'original_sha256':run['baseline_sha256'],'normalized_path':str(normalized),'normalized_sha256':sha256_file(normalized)}]})
+  current_anchor=next(e for e in research['evidence'] if e['candidate_id']==cid and e['relationship']=='anchor')
+  current_anchor['valid_from']='2026-10-01'
+  next(s for s in research['sources'] if s['source_id']==current_anchor['source_id'])['revision_date']='2026-10-01'
+  next(d for d in reviews['decisions'] if d['target_id']==cid and d['target_type']=='candidate')['historical_checks']={'baseline_supported':False}
+  event=copy.deepcopy(current_anchor);event.update(evidence_id='launch-event',source_id='launch-source',
+   claim_scope='SYNTHETIC availability event 2026-10-01',supports_fields=['event_date'],relationship='support',temporal_basis='dated_event',event_type='availability_start',event_date='2026-10-01')
+  research['sources'].append({'source_id':'launch-source','title':'SYNTHETIC launch source','url':'https://example.invalid/launch',
+   'source_type':'official_release','access_state':'retrieved','retrieved_at':'2026-10-19','publication_date':'2026-10-01','revision_date':None})
+  research['evidence'].append(event);next(c for c in research['candidates'] if c['candidate_id']==cid)['evidence_ids'].append(event['evidence_id'])
+  next(d for d in reviews['decisions'] if d['target_id']==cid and d['target_type']=='candidate')['evidence_ids'].append(event['evidence_id'])
+  if pdf_block:
+   ev=next(e for e in research['evidence'] if e['evidence_id']=='license-evidence');ev.update(pdf_required=True,pdf_visual_check='not_applicable')
+  write_json_atomic(rd/'run.json',run);self.cli(rd,'init',registry=registry)
+  write_json_atomic(rd/'research.json',research,overwrite=True);self.cli(rd,'freeze','--round','round-001',registry=registry)
+  receipt=read_json(rd/'snapshots/round-001.receipt.json');reviews.update(snapshot_sha256=receipt['research_sha256'])
+  write_json_atomic(rd/'reviews/round-001.json',reviews)
+  self.cli(rd,'validate','--round','round-001',registry=registry)
+  blocked=policy!='self_allowed' or pdf_block
+  if blocked:self.cli(rd,'build','--round','round-001',registry=registry,expected=2)
+  self.cli(rd,'build','--round','round-001',*(['--allow-partial'] if blocked else []),registry=registry)
+  f=read_json(rd/'output/round-001/final.json');changes=read_json(rd/'output/round-001/changes.json')['changes']
+  self.check(name+': 12 coverage cells',len(f['cells'])==12)
+  self.check(name+': release matches actual policy/criterion gate',f['content_release']==('partial' if blocked else 'approved'))
+  if not blocked:
+   self.check(name+': exactly one dated market event',len(changes)==1 and changes[0]['delta_type']=='new' and changes[0]['market_change']=='yes')
+  if policy!='self_allowed':self.check(name+': no approval from self under independent policy',all(c['final_status'] is None for c in f['cells']))
+  if pdf_block:self.check(name+': PDF criterion withheld',f['criteria'][0]['value'] is None)
+  self.inspect_excel(rd,language,blocked)
+  self.cases[name]={'relative_path':name,'language':language,'content_release':f['content_release'],'coverage':len(f['cells']),
+   'workbook_sha256':sha256_file(rd/'output/round-001/market_intelligence.xlsx'),'synthetic':True}
+  return rd,registry,f
+ def inspect_excel(self,rd,language,blocked):
+  import openpyxl
+  out=rd/'output/round-001';manifest=read_json(out/'manifest.json')
+  for name,digest in manifest['output_hashes'].items():self.check(rd.name+': output hash '+name,sha256_file(out/name)==digest)
+  w=openpyxl.load_workbook(out/'market_intelligence.xlsx',read_only=False,data_only=True)
+  self.check(rd.name+': six sheets readable',len(w.sheetnames)==6)
+  self.check(rd.name+': synthetic title', 'SYNTHETIC' in w.worksheets[0]['A1'].value)
+  source=w['Sources' if language=='en' else 'Quellenverzeichnis'];self.check(rd.name+': source filter/panes',bool(source.auto_filter.ref) and source.freeze_panes=='A2')
+  self.check(rd.name+': technical acceptance remains separate',manifest['export_release']=='pending_independent_and_visual_checks')
+  if not blocked:
+   self.check(rd.name+': APL profile visible',w['Ethernet-APL Matrix']['B5'].value=='PROFINET')
+   self.check(rd.name+': planning shown',w['Ethernet-APL Matrix']['C5'].value==('planned' if language=='en' else 'in Planung'))
+   self.check(rd.name+': negative status red',w['Ethernet-APL Matrix']['B6'].fill.fgColor.rgb=='FFF8696B')
+   self.check(rd.name+': PoE+PoDL turquoise',w['PoE-PoDL Matrix']['B5'].value=='PoE + PoDL' and w['PoE-PoDL Matrix']['B5'].fill.fgColor.rgb=='FF00B0F0')
+   self.check(rd.name+': PoDL blue',w['PoE-PoDL Matrix']['C6'].value=='PoDL' and w['PoE-PoDL Matrix']['C6'].fill.fgColor.rgb=='FF5B9BD5')
+  w.close()
+ def real_import(self):
+  rd=self.out/'real-baseline-draft';rd.mkdir();run=self.pinned_run('real-baseline-draft');run['run_kind']='baseline_audit'
+  run['run_id']='real-baseline-draft';run['scope']={'company_ids':list(self.catalog['companies']),'principle_ids':list(self.catalog['principles']),'technology_ids':['ethernet_apl','poe','podl']}
+  b=read_json(ROOT/'config/baselines.json')['baselines'][0];run.update(baseline_id=b['baseline_id'],baseline_as_of=b['as_of'],baseline_sha256=b['original_sha256'])
+  original=ROOT/b['original_path'];before=original.read_bytes();write_json_atomic(rd/'run.json',run)
+  self.cli(rd,'init');self.cli(rd,'import-legacy','--input',str(original),'--format','baseline01')
+  self.cli(rd,'freeze','--round','round-001');self.cli(rd,'validate','--round','round-001')
+  self.cli(rd,'build','--round','round-001',expected=2);self.cli(rd,'build','--round','round-001','--allow-partial')
+  f=read_json(rd/'output/round-001/final.json');changes=read_json(rd/'output/round-001/changes.json')['changes']
+  self.check('Real baseline: 288 cells stay open',len(f['cells'])==288 and all(c['final_status'] is None for c in f['cells']))
+  self.check('Real baseline: no invented changes',changes==[])
+  self.check('Real baseline original byte-preserved',before==original.read_bytes())
+  self.cases['real-baseline-draft']={'synthetic':False,'content_release':'partial','coverage':288,'workbook_sha256':sha256_file(rd/'output/round-001/market_intelligence.xlsx')}
+ def run(self):
+  de,reg,fd=self.exercise('complete-de');en,_,fe=self.exercise('complete-en','en')
+  self.check('DE/EN facts identical',fd['cells']==fe['cells'] and fd['criteria']==fe['criteria'])
+  self.exercise('independent-review-missing',policy='independent_required')
+  self.exercise('criterion-pdf-missing',pdf_block=True)
+  before=sha256_file(de/'snapshots/round-001.json');self.cli(de,'build','--round','round-001',registry=reg,expected=1)
+  # Resume into a new round; original snapshot and output remain byte-identical.
+  output_hash=sha256_file(de/'output/round-001/market_intelligence.xlsx')
+  self.cli(de,'freeze','--round','round-002',registry=reg)
+  v=read_json(de/'reviews/round-001.json');v.update(snapshot_ref='round-002.json',snapshot_sha256=read_json(de/'snapshots/round-002.receipt.json')['research_sha256'])
+  write_json_atomic(de/'reviews/round-002.json',v);self.cli(de,'build','--round','round-002',registry=reg)
+  self.check('Resume preserves first round snapshot',before==sha256_file(de/'snapshots/round-001.json'))
+  self.check('Resume preserves first round output',output_hash==sha256_file(de/'output/round-001/market_intelligence.xlsx'))
+  self.real_import()
+  record={'date':'2026-10-19','checks':self.records,'check_count':len(self.records),'cases':self.cases,
+   'limits':['Offline tests only; no Copilot/Enterprise execution','Synthetic approved records are not manufacturer evidence','Code review is self-review','No automatic baseline promotion or remote changes']}
+  write_json_atomic(self.out/'results.json',record)
+  print(json.dumps({'passed_checks':len(self.records),'cases':list(self.cases),'output':str(self.out)}))
+
+if __name__=='__main__':
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--output-dir',required=True,type=Path)
+ args=parser.parse_args();Preflight(args.output_dir).run()

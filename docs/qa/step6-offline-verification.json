@@ -1,0 +1,243 @@
+{
+  "date": "2026-10-19",
+  "scope": "Offline structural and Python execution checks; no Copilot model behavior or Enterprise validation",
+  "checks": [
+    {
+      "check": "Exactly two unique active routes",
+      "result": "passed"
+    },
+    {
+      "check": "Exactly one distinct active master per route",
+      "result": "passed"
+    },
+    {
+      "check": "Registered file exists: prompts/system.md",
+      "result": "passed"
+    },
+    {
+      "check": "Registered file exists: config/catalog.json",
+      "result": "passed"
+    },
+    {
+      "check": "Registered file exists: config/baselines.json",
+      "result": "passed"
+    },
+    {
+      "check": "Registered file exists: knowledge/index.md",
+      "result": "passed"
+    },
+    {
+      "check": "Master exists: ethernet",
+      "result": "passed"
+    },
+    {
+      "check": "Only catalog technologies: ethernet",
+      "result": "passed"
+    },
+    {
+      "check": "Default within allowed: ethernet",
+      "result": "passed"
+    },
+    {
+      "check": "Baseline channel matches: ethernet",
+      "result": "passed"
+    },
+    {
+      "check": "Original XLSX hash unchanged: ethernet",
+      "result": "passed"
+    },
+    {
+      "check": "Master exists: verification",
+      "result": "passed"
+    },
+    {
+      "check": "Only catalog technologies: verification",
+      "result": "passed"
+    },
+    {
+      "check": "Default within allowed: verification",
+      "result": "passed"
+    },
+    {
+      "check": "Baseline channel matches: verification",
+      "result": "passed"
+    },
+    {
+      "check": "Original XLSX hash unchanged: verification",
+      "result": "passed"
+    },
+    {
+      "check": "Verification validation supported and build unsupported",
+      "result": "passed"
+    },
+    {
+      "check": "Original prompt byte-preserved: 01-System-Prompt.md",
+      "result": "passed"
+    },
+    {
+      "check": "Original prompt byte-preserved: 02-Master-Prompt-Ethernet-APL.md",
+      "result": "passed"
+    },
+    {
+      "check": "Original prompt byte-preserved: 04-00_Routing-Index.md",
+      "result": "passed"
+    },
+    {
+      "check": "Original prompt byte-preserved: 06-Master-Prompt-Verifikation.md",
+      "result": "passed"
+    },
+    {
+      "check": "Original prompt byte-preserved: 07-Master-Prompt-Ethernet-APL-Quellen-optimiert.md",
+      "result": "passed"
+    },
+    {
+      "check": "Original prompt byte-preserved: 08-PLAN_Sprache-1-.md",
+      "result": "passed"
+    },
+    {
+      "check": "Link resolves: README.md -> docs/workflow.md",
+      "result": "passed"
+    },
+    {
+      "check": "Link resolves: README.md -> docs/data-contract.md",
+      "result": "passed"
+    },
+    {
+      "check": "Link resolves: README.md -> docs/workflow.md",
+      "result": "passed"
+    },
+    {
+      "check": "Link resolves: README.md -> docs/implementation-notes.md",
+      "result": "passed"
+    },
+    {
+      "check": "Link resolves: README.md -> docs/Schritt-05-Python-Workflow-Umsetzungsplan.md",
+      "result": "passed"
+    },
+    {
+      "check": "Link resolves: README.md -> docs/copilot-operation.md",
+      "result": "passed"
+    },
+    {
+      "check": "Link resolves: README.md -> prompts/start.md",
+      "result": "passed"
+    },
+    {
+      "check": "Link resolves: README.md -> docs/copilot-acceptance.md",
+      "result": "passed"
+    },
+    {
+      "check": "Link resolves: README.md -> docs/step6-migration.md",
+      "result": "passed"
+    },
+    {
+      "check": "Agent required description and model-neutral configuration",
+      "result": "passed"
+    },
+    {
+      "check": "One unambiguous executable start generator",
+      "result": "passed"
+    },
+    {
+      "check": "CLI init  -> 0",
+      "result": "passed"
+    },
+    {
+      "check": "CLI freeze --round round-001 -> 0",
+      "result": "passed"
+    },
+    {
+      "check": "CLI validate --round round-001 -> 0",
+      "result": "passed"
+    },
+    {
+      "check": "CLI build --round round-001 -> 2",
+      "result": "passed"
+    },
+    {
+      "check": "CLI build --round round-001 --allow-partial -> 0",
+      "result": "passed"
+    },
+    {
+      "check": "Minimal task has exactly one open APL cell",
+      "result": "passed"
+    },
+    {
+      "check": "Draft never claims content approval",
+      "result": "passed"
+    },
+    {
+      "check": "Output hash: changes.json",
+      "result": "passed"
+    },
+    {
+      "check": "Output hash: comparison.json",
+      "result": "passed"
+    },
+    {
+      "check": "Output hash: final.json",
+      "result": "passed"
+    },
+    {
+      "check": "Output hash: market_intelligence.xlsx",
+      "result": "passed"
+    },
+    {
+      "check": "Output hash: open_coverage.json",
+      "result": "passed"
+    },
+    {
+      "check": "Output hash: problems.json",
+      "result": "passed"
+    },
+    {
+      "check": "Output hash: quality_report.md",
+      "result": "passed"
+    },
+    {
+      "check": "Draft opens with independent Excel reader",
+      "result": "passed"
+    },
+    {
+      "check": "CLI build --round round-001 --allow-partial -> 1",
+      "result": "passed"
+    },
+    {
+      "check": "Instruction hash drift probe init",
+      "result": "passed"
+    },
+    {
+      "check": "Instruction hash drift probe freeze",
+      "result": "passed"
+    },
+    {
+      "check": "Drift is rejected specifically as instruction mismatch",
+      "result": "passed"
+    },
+    {
+      "check": "Actual verification CLI support: init",
+      "result": "passed"
+    },
+    {
+      "check": "Actual verification CLI support: freeze",
+      "result": "passed"
+    },
+    {
+      "check": "Actual verification CLI support: validate",
+      "result": "passed"
+    },
+    {
+      "check": "Actual verification CLI support: build",
+      "result": "passed"
+    },
+    {
+      "check": "Explicit route barrier: build",
+      "result": "passed"
+    }
+  ],
+  "check_count": 58,
+  "suite": "81 tests passed; .execution/step6-suite.log",
+  "code_changes": "No scripts/ or tests/ changes in step 6",
+  "enterprise_scenarios": "docs/copilot-acceptance.md, not executed in tenant",
+  "review_kind": "self_review"
+}

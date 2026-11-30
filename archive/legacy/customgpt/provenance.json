@@ -1,0 +1,40 @@
+{
+  "sources": [
+    {
+      "uploaded_source": "01-System-Prompt.md",
+      "archived_path": "archive/legacy/customgpt/system.md",
+      "sha256": "c5deb06c8f83e65288e49c69cbc3f60bfaf5d2ec61736e36cdc8d3e7c01d4775",
+      "role": "historical_reference_not_active"
+    },
+    {
+      "uploaded_source": "02-Master-Prompt-Ethernet-APL.md",
+      "archived_path": "archive/legacy/customgpt/ethernet-basic.md",
+      "sha256": "e1f3904443ee982e539dff0412c90a2111277c786b2b43d6f8f40a175af4afa2",
+      "role": "historical_reference_not_active"
+    },
+    {
+      "uploaded_source": "04-00_Routing-Index.md",
+      "archived_path": "archive/legacy/customgpt/routing-index.md",
+      "sha256": "f6f5dc17c6d21cec4c1f4245490ef8c8848c17f66ba4b2c3ef8a76e22c6a1db6",
+      "role": "historical_reference_not_active"
+    },
+    {
+      "uploaded_source": "06-Master-Prompt-Verifikation.md",
+      "archived_path": "archive/legacy/customgpt/verification.md",
+      "sha256": "b0166060fdc910a14bd8cf43fc25d0174e393cc3ca38e76c88eb04a464e18b48",
+      "role": "historical_reference_not_active"
+    },
+    {
+      "uploaded_source": "07-Master-Prompt-Ethernet-APL-Quellen-optimiert.md",
+      "archived_path": "archive/legacy/customgpt/ethernet-source-optimized.md",
+      "sha256": "622987bb6426dc4e38e5e44bbed4e7d47ed4fd83b451f7057f294350e7b87254",
+      "role": "historical_reference_not_active"
+    },
+    {
+      "uploaded_source": "08-PLAN_Sprache-1-.md",
+      "archived_path": "archive/legacy/customgpt/language-plan.md",
+      "sha256": "e9474364180f4fb2779d4ae6bae92aef87d628ad7e30fb9ec994e717c0eba499",
+      "role": "historical_reference_not_active"
+    }
+  ]
+}

@@ -1,0 +1,464 @@
+{
+  "cases": {
+    "complete-de": {
+      "content_release": "approved",
+      "coverage": 12,
+      "language": "de",
+      "relative_path": "complete-de",
+      "synthetic": true,
+      "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff"
+    },
+    "complete-en": {
+      "content_release": "approved",
+      "coverage": 12,
+      "language": "en",
+      "relative_path": "complete-en",
+      "synthetic": true,
+      "workbook_sha256": "7d1a41237a61786f392e0ffbd64c374e9db060beb1d5ddb5f0fe5a5ff682f978"
+    },
+    "criterion-pdf-missing": {
+      "content_release": "partial",
+      "coverage": 12,
+      "language": "de",
+      "relative_path": "criterion-pdf-missing",
+      "synthetic": true,
+      "workbook_sha256": "937aa5971a94c0b06d329f067416269858998cd203ff72840006502dc91226c4"
+    },
+    "independent-review-missing": {
+      "content_release": "partial",
+      "coverage": 12,
+      "language": "de",
+      "relative_path": "independent-review-missing",
+      "synthetic": true,
+      "workbook_sha256": "f37883ef402ac4fc71268c10eda5593b2fbac49066328c8eb97be90853019ed4"
+    },
+    "real-baseline-draft": {
+      "content_release": "partial",
+      "coverage": 288,
+      "synthetic": false,
+      "workbook_sha256": "0adf6ba10407560f73b0df22be6e532b57d946b1299ffa8dbb9f38a7afe0992d"
+    }
+  },
+  "check_count": 103,
+  "checks": [
+    {
+      "check": "complete-de: synthetic normalized baseline complete",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: init  exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: freeze --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: validate --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: build --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: 12 coverage cells",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: release matches actual policy/criterion gate",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: exactly one dated market event",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: output hash changes.json",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: output hash comparison.json",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: output hash final.json",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: output hash market_intelligence.xlsx",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: output hash open_coverage.json",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: output hash problems.json",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: output hash quality_report.md",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: six sheets readable",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: synthetic title",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: source filter/panes",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: technical acceptance remains separate",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: APL profile visible",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: planning shown",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: negative status red",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: PoE+PoDL turquoise",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: PoDL blue",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: synthetic normalized baseline complete",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: init  exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: freeze --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: validate --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: build --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: 12 coverage cells",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: release matches actual policy/criterion gate",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: exactly one dated market event",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: output hash changes.json",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: output hash comparison.json",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: output hash final.json",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: output hash market_intelligence.xlsx",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: output hash open_coverage.json",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: output hash problems.json",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: output hash quality_report.md",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: six sheets readable",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: synthetic title",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: source filter/panes",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: technical acceptance remains separate",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: APL profile visible",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: planning shown",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: negative status red",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: PoE+PoDL turquoise",
+      "result": "passed"
+    },
+    {
+      "check": "complete-en: PoDL blue",
+      "result": "passed"
+    },
+    {
+      "check": "DE/EN facts identical",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: synthetic normalized baseline complete",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: init  exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: freeze --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: validate --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: build --round round-001 exits 2",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: build --round round-001 --allow-partial exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: 12 coverage cells",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: release matches actual policy/criterion gate",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: no approval from self under independent policy",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: output hash changes.json",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: output hash comparison.json",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: output hash final.json",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: output hash market_intelligence.xlsx",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: output hash open_coverage.json",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: output hash problems.json",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: output hash quality_report.md",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: six sheets readable",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: synthetic title",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: source filter/panes",
+      "result": "passed"
+    },
+    {
+      "check": "independent-review-missing: technical acceptance remains separate",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: synthetic normalized baseline complete",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: init  exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: freeze --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: validate --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: build --round round-001 exits 2",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: build --round round-001 --allow-partial exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: 12 coverage cells",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: release matches actual policy/criterion gate",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: PDF criterion withheld",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: output hash changes.json",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: output hash comparison.json",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: output hash final.json",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: output hash market_intelligence.xlsx",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: output hash open_coverage.json",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: output hash problems.json",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: output hash quality_report.md",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: six sheets readable",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: synthetic title",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: source filter/panes",
+      "result": "passed"
+    },
+    {
+      "check": "criterion-pdf-missing: technical acceptance remains separate",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: build --round round-001 exits 1",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: freeze --round round-002 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "complete-de: build --round round-002 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "Resume preserves first round snapshot",
+      "result": "passed"
+    },
+    {
+      "check": "Resume preserves first round output",
+      "result": "passed"
+    },
+    {
+      "check": "real-baseline-draft: init  exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "real-baseline-draft: import-legacy --input /workspace/scratch/bf4c2fbb0192/market-research-agent-step5/data/baselines/original/ausgangsmatrix-01.xlsx --format baseline01 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "real-baseline-draft: freeze --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "real-baseline-draft: validate --round round-001 exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "real-baseline-draft: build --round round-001 exits 2",
+      "result": "passed"
+    },
+    {
+      "check": "real-baseline-draft: build --round round-001 --allow-partial exits 0",
+      "result": "passed"
+    },
+    {
+      "check": "Real baseline: 288 cells stay open",
+      "result": "passed"
+    },
+    {
+      "check": "Real baseline: no invented changes",
+      "result": "passed"
+    },
+    {
+      "check": "Real baseline original byte-preserved",
+      "result": "passed"
+    }
+  ],
+  "date": "2026-10-19",
+  "limits": [
+    "Offline tests only; no Copilot/Enterprise execution",
+    "Synthetic approved records are not manufacturer evidence",
+    "Code review is self-review",
+    "No automatic baseline promotion or remote changes"
+  ]
+}

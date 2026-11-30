@@ -1,0 +1,716 @@
+{
+  "candidates": [
+    {
+      "candidate_id": "c1",
+      "communication_profiles": [],
+      "coverage_id": "abb|coriolis|ethernet_apl",
+      "evidence_ids": [
+        "e1"
+      ],
+      "integration": "built_in",
+      "mode": null,
+      "open_gaps": [],
+      "origin": {
+        "kind": "research"
+      },
+      "product_scope": "SYNTHETIC DEVICE c1",
+      "product_scope_id": "synthetic-c1",
+      "provisional_status": "not_available",
+      "search_ids": [
+        "q1"
+      ],
+      "solution_name": null
+    },
+    {
+      "candidate_id": "c3",
+      "communication_profiles": [],
+      "coverage_id": "abb|coriolis|poe",
+      "evidence_ids": [
+        "e3"
+      ],
+      "integration": "built_in",
+      "mode": null,
+      "open_gaps": [],
+      "origin": {
+        "kind": "research"
+      },
+      "product_scope": "SYNTHETIC DEVICE c3",
+      "product_scope_id": "synthetic-c3",
+      "provisional_status": "available",
+      "search_ids": [
+        "q3"
+      ],
+      "solution_name": null
+    },
+    {
+      "candidate_id": "c5",
+      "communication_profiles": [],
+      "coverage_id": "abb|pressure|podl",
+      "evidence_ids": [
+        "e5"
+      ],
+      "integration": "built_in",
+      "mode": null,
+      "open_gaps": [],
+      "origin": {
+        "kind": "research"
+      },
+      "product_scope": "SYNTHETIC DEVICE c5",
+      "product_scope_id": "synthetic-c5",
+      "provisional_status": "available",
+      "search_ids": [
+        "q5"
+      ],
+      "solution_name": null
+    },
+    {
+      "candidate_id": "c7",
+      "communication_profiles": [
+        "PROFINET"
+      ],
+      "coverage_id": "krohne|coriolis|ethernet_apl",
+      "evidence_ids": [
+        "e7",
+        "license-evidence",
+        "launch-event"
+      ],
+      "integration": "built_in",
+      "mode": null,
+      "open_gaps": [],
+      "origin": {
+        "kind": "research"
+      },
+      "product_scope": "SYNTHETIC DEVICE c7",
+      "product_scope_id": "synthetic-c7",
+      "provisional_status": "available",
+      "search_ids": [
+        "q7"
+      ],
+      "solution_name": null
+    },
+    {
+      "candidate_id": "c8",
+      "communication_profiles": [],
+      "coverage_id": "krohne|coriolis|podl",
+      "evidence_ids": [
+        "e8"
+      ],
+      "integration": "built_in",
+      "mode": null,
+      "open_gaps": [],
+      "origin": {
+        "kind": "research"
+      },
+      "product_scope": "SYNTHETIC DEVICE c8",
+      "product_scope_id": "synthetic-c8",
+      "provisional_status": "available",
+      "search_ids": [
+        "q8"
+      ],
+      "solution_name": null
+    },
+    {
+      "candidate_id": "c9",
+      "communication_profiles": [],
+      "coverage_id": "krohne|coriolis|poe",
+      "evidence_ids": [
+        "e9"
+      ],
+      "integration": "built_in",
+      "mode": null,
+      "open_gaps": [],
+      "origin": {
+        "kind": "research"
+      },
+      "product_scope": "SYNTHETIC DEVICE c9",
+      "product_scope_id": "synthetic-c9",
+      "provisional_status": "available",
+      "search_ids": [
+        "q9"
+      ],
+      "solution_name": null
+    },
+    {
+      "candidate_id": "c10",
+      "communication_profiles": [],
+      "coverage_id": "krohne|pressure|ethernet_apl",
+      "evidence_ids": [
+        "e10"
+      ],
+      "integration": "built_in",
+      "mode": null,
+      "open_gaps": [],
+      "origin": {
+        "kind": "research"
+      },
+      "product_scope": "SYNTHETIC DEVICE c10",
+      "product_scope_id": "synthetic-c10",
+      "provisional_status": "planned",
+      "search_ids": [
+        "q10"
+      ],
+      "solution_name": null
+    }
+  ],
+  "cells": [
+    {
+      "approved_candidate_ids": [
+        "c1"
+      ],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": true,
+      "coverage_id": "abb|coriolis|ethernet_apl",
+      "final_status": "not_available",
+      "historical_state": "supported",
+      "principle_id": "coriolis",
+      "products": [
+        {
+          "candidate_id": "c1",
+          "evidence_ids": [
+            "e1"
+          ],
+          "integration": "built_in",
+          "product_scope": "SYNTHETIC DEVICE c1",
+          "product_scope_id": "synthetic-c1",
+          "solution_name": null
+        }
+      ],
+      "technology_id": "ethernet_apl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": true,
+      "coverage_id": "abb|coriolis|podl",
+      "final_status": "no_info",
+      "historical_state": "not_applicable",
+      "principle_id": "coriolis",
+      "products": [],
+      "technology_id": "podl"
+    },
+    {
+      "approved_candidate_ids": [
+        "c3"
+      ],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": true,
+      "coverage_id": "abb|coriolis|poe",
+      "final_status": "available",
+      "historical_state": "supported",
+      "principle_id": "coriolis",
+      "products": [
+        {
+          "candidate_id": "c3",
+          "evidence_ids": [
+            "e3"
+          ],
+          "integration": "built_in",
+          "product_scope": "SYNTHETIC DEVICE c3",
+          "product_scope_id": "synthetic-c3",
+          "solution_name": null
+        }
+      ],
+      "technology_id": "poe"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": true,
+      "coverage_id": "abb|pressure|ethernet_apl",
+      "final_status": "no_info",
+      "historical_state": "not_applicable",
+      "principle_id": "pressure",
+      "products": [],
+      "technology_id": "ethernet_apl"
+    },
+    {
+      "approved_candidate_ids": [
+        "c5"
+      ],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": true,
+      "coverage_id": "abb|pressure|podl",
+      "final_status": "available",
+      "historical_state": "supported",
+      "principle_id": "pressure",
+      "products": [
+        {
+          "candidate_id": "c5",
+          "evidence_ids": [
+            "e5"
+          ],
+          "integration": "built_in",
+          "product_scope": "SYNTHETIC DEVICE c5",
+          "product_scope_id": "synthetic-c5",
+          "solution_name": null
+        }
+      ],
+      "technology_id": "podl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": true,
+      "coverage_id": "abb|pressure|poe",
+      "final_status": "no_info",
+      "historical_state": "not_applicable",
+      "principle_id": "pressure",
+      "products": [],
+      "technology_id": "poe"
+    },
+    {
+      "approved_candidate_ids": [
+        "c7"
+      ],
+      "approved_profiles": [
+        "PROFINET"
+      ],
+      "company_id": "krohne",
+      "complete": true,
+      "coverage_id": "krohne|coriolis|ethernet_apl",
+      "final_status": "available",
+      "historical_state": "open",
+      "principle_id": "coriolis",
+      "products": [
+        {
+          "candidate_id": "c7",
+          "evidence_ids": [
+            "e7",
+            "launch-event"
+          ],
+          "integration": "built_in",
+          "product_scope": "SYNTHETIC DEVICE c7",
+          "product_scope_id": "synthetic-c7",
+          "solution_name": null
+        }
+      ],
+      "technology_id": "ethernet_apl"
+    },
+    {
+      "approved_candidate_ids": [
+        "c8"
+      ],
+      "approved_profiles": [],
+      "company_id": "krohne",
+      "complete": true,
+      "coverage_id": "krohne|coriolis|podl",
+      "final_status": "available",
+      "historical_state": "supported",
+      "principle_id": "coriolis",
+      "products": [
+        {
+          "candidate_id": "c8",
+          "evidence_ids": [
+            "e8"
+          ],
+          "integration": "built_in",
+          "product_scope": "SYNTHETIC DEVICE c8",
+          "product_scope_id": "synthetic-c8",
+          "solution_name": null
+        }
+      ],
+      "technology_id": "podl"
+    },
+    {
+      "approved_candidate_ids": [
+        "c9"
+      ],
+      "approved_profiles": [],
+      "company_id": "krohne",
+      "complete": true,
+      "coverage_id": "krohne|coriolis|poe",
+      "final_status": "available",
+      "historical_state": "supported",
+      "principle_id": "coriolis",
+      "products": [
+        {
+          "candidate_id": "c9",
+          "evidence_ids": [
+            "e9"
+          ],
+          "integration": "built_in",
+          "product_scope": "SYNTHETIC DEVICE c9",
+          "product_scope_id": "synthetic-c9",
+          "solution_name": null
+        }
+      ],
+      "technology_id": "poe"
+    },
+    {
+      "approved_candidate_ids": [
+        "c10"
+      ],
+      "approved_profiles": [],
+      "company_id": "krohne",
+      "complete": true,
+      "coverage_id": "krohne|pressure|ethernet_apl",
+      "final_status": "planned",
+      "historical_state": "supported",
+      "principle_id": "pressure",
+      "products": [
+        {
+          "candidate_id": "c10",
+          "evidence_ids": [
+            "e10"
+          ],
+          "integration": "built_in",
+          "product_scope": "SYNTHETIC DEVICE c10",
+          "product_scope_id": "synthetic-c10",
+          "solution_name": null
+        }
+      ],
+      "technology_id": "ethernet_apl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "krohne",
+      "complete": true,
+      "coverage_id": "krohne|pressure|podl",
+      "final_status": "no_info",
+      "historical_state": "not_applicable",
+      "principle_id": "pressure",
+      "products": [],
+      "technology_id": "podl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "krohne",
+      "complete": true,
+      "coverage_id": "krohne|pressure|poe",
+      "final_status": "no_info",
+      "historical_state": "not_applicable",
+      "principle_id": "pressure",
+      "products": [],
+      "technology_id": "poe"
+    }
+  ],
+  "content_release": "approved",
+  "coverage_complete": true,
+  "criteria": [
+    {
+      "candidate_id": "c7",
+      "criterion_id": "license",
+      "evidence_ids": [
+        "license-evidence"
+      ],
+      "key": "license_model",
+      "review_outcome": "approved",
+      "value": "SYNTHETIC LICENSE"
+    }
+  ],
+  "evidence": [
+    {
+      "candidate_id": "c1",
+      "check_note": "synthetic only",
+      "checked_at": "2026-10-19",
+      "claim_scope": "SYNTHETIC not_available abb|coriolis|ethernet_apl",
+      "event_date": null,
+      "event_type": null,
+      "evidence_id": "e1",
+      "locator": "Test section",
+      "paraphrase": "Synthetic supported device",
+      "pdf_visual_check": "not_applicable",
+      "relationship": "anchor",
+      "source_id": "s1",
+      "supports_fields": [
+        "status"
+      ],
+      "temporal_basis": "dated_document",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "candidate_id": "c3",
+      "check_note": "synthetic only",
+      "checked_at": "2026-10-19",
+      "claim_scope": "SYNTHETIC available abb|coriolis|poe",
+      "event_date": null,
+      "event_type": null,
+      "evidence_id": "e3",
+      "locator": "Test section",
+      "paraphrase": "Synthetic supported device",
+      "pdf_visual_check": "not_applicable",
+      "relationship": "anchor",
+      "source_id": "s3",
+      "supports_fields": [
+        "status"
+      ],
+      "temporal_basis": "dated_document",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "candidate_id": "c5",
+      "check_note": "synthetic only",
+      "checked_at": "2026-10-19",
+      "claim_scope": "SYNTHETIC available abb|pressure|podl",
+      "event_date": null,
+      "event_type": null,
+      "evidence_id": "e5",
+      "locator": "Test section",
+      "paraphrase": "Synthetic supported device",
+      "pdf_visual_check": "not_applicable",
+      "relationship": "anchor",
+      "source_id": "s5",
+      "supports_fields": [
+        "status"
+      ],
+      "temporal_basis": "dated_document",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "candidate_id": "c7",
+      "check_note": "synthetic only",
+      "checked_at": "2026-10-19",
+      "claim_scope": "SYNTHETIC available krohne|coriolis|ethernet_apl",
+      "event_date": null,
+      "event_type": null,
+      "evidence_id": "e7",
+      "locator": "Test section",
+      "paraphrase": "Synthetic supported device",
+      "pdf_visual_check": "not_applicable",
+      "relationship": "anchor",
+      "source_id": "s7",
+      "supports_fields": [
+        "status",
+        "communication_profiles"
+      ],
+      "temporal_basis": "dated_document",
+      "valid_from": "2026-10-01",
+      "valid_to": null
+    },
+    {
+      "candidate_id": "c8",
+      "check_note": "synthetic only",
+      "checked_at": "2026-10-19",
+      "claim_scope": "SYNTHETIC available krohne|coriolis|podl",
+      "event_date": null,
+      "event_type": null,
+      "evidence_id": "e8",
+      "locator": "Test section",
+      "paraphrase": "Synthetic supported device",
+      "pdf_visual_check": "not_applicable",
+      "relationship": "anchor",
+      "source_id": "s8",
+      "supports_fields": [
+        "status"
+      ],
+      "temporal_basis": "dated_document",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "candidate_id": "c9",
+      "check_note": "synthetic only",
+      "checked_at": "2026-10-19",
+      "claim_scope": "SYNTHETIC available krohne|coriolis|poe",
+      "event_date": null,
+      "event_type": null,
+      "evidence_id": "e9",
+      "locator": "Test section",
+      "paraphrase": "Synthetic supported device",
+      "pdf_visual_check": "not_applicable",
+      "relationship": "anchor",
+      "source_id": "s9",
+      "supports_fields": [
+        "status"
+      ],
+      "temporal_basis": "dated_document",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "candidate_id": "c10",
+      "check_note": "synthetic only",
+      "checked_at": "2026-10-19",
+      "claim_scope": "SYNTHETIC planned krohne|pressure|ethernet_apl",
+      "event_date": null,
+      "event_type": null,
+      "evidence_id": "e10",
+      "locator": "Test section",
+      "paraphrase": "Synthetic supported device",
+      "pdf_visual_check": "not_applicable",
+      "relationship": "anchor",
+      "source_id": "s10",
+      "supports_fields": [
+        "status"
+      ],
+      "temporal_basis": "dated_document",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "candidate_id": "c7",
+      "check_note": "synthetic only",
+      "checked_at": "2026-10-19",
+      "claim_scope": "SYNTHETIC license claim",
+      "event_date": null,
+      "event_type": null,
+      "evidence_id": "license-evidence",
+      "locator": "Test section",
+      "paraphrase": "Synthetic supported device",
+      "pdf_visual_check": "not_applicable",
+      "relationship": "anchor",
+      "source_id": "s7",
+      "supports_fields": [
+        "license_model"
+      ],
+      "temporal_basis": "dated_document",
+      "valid_from": null,
+      "valid_to": null
+    },
+    {
+      "candidate_id": "c7",
+      "check_note": "synthetic only",
+      "checked_at": "2026-10-19",
+      "claim_scope": "SYNTHETIC availability event 2026-10-01",
+      "event_date": "2026-10-01",
+      "event_type": "availability_start",
+      "evidence_id": "launch-event",
+      "locator": "Test section",
+      "paraphrase": "Synthetic supported device",
+      "pdf_visual_check": "not_applicable",
+      "relationship": "support",
+      "source_id": "launch-source",
+      "supports_fields": [
+        "event_date"
+      ],
+      "temporal_basis": "dated_event",
+      "valid_from": "2026-10-01",
+      "valid_to": null
+    }
+  ],
+  "review_kind": "self",
+  "reviewer_identity": "SYNTHETIC fixture assertions, no real reviewer",
+  "route_id": "ethernet",
+  "run_id": "SYNTHETIC-complete-de",
+  "schema_version": "1.0",
+  "scope": {
+    "company_ids": [
+      "krohne",
+      "abb"
+    ],
+    "principle_ids": [
+      "coriolis",
+      "pressure"
+    ],
+    "technology_ids": [
+      "ethernet_apl",
+      "poe",
+      "podl"
+    ]
+  },
+  "sources": [
+    {
+      "access_state": "retrieved",
+      "content_sha256": null,
+      "local_copy_ref": null,
+      "publication_date": "2026-01-01",
+      "publisher": "Fixture",
+      "retrieved_at": "2026-10-19",
+      "revision_date": "2026-01-01",
+      "source_id": "s1",
+      "source_type": "official_manual",
+      "title": "SYNTHETIC TEST SOURCE s1",
+      "url": "https://example.invalid/s1"
+    },
+    {
+      "access_state": "retrieved",
+      "content_sha256": null,
+      "local_copy_ref": null,
+      "publication_date": "2026-01-01",
+      "publisher": "Fixture",
+      "retrieved_at": "2026-10-19",
+      "revision_date": "2026-01-01",
+      "source_id": "s3",
+      "source_type": "official_manual",
+      "title": "SYNTHETIC TEST SOURCE s3",
+      "url": "https://example.invalid/s3"
+    },
+    {
+      "access_state": "retrieved",
+      "content_sha256": null,
+      "local_copy_ref": null,
+      "publication_date": "2026-01-01",
+      "publisher": "Fixture",
+      "retrieved_at": "2026-10-19",
+      "revision_date": "2026-01-01",
+      "source_id": "s5",
+      "source_type": "official_manual",
+      "title": "SYNTHETIC TEST SOURCE s5",
+      "url": "https://example.invalid/s5"
+    },
+    {
+      "access_state": "retrieved",
+      "content_sha256": null,
+      "local_copy_ref": null,
+      "publication_date": "2026-01-01",
+      "publisher": "Fixture",
+      "retrieved_at": "2026-10-19",
+      "revision_date": "2026-10-01",
+      "source_id": "s7",
+      "source_type": "official_manual",
+      "title": "SYNTHETIC TEST SOURCE s7",
+      "url": "https://example.invalid/s7"
+    },
+    {
+      "access_state": "retrieved",
+      "content_sha256": null,
+      "local_copy_ref": null,
+      "publication_date": "2026-01-01",
+      "publisher": "Fixture",
+      "retrieved_at": "2026-10-19",
+      "revision_date": "2026-01-01",
+      "source_id": "s8",
+      "source_type": "official_manual",
+      "title": "SYNTHETIC TEST SOURCE s8",
+      "url": "https://example.invalid/s8"
+    },
+    {
+      "access_state": "retrieved",
+      "content_sha256": null,
+      "local_copy_ref": null,
+      "publication_date": "2026-01-01",
+      "publisher": "Fixture",
+      "retrieved_at": "2026-10-19",
+      "revision_date": "2026-01-01",
+      "source_id": "s9",
+      "source_type": "official_manual",
+      "title": "SYNTHETIC TEST SOURCE s9",
+      "url": "https://example.invalid/s9"
+    },
+    {
+      "access_state": "retrieved",
+      "content_sha256": null,
+      "local_copy_ref": null,
+      "publication_date": "2026-01-01",
+      "publisher": "Fixture",
+      "retrieved_at": "2026-10-19",
+      "revision_date": "2026-01-01",
+      "source_id": "s10",
+      "source_type": "official_manual",
+      "title": "SYNTHETIC TEST SOURCE s10",
+      "url": "https://example.invalid/s10"
+    },
+    {
+      "access_state": "retrieved",
+      "publication_date": "2026-10-01",
+      "retrieved_at": "2026-10-19",
+      "revision_date": null,
+      "source_id": "launch-source",
+      "source_type": "official_release",
+      "title": "SYNTHETIC launch source",
+      "url": "https://example.invalid/launch"
+    }
+  ],
+  "technical_validation": "passed"
+}

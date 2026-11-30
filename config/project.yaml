@@ -1,0 +1,11 @@
+{
+  "title": "Market Intelligence – Ethernet-APL / Energieversorgung über Ethernet",
+  "previous_retrieval_date": "2026-06-03",
+  "current_retrieval_date": "2026-06-08",
+  "baseline_file": "data/input/matrix_old.csv",
+  "current_file": "data/input/matrix_new.csv",
+  "delta_file": "data/output/delta.csv",
+  "excel_file": "data/output/market_intelligence.xlsx",
+  "quality_report_file": "data/output/quality_report.md"
+}
+

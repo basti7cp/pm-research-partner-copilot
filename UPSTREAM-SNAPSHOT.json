@@ -1,0 +1,18 @@
+{
+  "repository": "basti7cp/market-research-agent",
+  "based_on": "local connector snapshot reviewed during steps 1-4",
+  "checked_at": "2026-10-19",
+  "remote_core_files": {
+    "scripts/run_pipeline.py": "6784ec433fad525862fc82c9b9b9895917946ec9",
+    "scripts/common.py": "6c20ee4af506772ed94aef73f7a94cfd4161a848",
+    "scripts/validate_matrix.py": "e2e752ebe25fb3bfeca2c14b4e5fbc7703370444",
+    "scripts/compare_matrices.py": "64153f6416a3482dfff407d51dd19739903dc810",
+    "scripts/import_existing_matrix.py": "733edc48afaca239b2c16b2c02e5bf02711b5b00",
+    "scripts/quality_report.py": "d97ee1cec50ef4aff041e9935e33886b4f250bbd",
+    "scripts/build_excel.py": "64626ac56f8e1bac3526cead4dea3d482b045bf9",
+    "scripts/xlsx_writer.py": "719935313998b773eeae8fc3eb7f73a42ae97a42",
+    "tests/test_pipeline.py": "63d2374b4a5021a1d1ce4abcf0e513885e35660f"
+  },
+  "integration": "Local branch only; no push, merge or Enterprise test.",
+  "comparison_note": "Reviewed local source matches remote core content ignoring trailing whitespace; delivery patch is generated against exact fetched remote bytes."
+}

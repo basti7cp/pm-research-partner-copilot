@@ -1,0 +1,601 @@
+{
+  "changes": [
+    {
+      "candidate_ids": [
+        "c1"
+      ],
+      "change_cause": "source_change",
+      "coverage_id": "abb|coriolis|ethernet_apl",
+      "delta_type": "unchanged",
+      "event_date": null,
+      "evidence_ids": [],
+      "market_change": "no",
+      "new_value": {
+        "approved_candidate_ids": [
+          "c1"
+        ],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|coriolis|ethernet_apl",
+        "final_status": "not_available",
+        "historical_state": "supported",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c1",
+            "evidence_ids": [
+              "e1"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c1",
+            "product_scope_id": "synthetic-c1",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "ethernet_apl"
+      },
+      "old_value": {
+        "approved_candidate_ids": [
+          "c1"
+        ],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|coriolis|ethernet_apl",
+        "final_status": "not_available",
+        "historical_state": "supported",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c1",
+            "evidence_ids": [
+              "e1"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c1",
+            "product_scope_id": "synthetic-c1",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "ethernet_apl"
+      }
+    },
+    {
+      "candidate_ids": [],
+      "change_cause": "source_change",
+      "coverage_id": "abb|coriolis|podl",
+      "delta_type": "unchanged",
+      "event_date": null,
+      "evidence_ids": [],
+      "market_change": "no",
+      "new_value": {
+        "approved_candidate_ids": [],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|coriolis|podl",
+        "final_status": "no_info",
+        "historical_state": "not_applicable",
+        "principle_id": "coriolis",
+        "products": [],
+        "technology_id": "podl"
+      },
+      "old_value": {
+        "approved_candidate_ids": [],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|coriolis|podl",
+        "final_status": "no_info",
+        "historical_state": "not_applicable",
+        "principle_id": "coriolis",
+        "products": [],
+        "technology_id": "podl"
+      }
+    },
+    {
+      "candidate_ids": [
+        "c3"
+      ],
+      "change_cause": "source_change",
+      "coverage_id": "abb|coriolis|poe",
+      "delta_type": "unchanged",
+      "event_date": null,
+      "evidence_ids": [],
+      "market_change": "no",
+      "new_value": {
+        "approved_candidate_ids": [
+          "c3"
+        ],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|coriolis|poe",
+        "final_status": "available",
+        "historical_state": "supported",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c3",
+            "evidence_ids": [
+              "e3"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c3",
+            "product_scope_id": "synthetic-c3",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "poe"
+      },
+      "old_value": {
+        "approved_candidate_ids": [
+          "c3"
+        ],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|coriolis|poe",
+        "final_status": "available",
+        "historical_state": "supported",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c3",
+            "evidence_ids": [
+              "e3"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c3",
+            "product_scope_id": "synthetic-c3",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "poe"
+      }
+    },
+    {
+      "candidate_ids": [],
+      "change_cause": "source_change",
+      "coverage_id": "abb|pressure|ethernet_apl",
+      "delta_type": "unchanged",
+      "event_date": null,
+      "evidence_ids": [],
+      "market_change": "no",
+      "new_value": {
+        "approved_candidate_ids": [],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|pressure|ethernet_apl",
+        "final_status": "no_info",
+        "historical_state": "not_applicable",
+        "principle_id": "pressure",
+        "products": [],
+        "technology_id": "ethernet_apl"
+      },
+      "old_value": {
+        "approved_candidate_ids": [],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|pressure|ethernet_apl",
+        "final_status": "no_info",
+        "historical_state": "not_applicable",
+        "principle_id": "pressure",
+        "products": [],
+        "technology_id": "ethernet_apl"
+      }
+    },
+    {
+      "candidate_ids": [
+        "c5"
+      ],
+      "change_cause": "source_change",
+      "coverage_id": "abb|pressure|podl",
+      "delta_type": "unchanged",
+      "event_date": null,
+      "evidence_ids": [],
+      "market_change": "no",
+      "new_value": {
+        "approved_candidate_ids": [
+          "c5"
+        ],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|pressure|podl",
+        "final_status": "available",
+        "historical_state": "supported",
+        "principle_id": "pressure",
+        "products": [
+          {
+            "candidate_id": "c5",
+            "evidence_ids": [
+              "e5"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c5",
+            "product_scope_id": "synthetic-c5",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "podl"
+      },
+      "old_value": {
+        "approved_candidate_ids": [
+          "c5"
+        ],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|pressure|podl",
+        "final_status": "available",
+        "historical_state": "supported",
+        "principle_id": "pressure",
+        "products": [
+          {
+            "candidate_id": "c5",
+            "evidence_ids": [
+              "e5"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c5",
+            "product_scope_id": "synthetic-c5",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "podl"
+      }
+    },
+    {
+      "candidate_ids": [],
+      "change_cause": "source_change",
+      "coverage_id": "abb|pressure|poe",
+      "delta_type": "unchanged",
+      "event_date": null,
+      "evidence_ids": [],
+      "market_change": "no",
+      "new_value": {
+        "approved_candidate_ids": [],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|pressure|poe",
+        "final_status": "no_info",
+        "historical_state": "not_applicable",
+        "principle_id": "pressure",
+        "products": [],
+        "technology_id": "poe"
+      },
+      "old_value": {
+        "approved_candidate_ids": [],
+        "approved_profiles": [],
+        "company_id": "abb",
+        "complete": true,
+        "coverage_id": "abb|pressure|poe",
+        "final_status": "no_info",
+        "historical_state": "not_applicable",
+        "principle_id": "pressure",
+        "products": [],
+        "technology_id": "poe"
+      }
+    },
+    {
+      "candidate_ids": [
+        "c7"
+      ],
+      "change_cause": "market_event",
+      "coverage_id": "krohne|coriolis|ethernet_apl",
+      "delta_type": "new",
+      "event_date": "2026-10-01",
+      "evidence_ids": [
+        "launch-event"
+      ],
+      "market_change": "yes",
+      "new_value": {
+        "approved_candidate_ids": [
+          "c7"
+        ],
+        "approved_profiles": [
+          "PROFINET"
+        ],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|coriolis|ethernet_apl",
+        "final_status": "available",
+        "historical_state": "open",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c7",
+            "evidence_ids": [
+              "e7",
+              "launch-event"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c7",
+            "product_scope_id": "synthetic-c7",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "ethernet_apl"
+      },
+      "old_value": {
+        "approved_candidate_ids": [
+          "c7"
+        ],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|coriolis|ethernet_apl",
+        "final_status": "planned",
+        "historical_state": "supported",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c7",
+            "evidence_ids": [
+              "e7"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c7",
+            "product_scope_id": "synthetic-c7",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "ethernet_apl"
+      }
+    },
+    {
+      "candidate_ids": [
+        "c8"
+      ],
+      "change_cause": "source_change",
+      "coverage_id": "krohne|coriolis|podl",
+      "delta_type": "unchanged",
+      "event_date": null,
+      "evidence_ids": [],
+      "market_change": "no",
+      "new_value": {
+        "approved_candidate_ids": [
+          "c8"
+        ],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|coriolis|podl",
+        "final_status": "available",
+        "historical_state": "supported",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c8",
+            "evidence_ids": [
+              "e8"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c8",
+            "product_scope_id": "synthetic-c8",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "podl"
+      },
+      "old_value": {
+        "approved_candidate_ids": [
+          "c8"
+        ],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|coriolis|podl",
+        "final_status": "available",
+        "historical_state": "supported",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c8",
+            "evidence_ids": [
+              "e8"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c8",
+            "product_scope_id": "synthetic-c8",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "podl"
+      }
+    },
+    {
+      "candidate_ids": [
+        "c9"
+      ],
+      "change_cause": "source_change",
+      "coverage_id": "krohne|coriolis|poe",
+      "delta_type": "unchanged",
+      "event_date": null,
+      "evidence_ids": [],
+      "market_change": "no",
+      "new_value": {
+        "approved_candidate_ids": [
+          "c9"
+        ],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|coriolis|poe",
+        "final_status": "available",
+        "historical_state": "supported",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c9",
+            "evidence_ids": [
+              "e9"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c9",
+            "product_scope_id": "synthetic-c9",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "poe"
+      },
+      "old_value": {
+        "approved_candidate_ids": [
+          "c9"
+        ],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|coriolis|poe",
+        "final_status": "available",
+        "historical_state": "supported",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c9",
+            "evidence_ids": [
+              "e9"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c9",
+            "product_scope_id": "synthetic-c9",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "poe"
+      }
+    },
+    {
+      "candidate_ids": [
+        "c10"
+      ],
+      "change_cause": "source_change",
+      "coverage_id": "krohne|pressure|ethernet_apl",
+      "delta_type": "unchanged",
+      "event_date": null,
+      "evidence_ids": [],
+      "market_change": "no",
+      "new_value": {
+        "approved_candidate_ids": [
+          "c10"
+        ],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|pressure|ethernet_apl",
+        "final_status": "planned",
+        "historical_state": "supported",
+        "principle_id": "pressure",
+        "products": [
+          {
+            "candidate_id": "c10",
+            "evidence_ids": [
+              "e10"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c10",
+            "product_scope_id": "synthetic-c10",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "ethernet_apl"
+      },
+      "old_value": {
+        "approved_candidate_ids": [
+          "c10"
+        ],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|pressure|ethernet_apl",
+        "final_status": "planned",
+        "historical_state": "supported",
+        "principle_id": "pressure",
+        "products": [
+          {
+            "candidate_id": "c10",
+            "evidence_ids": [
+              "e10"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c10",
+            "product_scope_id": "synthetic-c10",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "ethernet_apl"
+      }
+    },
+    {
+      "candidate_ids": [],
+      "change_cause": "source_change",
+      "coverage_id": "krohne|pressure|podl",
+      "delta_type": "unchanged",
+      "event_date": null,
+      "evidence_ids": [],
+      "market_change": "no",
+      "new_value": {
+        "approved_candidate_ids": [],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|pressure|podl",
+        "final_status": "no_info",
+        "historical_state": "not_applicable",
+        "principle_id": "pressure",
+        "products": [],
+        "technology_id": "podl"
+      },
+      "old_value": {
+        "approved_candidate_ids": [],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|pressure|podl",
+        "final_status": "no_info",
+        "historical_state": "not_applicable",
+        "principle_id": "pressure",
+        "products": [],
+        "technology_id": "podl"
+      }
+    },
+    {
+      "candidate_ids": [],
+      "change_cause": "source_change",
+      "coverage_id": "krohne|pressure|poe",
+      "delta_type": "unchanged",
+      "event_date": null,
+      "evidence_ids": [],
+      "market_change": "no",
+      "new_value": {
+        "approved_candidate_ids": [],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|pressure|poe",
+        "final_status": "no_info",
+        "historical_state": "not_applicable",
+        "principle_id": "pressure",
+        "products": [],
+        "technology_id": "poe"
+      },
+      "old_value": {
+        "approved_candidate_ids": [],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|pressure|poe",
+        "final_status": "no_info",
+        "historical_state": "not_applicable",
+        "principle_id": "pressure",
+        "products": [],
+        "technology_id": "poe"
+      }
+    }
+  ]
+}

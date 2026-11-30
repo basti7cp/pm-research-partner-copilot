@@ -1,0 +1,115 @@
+# Bedienung des strukturierten Workflows
+
+## 1. Laufauftrag erzeugen
+
+Beispiel für einen vollständigen originalerhaltenden Baseline-Audit. Der Code wird aus dem Repository-Stamm ausgeführt und erzeugt keine Marktfreigabe:
+
+```python
+import sys
+from pathlib import Path
+sys.path.insert(0, "scripts")
+from storage import read_json, write_json_atomic, sha256_file
+from datetime import datetime, timezone
+catalog = Path("config/catalog.json")
+c = read_json(catalog)
+base = read_json(Path("config/baselines.json"))["baselines"][0]
+run = {
+    "schema_version": "1.0", "run_id": "baseline01-audit",
+    "route_id": "ethernet", "run_kind": "baseline_audit",
+    "baseline_id": base["baseline_id"], "baseline_as_of": base["as_of"],
+    "current_as_of": "2026-10-19", "language": "de",
+    "scope": {"company_ids": list(c["companies"]),
+              "principle_ids": list(c["principles"]),
+              "technology_ids": ["ethernet_apl", "poe", "podl"]},
+    "baseline_sha256": base["original_sha256"], "rule_version": "1.0",
+    "catalog_ref": {"path": str(catalog), "sha256": sha256_file(catalog)},
+    "instruction_refs": [],
+    "execution_context": {"surface": "local-python", "model": None},
+    "review_policy": "self_allowed",
+    "created_at": datetime.now(timezone.utc).isoformat()
+}
+write_json_atomic(Path("data/runs/baseline01-audit/run.json"), run)
+```
+
+Abrufdatum für einen tatsächlichen neuen Auftrag bewusst anpassen. Leere instruction_refs sind für diesen isolierten technischen Import zulässig; eine spätere Copilot-Recherche muss ihre tatsächlich gelesenen aktiven Anweisungen referenzieren. catalog_ref bindet die tatsächliche Katalogdatei an den Auftrag.
+
+## 2. Initialisieren und importieren
+
+Befehle stehen im README. Der Import erhält historische Originalzeilen in import_report.json. Eine gemeinsame PoE-/PoDL-Altzeile erzeugt ohne expliziten Einzelclaim keinen positiven Kandidaten für beide Technologien.
+
+Die beiden Originaldateien bleiben unverändert. Importiert wird derzeit nur das bekannte Baseline-01-Layout und Legacy-CSV. Verifikation wird noch nicht produktiv importiert oder exportiert.
+
+## 3. Recherchieren und einfrieren
+
+research.json enthält coverage, candidates, sources, evidence, criteria und searches. Hier wird dokumentierte Recherche eingetragen. Verweise nutzen stabile IDs. Eine erledigte Suche muss dem tatsächlichen Umfang entsprechen.
+
+`freeze --round round-001` speichert unveränderte Bytes und einen Receipt. Nach einem Freeze nichts in dieser Snapshotdatei ändern. Neue Quellen oder veränderte Aussagen benötigen eine neue Runde.
+
+## 4. Fachliche Entscheidungen erfassen
+
+reviews/round-001.json nennt run_id, snapshot_ref, snapshot_sha256, reviewer_identity, review_kind und decisions. Entscheidungen referenzieren Kandidaten, Kriterien oder – ausschließlich zum Schließen einer abgeschlossenen ergebnislosen Suche – Coverage-IDs.
+
+- available benötigt offizielle Anker-Evidenz und alle erforderlichen Checks sowie mindestens 95.
+- planned benötigt zusätzlich explizite offizielle Planung.
+- not_available benötigt offiziellen Negativbeleg für den gesamten Kategoriescope.
+- no_info nach einer abgeschlossenen Suche ist keine negative Portfolioaussage.
+- Fehlende Reviewentscheidung lässt den Endstatus offen.
+- self, independent_ai und human werden nicht durch das Programm erfunden.
+- Historische Beleglage wird getrennt dokumentiert.
+- Reviewänderungen über supersedes_decision_id referenzieren. Zwei aktive Entscheidungen zum selben Ziel sind ein Fehler.
+
+Die strukturellen Checks können eine falsche Prüferbehauptung nicht als solche erkennen. Der Prüfer muss die Quelle tatsächlich öffnen und ihren Geltungsbereich beurteilen.
+
+## 5. Prüfen und bauen
+
+`validate` liefert bei technischen Fehlern Exit 1. Offene Recherche wird als Teilstand ausgewiesen. `build` ohne `--allow-partial` endet bei unvollständigem Stand mit Exit 2. Der erlaubte Entwurfs-Build endet bei gültigen Daten mit 0. Ungültige Hashes und Referenzen werden auch beim Entwurf blockiert.
+
+Output je Runde:
+- final.json: abgeleiteter heutiger Stand und offene Historie;
+- comparison.json: Vergleich einschließlich unveränderter Einträge;
+- changes.json: unverändert herausgefiltert;
+- open_coverage.json, problems.json, quality_report.md;
+- market_intelligence.xlsx mit Matrixansichten und Prüfstand;
+- manifest.json mit Input-/Outputhashes und noch offenen Exportprüfungen.
+
+Vorhandene Outputs werden nicht überschrieben. Vorhandene identische Artefakte können gelesen werden; ein neuer Stand benötigt eine neue Runde.
+
+## 6. Excel separat abnehmen
+
+Der Writer prüft gültige XML-Zeichen und Blattnamen; die Pipeline parst die XML-Dateien. Dies ist noch keine unabhängige Excel-Kompatibilitätsprüfung.
+
+```python
+from pathlib import Path
+import openpyxl
+p = Path("data/runs/baseline01-audit/output/round-001/market_intelligence.xlsx")
+w = openpyxl.load_workbook(p)
+print(w.sheetnames)
+```
+
+Danach alle erzeugten Blätter visuell auf Titel, Zeilenhöhen, Spalten, Legenden und Quellenbezug prüfen. Die Prüfung muss dieselben Dateibytes betreffen; Hash in einem separaten Abnahmebericht festhalten. Nicht nachträglich das ursprüngliche Manifest als angeblich automatisch geprüften Stand überschreiben.
+
+## 7. Bestehende Baselines und Vergleich
+
+Fehlt eine freigegebene normalisierte Baseline, nutzt der Vergleich ausdrücklich unbekannte alte Fachwerte. Daraus kann keine Marktneuheit entstehen.
+
+Eine normalisierte Baseline im Register muss einen tatsächlichen Endstand mit cells enthalten und über normalized_sha256 gebunden sein. Recherche-Rohdaten sind kein solcher Endstand. Baseline-Promotion bleibt eine separate fachliche Entscheidung.
+
+## 8. Wiederaufnahme
+
+run.json, gültige Snapshot-Runde, deren Reviews und offenen Qualitätsbericht lesen. An offenen IDs weiterarbeiten. Geänderter Scope oder Zeitraum erhält eine neue run_id. Eine wiederholte Initialisierung verändert keine vorhandene Recherche.
+
+## 9. Abnahmetests
+
+`python -m unittest discover -s tests -v` bzw. `make test`.
+Synthetic-Testquellen unter example.invalid sind ausschließlich Testdaten. Ihr Bestehen bestätigt Softwareverhalten, keine reale Herstellerbehauptung.
+
+
+## 10. Copilot-Aufträge
+
+Für Recherche mit Copilot gilt jetzt zusätzlich [docs/copilot-operation.md](copilot-operation.md). Aktive Dateien in prompts/ lesen und deren tatsächliche Hashes vor init in instruction_refs festhalten. Der isolierte technische Importgenerator oben darf weiter ohne diese Recherche-Anweisungen genutzt werden, ist aber kein Copilot-Quellenauftrag. Modellrouting und Fachreview sind keine Funktionen der Python-Pipeline.
+
+## 11. Normalisierte Vergleichsbaseline und Offline-Vorprüfung
+
+Eine normalisierte Datei wird nur mit approval_state=approved im Register sowie content_release=approved, coverage_complete=true, technical_validation=passed, passender Route und vollständigen gültigen Zellen als freigegebener Altstand geladen. Teilweise geprüfte normalisierte Stände werden noch nicht als gemischter Altstand unterstützt. E_BASELINE_APPROVAL nicht durch nachträgliches Setzen von Freigabefeldern umgehen: tatsächliche Prüfung und dokumentierte Registrierung sind Voraussetzung. Für weitere Originalprüfungen den passenden Originalkanal ohne normalisierte Freigabe nutzen; alte Werte bleiben dann unbekannt.
+
+Der wiederholbare lokale Prüflauf ist unter [qa/step7/README.md](../qa/step7/README.md) beschrieben. Er erzeugt synthetische Beispiele sowie einen echten, ausdrücklich ungeprüften Legacy-Import. Die vorhandenen Originaldateien bleiben unverändert.

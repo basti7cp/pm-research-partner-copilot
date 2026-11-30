@@ -1,0 +1,70 @@
+{
+  "changes": [
+    {
+      "candidate_ids": [
+        "c7"
+      ],
+      "change_cause": "market_event",
+      "coverage_id": "krohne|coriolis|ethernet_apl",
+      "delta_type": "new",
+      "event_date": "2026-10-01",
+      "evidence_ids": [
+        "launch-event"
+      ],
+      "market_change": "yes",
+      "new_value": {
+        "approved_candidate_ids": [
+          "c7"
+        ],
+        "approved_profiles": [
+          "PROFINET"
+        ],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|coriolis|ethernet_apl",
+        "final_status": "available",
+        "historical_state": "open",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c7",
+            "evidence_ids": [
+              "e7",
+              "launch-event"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c7",
+            "product_scope_id": "synthetic-c7",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "ethernet_apl"
+      },
+      "old_value": {
+        "approved_candidate_ids": [
+          "c7"
+        ],
+        "approved_profiles": [],
+        "company_id": "krohne",
+        "complete": true,
+        "coverage_id": "krohne|coriolis|ethernet_apl",
+        "final_status": "planned",
+        "historical_state": "supported",
+        "principle_id": "coriolis",
+        "products": [
+          {
+            "candidate_id": "c7",
+            "evidence_ids": [
+              "e7"
+            ],
+            "integration": "built_in",
+            "product_scope": "SYNTHETIC DEVICE c7",
+            "product_scope_id": "synthetic-c7",
+            "solution_name": null
+          }
+        ],
+        "technology_id": "ethernet_apl"
+      }
+    }
+  ]
+}

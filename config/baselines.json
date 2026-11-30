@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "baselines": [
+    {
+      "baseline_id": "original-01",
+      "route_id": "ethernet",
+      "as_of": "2026-06-29",
+      "original_path": "data/baselines/original/ausgangsmatrix-01.xlsx",
+      "original_sha256": "5f48a30ae7054de9c32e379d98edc71762b067fd0def2ce53184acd3bb6bc349",
+      "normalized_path": null,
+      "normalized_sha256": null,
+      "approval_state": "legacy_unreviewed",
+      "coverage_summary": {},
+      "parent_baseline_id": null,
+      "correction_register_ref": null
+    },
+    {
+      "baseline_id": "original-02",
+      "route_id": "verification",
+      "as_of": "2026-07-06",
+      "original_path": "data/baselines/original/ausgangsmatrix-02.xlsx",
+      "original_sha256": "e158c373b4e02fc438f02ac4a0e9ac6b2d319b8013d3032e18363b9da2b38e1b",
+      "normalized_path": null,
+      "normalized_sha256": null,
+      "approval_state": "legacy_unreviewed",
+      "coverage_summary": {},
+      "parent_baseline_id": null,
+      "correction_register_ref": null
+    }
+  ]
+}

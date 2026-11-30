@@ -1,0 +1,9 @@
+{
+  "problems": [
+    {
+      "code": "W_HISTORICAL_OPEN",
+      "message": "Historical baseline not established",
+      "path": "krohne|coriolis|ethernet_apl"
+    }
+  ]
+}

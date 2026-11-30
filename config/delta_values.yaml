@@ -1,0 +1,10 @@
+{
+  "delta_values": {
+    "Neu": {"color": "5B9BD5", "requires_period_evidence": true},
+    "Geändert": {"color": "F4B183"},
+    "Unverändert": {"color": "D9E1F2"},
+    "Entfernt / abgekündigt": {"color": "C00000"},
+    "Unklar": {"color": "FFE699", "fallback_for_uncertain_timing": true}
+  }
+}
+

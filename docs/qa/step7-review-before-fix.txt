@@ -1,0 +1,57 @@
+test_criterion_contradiction_is_not_supporting_evidence (test_step7_review_gates.Step7ReviewGateTests.test_criterion_contradiction_is_not_supporting_evidence) ... FAIL
+test_criterion_explicit_pdf_requirement_cannot_skip_visual_check (test_step7_review_gates.Step7ReviewGateTests.test_criterion_explicit_pdf_requirement_cannot_skip_visual_check) ... FAIL
+test_criterion_pdf_url_cannot_skip_visual_check (test_step7_review_gates.Step7ReviewGateTests.test_criterion_pdf_url_cannot_skip_visual_check) ... FAIL
+test_criterion_unresolved_contradiction_blocks_value (test_step7_review_gates.Step7ReviewGateTests.test_criterion_unresolved_contradiction_blocks_value) ... FAIL
+test_profile_contradiction_is_not_supporting_evidence (test_step7_review_gates.Step7ReviewGateTests.test_profile_contradiction_is_not_supporting_evidence) ... FAIL
+
+======================================================================
+FAIL: test_criterion_contradiction_is_not_supporting_evidence (test_step7_review_gates.Step7ReviewGateTests.test_criterion_contradiction_is_not_supporting_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_review_gates.py", line 46, in test_criterion_contradiction_is_not_supporting_evidence
+    self.assertIsNone(self.result()[0]['criteria'][0]['value'])
+AssertionError: 'SYNTHETIC LICENSE' is not None
+
+======================================================================
+FAIL: test_criterion_explicit_pdf_requirement_cannot_skip_visual_check (test_step7_review_gates.Step7ReviewGateTests.test_criterion_explicit_pdf_requirement_cannot_skip_visual_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_review_gates.py", line 34, in test_criterion_explicit_pdf_requirement_cannot_skip_visual_check
+    self.assertIsNone(self.result()[0]['criteria'][0]['value'])
+AssertionError: 'SYNTHETIC LICENSE' is not None
+
+======================================================================
+FAIL: test_criterion_pdf_url_cannot_skip_visual_check (test_step7_review_gates.Step7ReviewGateTests.test_criterion_pdf_url_cannot_skip_visual_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_review_gates.py", line 29, in test_criterion_pdf_url_cannot_skip_visual_check
+    self.assertIsNone(final['criteria'][0]['value'])
+AssertionError: 'SYNTHETIC LICENSE' is not None
+
+======================================================================
+FAIL: test_criterion_unresolved_contradiction_blocks_value (test_step7_review_gates.Step7ReviewGateTests.test_criterion_unresolved_contradiction_blocks_value)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_review_gates.py", line 41, in test_criterion_unresolved_contradiction_blocks_value
+    self.assertIsNone(self.result()[0]['criteria'][0]['value'])
+AssertionError: 'SYNTHETIC LICENSE' is not None
+
+======================================================================
+FAIL: test_profile_contradiction_is_not_supporting_evidence (test_step7_review_gates.Step7ReviewGateTests.test_profile_contradiction_is_not_supporting_evidence)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/bf4c2fbb0192/market-research-agent-step5/tests/test_step7_review_gates.py", line 54, in test_profile_contradiction_is_not_supporting_evidence
+    self.assertEqual([],final['cells'][0]['approved_profiles'])
+AssertionError: Lists differ: [] != ['PROFINET']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'PROFINET'
+
+- []
++ ['PROFINET']
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.008s
+
+FAILED (failures=5)

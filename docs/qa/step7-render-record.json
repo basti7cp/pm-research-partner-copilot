@@ -1,0 +1,122 @@
+[
+  {
+    "case": "complete-de",
+    "sheet": "Ethernet-APL Matrix",
+    "range": "A1:C12",
+    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
+    "preview": "complete-de-Ethernet_APL_Matrix.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  },
+  {
+    "case": "complete-de",
+    "sheet": "PoE-PoDL Matrix",
+    "range": "A1:C12",
+    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
+    "preview": "complete-de-PoE_PoDL_Matrix.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  },
+  {
+    "case": "complete-de",
+    "sheet": "Quellenverzeichnis",
+    "range": "A1:K12",
+    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
+    "preview": "complete-de-Quellenverzeichnis.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  },
+  {
+    "case": "complete-de",
+    "sheet": "Delta- und Change-Log",
+    "range": "A1:H3",
+    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
+    "preview": "complete-de-Delta__und_Change_Log.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  },
+  {
+    "case": "complete-de",
+    "sheet": "Management Summary",
+    "range": "A1:B9",
+    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
+    "preview": "complete-de-Management_Summary.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  },
+  {
+    "case": "complete-de",
+    "sheet": "Prüfstand",
+    "range": "A1:F13",
+    "workbook_sha256": "2bcd089f9f1a514ade909b5e4fb601672eb67d1261eae7f875108e685dac1aff",
+    "preview": "complete-de-Pr_fstand.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  },
+  {
+    "case": "complete-en",
+    "sheet": "Ethernet-APL Matrix",
+    "range": "A1:C7",
+    "workbook_sha256": "7d1a41237a61786f392e0ffbd64c374e9db060beb1d5ddb5f0fe5a5ff682f978",
+    "preview": "complete-en-Ethernet_APL_Matrix.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  },
+  {
+    "case": "complete-en",
+    "sheet": "Sources",
+    "range": "A1:K3",
+    "workbook_sha256": "7d1a41237a61786f392e0ffbd64c374e9db060beb1d5ddb5f0fe5a5ff682f978",
+    "preview": "complete-en-Sources.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  },
+  {
+    "case": "complete-en",
+    "sheet": "Change log",
+    "range": "A1:H3",
+    "workbook_sha256": "7d1a41237a61786f392e0ffbd64c374e9db060beb1d5ddb5f0fe5a5ff682f978",
+    "preview": "complete-en-Change_log.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  },
+  {
+    "case": "independent-review-missing",
+    "sheet": "Ethernet-APL Matrix",
+    "range": "A1:C7",
+    "workbook_sha256": "f37883ef402ac4fc71268c10eda5593b2fbac49066328c8eb97be90853019ed4",
+    "preview": "independent-review-missing-Ethernet_APL_Matrix.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  },
+  {
+    "case": "independent-review-missing",
+    "sheet": "Management Summary",
+    "range": "A1:B9",
+    "workbook_sha256": "f37883ef402ac4fc71268c10eda5593b2fbac49066328c8eb97be90853019ed4",
+    "preview": "independent-review-missing-Management_Summary.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  },
+  {
+    "case": "real-baseline-draft",
+    "sheet": "Ethernet-APL Matrix",
+    "range": "A1:I8",
+    "workbook_sha256": "0adf6ba10407560f73b0df22be6e532b57d946b1299ffa8dbb9f38a7afe0992d",
+    "preview": "real-baseline-draft-Ethernet_APL_Matrix.png",
+    "visual_review": "inspected",
+    "review_kind": "self_review",
+    "scope": "specified rendered range, not whole printed workbook"
+  }
+]

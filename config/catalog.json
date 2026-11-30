@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "companies": {
+    "krohne": "KROHNE",
+    "endress_hauser": "Endress+Hauser",
+    "emerson": "Emerson",
+    "vega": "VEGA",
+    "wika": "WIKA",
+    "abb": "ABB",
+    "honeywell": "Honeywell",
+    "yokogawa": "Yokogawa",
+    "siemens": "Siemens",
+    "schneider_electric": "Schneider Electric",
+    "jumo": "JUMO",
+    "ifm": "ifm electronic"
+  },
+  "principles": {
+    "coriolis": "Coriolis",
+    "electromagnetic": "Magnetisch-induktiv",
+    "variable_area": "Schwebekörper",
+    "ultrasonic": "Ultraschall",
+    "vortex": "Vortex",
+    "pressure": "Druck",
+    "level": "Füllstand",
+    "temperature": "Temperatur"
+  },
+  "technologies": {
+    "ethernet_apl": "Ethernet-APL",
+    "poe": "PoE",
+    "podl": "PoDL",
+    "verification": "Verifikation"
+  },
+  "statuses": {
+    "available": "verfügbar",
+    "planned": "in Planung",
+    "no_info": "keine Infos",
+    "not_available": "nicht vorhanden"
+  }
+}

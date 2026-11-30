@@ -1,0 +1,17 @@
+{
+  "ethernet_apl": {
+    "verfügbar": {"color": "70AD47", "requires_official_evidence": true},
+    "in Planung": {"color": "FFD966", "requires_official_evidence": true},
+    "nicht vorhanden": {"color": "F8696B", "requires_negative_evidence": true},
+    "keine Infos": {"color": "BFBFBF", "fallback": true}
+  },
+  "poe_podl": {
+    "PoE": {"color": "70AD47"},
+    "PoDL": {"color": "5B9BD5"},
+    "PoE + PoDL": {"color": "00B0F0"},
+    "in Planung": {"color": "FFD966"},
+    "keine Infos": {"color": "BFBFBF"},
+    "nicht vorhanden": {"color": "F8696B"}
+  }
+}
+

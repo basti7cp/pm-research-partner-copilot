@@ -1,0 +1,54 @@
+{
+  "baseline_as_of": "2026-06-29",
+  "baseline_id": "original-01",
+  "baseline_sha256": "5f48a30ae7054de9c32e379d98edc71762b067fd0def2ce53184acd3bb6bc349",
+  "catalog_ref": {
+    "path": "config/catalog.json",
+    "sha256": "76eaaa239f12ff86beba8dadf90e08f349f5fa0ac29edbedf52caa966ad296c5"
+  },
+  "created_at": "2026-10-19T14:19:05.535876+00:00",
+  "current_as_of": "2026-10-19",
+  "execution_context": {
+    "model": null,
+    "surface": "local-python"
+  },
+  "instruction_refs": [],
+  "language": "de",
+  "review_policy": "self_allowed",
+  "route_id": "ethernet",
+  "rule_version": "1.0",
+  "run_id": "baseline01-audit",
+  "run_kind": "baseline_audit",
+  "schema_version": "1.0",
+  "scope": {
+    "company_ids": [
+      "krohne",
+      "endress_hauser",
+      "emerson",
+      "vega",
+      "wika",
+      "abb",
+      "honeywell",
+      "yokogawa",
+      "siemens",
+      "schneider_electric",
+      "jumo",
+      "ifm"
+    ],
+    "principle_ids": [
+      "coriolis",
+      "electromagnetic",
+      "variable_area",
+      "ultrasonic",
+      "vortex",
+      "pressure",
+      "level",
+      "temperature"
+    ],
+    "technology_ids": [
+      "ethernet_apl",
+      "poe",
+      "podl"
+    ]
+  }
+}

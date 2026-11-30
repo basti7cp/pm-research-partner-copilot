@@ -1,0 +1,148 @@
+"""Review records are assertions by identified reviewers, not automatic fact discovery."""
+import copy
+from contracts import Problem, COMMON_CHECKS, VERIFY_CHECKS, validate_contract,valid_time,STATUSES
+
+def _active(reviews):
+    rows=reviews.get("decisions",[])
+    replaced={d.get("supersedes_decision_id") for d in rows}
+    return [d for d in rows if d.get("decision_id") not in replaced]
+
+def validate_reviews(run:dict,snapshot:dict,receipt:dict,reviews:dict,catalog:dict)->list[Problem]:
+    problems=validate_contract(run,snapshot,catalog)
+    def err(code,path,msg):problems.append(Problem(code,path,msg))
+    if reviews.get("snapshot_sha256")!=receipt.get("research_sha256"):err("E_SNAPSHOT_HASH","reviews","Review not bound to snapshot")
+    if reviews.get("schema_version")!="1.0" or reviews.get("run_id")!=run.get("run_id"):err("E_SCHEMA","reviews","Review run/version mismatch")
+    if not reviews.get('not_started'):
+        if reviews.get("review_kind") not in {"self","independent_ai","human"}:err("E_ENUM","reviews","Unknown review kind")
+        if not reviews.get("reviewer_identity"):err("E_SCHEMA","reviews","Reviewer identity required")
+    rows=reviews.get("decisions",[])
+    if not isinstance(rows,list):return problems+[Problem("E_SCHEMA","decisions","List required")]
+    if reviews.get('not_started') and rows:err('E_SCHEMA','reviews','Unstarted review cannot contain decisions')
+    targets={kind:{x[field]:x for x in snapshot[name]} for kind,name,field in [
+       ("candidate","candidates","candidate_id"),("criterion","criteria","criterion_id"),("coverage","coverage","coverage_id")]}
+    evidence={x["evidence_id"]:x for x in snapshot["evidence"]}
+    decisions={}
+    for d in rows:
+        if not isinstance(d,dict):err("E_SCHEMA","decision","Object required");continue
+        did=d.get("decision_id")
+        if not isinstance(did,str) or not did or did in decisions:err("E_REVIEW_TARGET","decisions","Missing/duplicate decision ID")
+        decisions[did]=d
+        kind=d.get("target_type");target=targets.get(kind,{}).get(d.get("target_id"))
+        if target is None:err("E_REVIEW_TARGET",str(did),"Unknown target")
+        if kind=='candidate' and target is not None and d.get('approved_profiles') is not None:
+            profiles=d['approved_profiles']
+            if not isinstance(profiles,list) or any(not isinstance(v,str) or v not in target.get('communication_profiles',[]) for v in profiles):
+                err('E_REVIEW_TARGET',str(did),'Approved profile outside candidate scope')
+        if d.get("outcome") not in {"approved","rejected","open"}:err("E_ENUM",str(did),"Invalid outcome")
+        if d.get("final_status") is not None and d["final_status"] not in STATUSES:err("E_ENUM",str(did),"Invalid status")
+        if kind=="coverage" and d.get("final_status")!="no_info":err("E_REVIEW_TARGET",str(did),"Coverage reviews may only close no_info")
+        conf=d.get("confidence")
+        if conf is not None and (type(conf) not in (float,int) or not 0<=conf<=100):err("E_SCHEMA",str(did),"Invalid confidence")
+        if not isinstance(d.get("checks"),dict) or any(v is not None and type(v) is not bool for v in d.get("checks",{}).values()):
+            err("E_SCHEMA",str(did),"Checks must be true/false/null")
+        if not d.get("reason") or not valid_time(d.get("reviewed_at")):err("E_SCHEMA",str(did),"Reason and review time required")
+        if not isinstance(d.get("evidence_ids"),list):err("E_REF",str(did),"Evidence list required");continue
+        owner=target.get("candidate_id") if kind=="criterion" and target else d.get("target_id")
+        for eid in d["evidence_ids"]:
+            if eid not in evidence or (kind!="coverage" and evidence[eid]["candidate_id"]!=owner):
+                err("E_REF",str(did),"Evidence missing or belongs to another candidate")
+    for did,d in decisions.items():
+        seen={did};prev=d.get("supersedes_decision_id")
+        while prev is not None:
+            if prev not in decisions or prev in seen:
+                err("E_REVIEW_TARGET",str(did),"Broken/cyclic supersession");break
+            old=decisions[prev]
+            if (old.get("target_type"),old.get("target_id"))!=(d.get("target_type"),d.get("target_id")):
+                err("E_REVIEW_TARGET",str(did),"Cannot supersede different target");break
+            seen.add(prev);prev=old.get("supersedes_decision_id")
+    active=_active(reviews);seen=set()
+    for d in active:
+        key=(d.get("target_type"),d.get("target_id"))
+        if key in seen:err("E_REVIEW_CONFLICT",str(key),"Multiple active decisions")
+        seen.add(key)
+    return problems
+
+def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,list[Problem]]:
+    problems=validate_reviews(run,snapshot,{"research_sha256":reviews.get("snapshot_sha256")},reviews,catalog)
+    active={(d["target_type"],d["target_id"]):d for d in _active(reviews)} if not any(p.code.startswith("E_") for p in problems) else {}
+    candidates={x["candidate_id"]:x for x in snapshot["candidates"]}
+    evidence={x["evidence_id"]:x for x in snapshot["evidence"]};sources={x["source_id"]:x for x in snapshot["sources"]}
+    searches={x["search_id"]:x for x in snapshot["searches"]}
+    policy=run["review_policy"];kind=reviews.get("review_kind")
+    policy_ok=policy=="self_allowed" or (policy=="human_required" and kind=="human") or (policy=="independent_required" and kind in {"independent_ai","human"})
+    if not policy_ok:problems.append(Problem("W_REVIEW_POLICY","reviews","Required reviewer independence not met"))
+    def evidence_ready(e):
+        s=sources[e["source_id"]]
+        if s["access_state"]!="retrieved" or not s["source_type"].startswith("official_"):return False
+        if e["pdf_visual_check"] not in {"passed","not_applicable"}:return False
+        pdf_required=".pdf" in str(s.get("url","")).lower() or e.get("pdf_required") is True
+        return not pdf_required or e["pdf_visual_check"]=="passed"
+    def claim_ok(c,d):
+        if not d or d.get("outcome")!="approved" or not policy_ok:return False
+        checks=d.get("checks",{});required=set(COMMON_CHECKS)
+        tech=next(v["technology_id"] for v in snapshot["coverage"] if v["coverage_id"]==c["coverage_id"])
+        if tech=="verification":required|=VERIFY_CHECKS
+        status=d.get("final_status")
+        if status=="planned":required|={"explicit_official_plan","plan_scope_matches"}
+        if status=="not_available":required|={"explicit_official_negative","entire_category_scope_covered"}
+        if status not in {"available","planned","not_available"}:return False
+        if any(checks.get(k) is not True for k in required):return False
+        if not isinstance(d.get("confidence"),(int,float)) or isinstance(d["confidence"],bool) or d["confidence"]<95:return False
+        ev=[evidence[eid] for eid in d.get("evidence_ids",[]) if eid in evidence]
+        anchors=[e for e in ev if e["relationship"]=="anchor"]
+        if not anchors or not d.get("approved_scope"):return False
+        contradictions={e['evidence_id'] for e in evidence.values() if e['candidate_id']==c['candidate_id'] and e['relationship']=='contradicts'}
+        if not contradictions.issubset(set(d.get('resolved_contradiction_ids',[])) & set(d.get('evidence_ids',[]))):return False
+        return all(evidence_ready(e) for e in ev)
+    cells=[]
+    for cov in snapshot["coverage"]:
+        ids=cov["candidate_ids"];accepted=[];closed=True;statuses=[]
+        good_search=bool(cov["search_ids"]) and all(q in searches and cov["coverage_id"] in searches[q].get("coverage_ids",[]) and searches[q]["outcome"]!="failed" for q in cov["search_ids"])
+        for cid in ids:
+            c=candidates[cid];d=active.get(("candidate",cid))
+            if claim_ok(c,d):accepted.append(cid);statuses.append(d["final_status"])
+            elif d and d["outcome"]=="rejected" and d.get("final_status") in {None,"no_info"}:pass
+            else:closed=False
+        searched=cov["research_state"]=="searched" and good_search
+        if "available" in statuses:status="available"
+        elif "planned" in statuses:status="planned"
+        elif "not_available" in statuses:status="not_available"
+        elif ids and searched and closed and policy_ok:status="no_info"
+        else:
+            d=active.get(("coverage",cov["coverage_id"]))
+            status="no_info" if not ids and searched and d and d["outcome"]=="approved" and policy_ok else None
+        if cov.get("review_state")=="blocked" or not searched:closed=False
+        complete=searched and closed and status is not None
+        if not complete:problems.append(Problem("W_COVERAGE_OPEN",cov["coverage_id"],"Search/review incomplete"))
+        historical="not_applicable" if not accepted else "supported"
+        for cid in accepted:
+            d=active[("candidate",cid)]
+            dated=any((evidence[eid].get("valid_from") or sources[evidence[eid]["source_id"]].get("revision_date") or sources[evidence[eid]["source_id"]].get("publication_date") or "9999")<=run["baseline_as_of"] for eid in d["evidence_ids"])
+            if d.get("historical_checks",{}).get("baseline_supported") is not True or not dated:historical="open"
+        if historical=="open":problems.append(Problem("W_HISTORICAL_OPEN",cov["coverage_id"],"Historical baseline not established"))
+        profiles=sorted({v for cid in accepted if active[("candidate",cid)]["final_status"]=="available"
+            and any(evidence[eid]['relationship'] in {'anchor','support'} and 'communication_profiles' in evidence[eid].get('supports_fields',[]) for eid in active[('candidate',cid)]['evidence_ids'])
+            for v in active[('candidate',cid)].get('approved_profiles',[])})
+        cells.append({k:cov[k] for k in ["coverage_id","company_id","principle_id","technology_id"]}|{
+          "final_status":status,"approved_candidate_ids":accepted,"approved_profiles":profiles,"historical_state":historical,"complete":complete,
+          "products":[{"candidate_id":cid,"product_scope":active[("candidate",cid)]["approved_scope"],"product_scope_id":candidates[cid]["product_scope_id"],
+           "solution_name":candidates[cid]["solution_name"],"integration":candidates[cid]["integration"],"evidence_ids":active[("candidate",cid)]["evidence_ids"]} for cid in accepted]})
+    criteria=[];criteria_closed=True
+    for k in snapshot["criteria"]:
+        d=active.get(("criterion",k["criterion_id"]))
+        contradictions={e['evidence_id'] for e in evidence.values() if e['candidate_id']==k['candidate_id']
+            and e['relationship']=='contradicts' and k['key'] in e.get('supports_fields',[])}
+        resolved=set(d.get('resolved_contradiction_ids',[])) & set(d.get('evidence_ids',[])) if d else set()
+        ok=bool(d and d["outcome"]=="approved" and policy_ok and d.get("confidence",0) is not None and d.get("confidence",0)>=95
+            and d.get('checks',{}).get('criterion_value_supported') is True and d.get("evidence_ids")
+            and contradictions.issubset(resolved)
+            and any(evidence[eid]['relationship'] in {'anchor','support'} and k['key'] in evidence[eid].get('supports_fields',[]) for eid in d['evidence_ids'])
+            and all(evidence_ready(evidence[eid]) for eid in d['evidence_ids']))
+        if not d or d["outcome"]=="open" or (d['outcome']=='approved' and not ok):criteria_closed=False;problems.append(Problem("W_CRITERION_OPEN",k["criterion_id"],"Criterion review incomplete"))
+        criteria.append({**copy.deepcopy(k),"value":k["value"] if ok else None,"review_outcome":d["outcome"] if d else "open"})
+    error=any(p.code.startswith("E_") for p in problems);complete=all(c["complete"] for c in cells) and criteria_closed and policy_ok and not error
+    return {"schema_version":"1.0","run_id":run["run_id"],"route_id":run["route_id"],"scope":run["scope"],"cells":cells,"criteria":criteria,
+       "candidates":copy.deepcopy(snapshot["candidates"]),"sources":copy.deepcopy(snapshot["sources"]),"evidence":copy.deepcopy(snapshot["evidence"]),
+       "coverage_complete":complete,"technical_validation":"failed" if error else "passed","content_release":"approved" if complete else "partial",
+       "review_kind":kind,"reviewer_identity":reviews.get("reviewer_identity")},problems
+

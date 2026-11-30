@@ -1,0 +1,148 @@
+{
+  "coverage": [
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": false,
+      "coverage_id": "abb|coriolis|ethernet_apl",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "coriolis",
+      "products": [],
+      "technology_id": "ethernet_apl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": false,
+      "coverage_id": "abb|coriolis|podl",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "coriolis",
+      "products": [],
+      "technology_id": "podl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": false,
+      "coverage_id": "abb|coriolis|poe",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "coriolis",
+      "products": [],
+      "technology_id": "poe"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": false,
+      "coverage_id": "abb|pressure|ethernet_apl",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "pressure",
+      "products": [],
+      "technology_id": "ethernet_apl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": false,
+      "coverage_id": "abb|pressure|podl",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "pressure",
+      "products": [],
+      "technology_id": "podl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "abb",
+      "complete": false,
+      "coverage_id": "abb|pressure|poe",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "pressure",
+      "products": [],
+      "technology_id": "poe"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "krohne",
+      "complete": false,
+      "coverage_id": "krohne|coriolis|ethernet_apl",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "coriolis",
+      "products": [],
+      "technology_id": "ethernet_apl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "krohne",
+      "complete": false,
+      "coverage_id": "krohne|coriolis|podl",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "coriolis",
+      "products": [],
+      "technology_id": "podl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "krohne",
+      "complete": false,
+      "coverage_id": "krohne|coriolis|poe",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "coriolis",
+      "products": [],
+      "technology_id": "poe"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "krohne",
+      "complete": false,
+      "coverage_id": "krohne|pressure|ethernet_apl",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "pressure",
+      "products": [],
+      "technology_id": "ethernet_apl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "krohne",
+      "complete": false,
+      "coverage_id": "krohne|pressure|podl",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "pressure",
+      "products": [],
+      "technology_id": "podl"
+    },
+    {
+      "approved_candidate_ids": [],
+      "approved_profiles": [],
+      "company_id": "krohne",
+      "complete": false,
+      "coverage_id": "krohne|pressure|poe",
+      "final_status": null,
+      "historical_state": "not_applicable",
+      "principle_id": "pressure",
+      "products": [],
+      "technology_id": "poe"
+    }
+  ]
+}

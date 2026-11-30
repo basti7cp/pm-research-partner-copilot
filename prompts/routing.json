@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "rule_version": "1.0",
+  "updated_at": "2026-10-19",
+  "purpose": "Projektinternes Auswahlregister; wird vom Agenten gelesen, kein implementierter automatischer Klassifikator.",
+  "system_path": "prompts/system.md",
+  "catalog_path": "config/catalog.json",
+  "baseline_registry_path": "config/baselines.json",
+  "knowledge_index_path": "knowledge/index.md",
+  "default_language": "de",
+  "english_requires_explicit_request": true,
+  "selection_rules": [
+    "Auftragsziel und fachlichen Gegenstand vor Schlagworten prüfen.",
+    "Bei eindeutiger Teilmenge nur deren Technologien verwenden.",
+    "Generisches Ethernet gehört fachlich zur ethernet-Route, beweist aber keine der unterstützten Technologien; bei rein generischer Ethernet-Matrix Scope klären, keinen neuen Technologie-ID-Wert erfinden.",
+    "Bei explizit beiden Bereichen zwei getrennte Läufe. Bei unklarer Hauptabsicht gezielt fragen.",
+    "Baseline nur aus passendem Kanal und Register wählen. Mehrere geeignete Stände ohne eindeutige Nutzerauswahl benötigen Klärung.",
+    "Keine unterstützte Route: Ziel klären, keinen Master stillschweigend ersetzen."
+  ],
+  "routes": [
+    {
+      "route_id": "ethernet",
+      "master_path": "prompts/masters/ethernet.md",
+      "intent_examples": [
+        "Ethernet-APL-Marktupdate",
+        "APL-Matrix",
+        "PoE und/oder PoDL",
+        "Ethernet-basierte Kommunikation mit geklärtem Technologiescope"
+      ],
+      "allowed_technology_ids": [
+        "ethernet_apl",
+        "poe",
+        "podl"
+      ],
+      "default_technology_ids": [
+        "ethernet_apl",
+        "poe",
+        "podl"
+      ],
+      "baseline_channel": "ethernet",
+      "initial_baseline_id": "original-01",
+      "pipeline_support": {
+        "init": true,
+        "import_legacy_baseline01": true,
+        "freeze": true,
+        "validate": true,
+        "build": true
+      },
+      "restrictions": [
+        "APL allein bedeutet nur ethernet_apl.",
+        "PoE und PoDL benötigen getrennte Evidenz.",
+        "Für allgemeinen Ethernet-Support existiert keine separate Technologie-ID in V1."
+      ]
+    },
+    {
+      "route_id": "verification",
+      "master_path": "prompts/masters/verification.md",
+      "intent_examples": [
+        "Geräteverifikation",
+        "Diagnose und Verifikation",
+        "Verifikationsbericht",
+        "Prüfung gegen Referenzzustand mit dokumentiertem Ergebnis"
+      ],
+      "allowed_technology_ids": [
+        "verification"
+      ],
+      "default_technology_ids": [
+        "verification"
+      ],
+      "baseline_channel": "verification",
+      "initial_baseline_id": "original-02",
+      "pipeline_support": {
+        "init": true,
+        "import_legacy_baseline01": false,
+        "freeze": true,
+        "validate": true,
+        "build": false
+      },
+      "restrictions": [
+        "Fachlich vorbereitet; kein produktiver Baseline-02-Importer und kein Verifikationsbericht-Exporter.",
+        "Diagnose/Monitoring allein nicht als verfügbare Verifikation bewerten.",
+        "Reine Diagnose-Matrix außerhalb des Verifikationsziels zuerst klären."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1444 @@
+{
+  "problems": [
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|vortex|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "emerson|vortex|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "endress_hauser|vortex|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "honeywell|vortex|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "ifm|vortex|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "jumo|vortex|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|vortex|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "schneider_electric|vortex|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "siemens|vortex|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "vega|vortex|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "wika|vortex|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|electromagnetic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|electromagnetic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|electromagnetic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|level|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|level|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|level|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|temperature|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|temperature|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|temperature|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|ultrasonic|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|ultrasonic|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|ultrasonic|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|variable_area|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|variable_area|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|variable_area|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|vortex|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|vortex|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "yokogawa|vortex|poe"
+    }
+  ]
+}

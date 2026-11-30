@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Explicit, run-scoped pipeline. Importing this module has no side effects."""
+import argparse
+import json
+import os
+import shutil
+import sys
+import tempfile
+from dataclasses import asdict
+from datetime import datetime,timezone
+from pathlib import Path
+from contracts import Problem,load_catalog,validate_contract,expected_keys,STATUSES
+from storage import read_json,write_json_atomic,sha256_file
+from import_legacy import initial_research,import_legacy_csv,import_baseline01_xlsx
+from snapshots import freeze_round,verify_round,round_paths
+from review_state import validate_reviews,derive_final
+from compare_matrices import compare_final
+from quality_report import render_quality
+from build_excel import build_report_sheets
+from xlsx_writer import write_xlsx
+ROOT=Path(__file__).resolve().parents[1]
+
+def _root_path(p):
+    p=Path(p);return p if p.is_absolute() else ROOT/p
+
+def context(args):
+    rd=Path(args.run_dir) if args.run_dir else Path(args.run).parent
+    rp=rd/"run.json"
+    if args.run and Path(args.run).name!="run.json":raise ValueError("Run filename must be run.json")
+    run=read_json(rp);catalog=load_catalog(Path(args.catalog))
+    init_receipt=rd/'init.receipt.json'
+    if init_receipt.exists():
+        if read_json(init_receipt).get('run_sha256')!=sha256_file(rp):raise ValueError('E_ORIGINAL_HASH: run changed after initialization')
+    elif args.command!='init' or (rd/'research.json').exists():
+        raise ValueError('E_ORIGINAL_HASH: init receipt missing; incomplete initialization or unregistered run')
+    ref=run.get("catalog_ref")
+    if not ref or ref.get("sha256")!=sha256_file(Path(args.catalog)):raise ValueError("E_ORIGINAL_HASH: catalog version missing or changed")
+    for ref in run.get("instruction_refs",[]):
+        if sha256_file(_root_path(ref["path"]))!=ref["sha256"]:raise ValueError("E_ORIGINAL_HASH: instruction changed")
+    reg=read_json(Path(args.baselines))
+    baseline=next((b for b in reg.get("baselines",[]) if b["baseline_id"]==run["baseline_id"]),None)
+    if baseline is None:raise ValueError("E_REF: baseline not registered")
+    if baseline["route_id"]!=run["route_id"] or baseline["as_of"]!=run["baseline_as_of"]:raise ValueError("E_SCHEMA: baseline channel/date mismatch")
+    original=_root_path(baseline["original_path"]);actual=sha256_file(original)
+    if actual!=run["baseline_sha256"] or actual!=baseline["original_sha256"]:raise ValueError("E_ORIGINAL_HASH: original bytes changed")
+    initial=initial_research(run,catalog)
+    errors=validate_contract(run,initial,catalog)
+    if errors:raise ValueError("; ".join(p.code+": "+p.path+" "+p.message for p in errors))
+    return rd,run,catalog,baseline
+
+def reviewed(rd,run,catalog,round_id):
+    problems=verify_round(rd,round_id=round_id)
+    if problems:return None,problems,None,None
+    sp,rp=round_paths(rd,round_id);snapshot=read_json(sp);receipt=read_json(rp)
+    problems+=validate_contract(run,snapshot,catalog)
+    if problems:return None,problems,None,snapshot
+    vp=rd/"reviews"/(round_id+".json");vhash=sha256_file(vp) if vp.exists() else None
+    v=read_json(vp) if vp.exists() else {"schema_version":"1.0","run_id":run["run_id"],"snapshot_ref":sp.name,
+      "snapshot_sha256":receipt["research_sha256"],"review_kind":None,"reviewer_identity":None,"not_started":True,"decisions":[]}
+    problems+=validate_reviews(run,snapshot,receipt,v,catalog)
+    if v.get("snapshot_ref") not in {sp.name,str(Path("snapshots")/sp.name)}:
+        problems.append(Problem("E_SNAPSHOT_HASH","reviews.snapshot_ref","Wrong snapshot path"))
+    if any(p.code.startswith("E_") for p in problems):return None,problems,vhash,snapshot
+    final,derived=derive_final(run,snapshot,v,catalog)
+    return final,problems+derived,vhash,snapshot
+
+def baseline_state(baseline,run,catalog):
+    if baseline.get("normalized_path"):
+        p=_root_path(baseline["normalized_path"])
+        if not baseline.get("normalized_sha256") or sha256_file(p)!=baseline["normalized_sha256"]:raise ValueError("E_ORIGINAL_HASH: normalized baseline changed")
+        state=read_json(p)
+        if (baseline.get("approval_state")!="approved" or not isinstance(state,dict)
+            or state.get("schema_version")!="1.0" or state.get("route_id")!=run["route_id"]
+            or state.get("content_release")!="approved" or state.get("coverage_complete") is not True
+            or state.get("technical_validation")!="passed"):
+            raise ValueError("E_BASELINE_APPROVAL: normalized baseline is not an approved complete final state")
+        scope=state.get("scope",{})
+        for field,group in [("company_ids","companies"),("principle_ids","principles"),("technology_ids","technologies")]:
+            ids=scope.get(field) if isinstance(scope,dict) else None
+            if not isinstance(ids,list) or not ids or any(not isinstance(v,str) or v not in catalog[group] for v in ids) or len(ids)!=len(set(ids)):
+                raise ValueError("E_BASELINE_APPROVAL: invalid normalized baseline scope")
+        allowed={"ethernet_apl","poe","podl"} if run["route_id"]=="ethernet" else {"verification"}
+        if not set(scope["technology_ids"])<=allowed:raise ValueError("E_BASELINE_APPROVAL: baseline technology/route mismatch")
+        cells=state.get("cells")
+        if not isinstance(cells,list) or any(not isinstance(c,dict) or not isinstance(c.get("final_status"),str)
+            or c["final_status"] not in STATUSES or c.get("complete") is not True
+            or c.get("coverage_id")!="|".join(str(c.get(k)) for k in ["company_id","principle_id","technology_id"]) for c in cells):
+            raise ValueError("E_BASELINE_APPROVAL: unresolved or invalid normalized baseline cell")
+        keys={c["coverage_id"] for c in cells}
+        if len(keys)!=len(cells) or keys!={"|".join(k) for k in expected_keys({"scope":scope},catalog)}:
+            raise ValueError("E_BASELINE_APPROVAL: normalized baseline coverage incomplete")
+        return state
+    r=initial_research(run,catalog)
+    return {"schema_version":"1.0","scope":run["scope"],"cells":[{k:c[k] for k in ["coverage_id","company_id","principle_id","technology_id"]}|{
+       "final_status":None,"historical_state":"open","approved_candidate_ids":[],"approved_profiles":[],"products":[]} for c in r["coverage"]],
+       "sources":[],"evidence":[],"criteria":[]}
+
+def execute(args):
+    rd,run,catalog,baseline=context(args)
+    if args.command=="init":
+        p=rd/"research.json"
+        if p.exists():
+            existing=read_json(p)
+            if validate_contract(run,existing,catalog):raise ValueError("E_SCHEMA: existing run incompatible")
+            print("Lauf vorhanden; unverändert.");return 0
+        write_json_atomic(p,initial_research(run,catalog))
+        write_json_atomic(rd/'init.receipt.json',{'schema_version':'1.0','run_id':run['run_id'],'run_sha256':sha256_file(rd/'run.json')})
+        print("Lauf initialisiert.");return 0
+    if args.command=="import-legacy":
+        p=rd/"research.json"
+        if not p.exists():raise ValueError("Init required")
+        existing=read_json(p)
+        if (rd/"import_report.json").exists() or any(existing[k] for k in ["candidates","sources","evidence","criteria","searches"]) or any(c["research_state"]!="not_started" for c in existing["coverage"]) or (rd/"snapshots").exists():
+            raise ValueError("E_OUTPUT_EXISTS: research already contains work")
+        source=Path(args.input)
+        if sha256_file(source)!=run["baseline_sha256"]:raise ValueError("E_ORIGINAL_HASH: import differs from registered baseline")
+        func=import_baseline01_xlsx if args.format=="baseline01" else import_legacy_csv
+        research,report=func(source,run,catalog)
+        errors=validate_contract(run,research,catalog)
+        if errors:raise ValueError(str([asdict(e) for e in errors]))
+        write_json_atomic(rd/"import_report.json",report)
+        write_json_atomic(p,research,overwrite=True);print("Legacy importiert, keine fachliche Freigabe.");return 0
+    if args.command=="freeze":
+        research=read_json(rd/"research.json");errors=validate_contract(run,research,catalog)
+        if errors:raise ValueError(str([asdict(e) for e in errors]))
+        freeze_round(rd,research,round_id=args.round);print("Snapshot eingefroren.");return 0
+    if run["route_id"]!="ethernet" and args.command=="build":raise ValueError("E_ROUTE_NOT_IMPLEMENTED: verification export")
+    final,problems,vhash,snapshot=reviewed(rd,run,catalog,args.round)
+    if args.command=="validate":
+        print(render_quality(run,final,problems))
+        return 1 if any(p.code.startswith("E_") for p in problems) else 0
+    if any(p.code.startswith("E_") for p in problems):
+        print(render_quality(run,final,problems));return 1
+    if not final["coverage_complete"] and not args.allow_partial:
+        print(render_quality(run,final,problems));return 2
+    changes,cp=compare_final(baseline_state(baseline,run,catalog),final,run);problems+=cp
+    if any(p.code.startswith("E_") for p in problems):print(render_quality(run,final,problems));return 1
+    target=rd/"output"/args.round
+    if target.exists():raise FileExistsError("E_OUTPUT_EXISTS: "+str(target))
+    target.parent.mkdir(parents=True,exist_ok=True)
+    temp=Path(tempfile.mkdtemp(prefix="."+args.round+"-",dir=target.parent))
+    try:
+        for name,value in [("final.json",final),("comparison.json",{"changes":changes}),("changes.json",{"changes":[x for x in changes if x["delta_type"]!="unchanged"]}),
+          ("open_coverage.json",{"coverage":[c for c in final["cells"] if not c["complete"]]}),("problems.json",{"problems":[asdict(p) for p in problems]})]:
+            write_json_atomic(temp/name,value)
+        (temp/"quality_report.md").write_text(render_quality(run,final,problems),encoding="utf-8")
+        write_xlsx(temp/"market_intelligence.xlsx",build_report_sheets(run,final,changes,catalog))
+        from zipfile import ZipFile
+        from xml.etree import ElementTree
+        with ZipFile(temp/"market_intelligence.xlsx") as z:
+            for name in z.namelist():
+                if name.endswith(".xml") or name.endswith(".rels"):ElementTree.fromstring(z.read(name))
+        outputs={p.name:sha256_file(p) for p in temp.iterdir() if p.is_file()}
+        sp,_=round_paths(rd,args.round)
+        manifest={"schema_version":"1.0","run_id":run["run_id"],"round_id":args.round,"run_hash":sha256_file(rd/"run.json"),
+           "snapshot_hash":sha256_file(sp),"review_hash":vhash,"review_state":"not_started" if vhash is None else "recorded",
+           "catalog_hash":sha256_file(Path(args.catalog)),"baseline_hash":run["baseline_sha256"],"rule_version":run["rule_version"],
+           "exporter_version":"1.0","created_at":datetime.now(timezone.utc).isoformat(),"output_hashes":outputs,
+           "technical_data_validation":"passed","xml_package_check":"passed","independent_excel_validation":"not_run",
+           "visual_excel_validation":"not_run","export_release":"pending_independent_and_visual_checks","content_release":final["content_release"]}
+        write_json_atomic(temp/"manifest.json",manifest)
+        os.rename(temp,target)
+    finally:
+        if temp.exists():shutil.rmtree(temp)
+    print("Ausgabe erstellt: "+str(target)+"; Excel-Endabnahme separat erforderlich.")
+    return 0
+
+def main(argv=None):
+    parser=argparse.ArgumentParser(description=__doc__)
+    sub=parser.add_subparsers(dest="command",required=True)
+    for op in ["init","import-legacy","freeze","validate","build"]:
+        p=sub.add_parser(op);g=p.add_mutually_exclusive_group(required=True)
+        g.add_argument("--run-dir");g.add_argument("--run")
+        p.add_argument("--catalog",default=str(ROOT/"config/catalog.json"));p.add_argument("--baselines",default=str(ROOT/"config/baselines.json"))
+        if op in {"freeze","validate","build"}:p.add_argument("--round",required=True)
+        if op=="import-legacy":p.add_argument("--input",required=True);p.add_argument("--format",choices=["baseline01","csv"],required=True)
+        if op=="build":p.add_argument("--allow-partial",action="store_true")
+    args=parser.parse_args(argv)
+    try:return execute(args)
+    except (ValueError,TypeError,KeyError,OSError) as e:
+        print(type(e).__name__+": "+str(e),file=sys.stderr);return 1
+
+if __name__=="__main__":raise SystemExit(main())
+

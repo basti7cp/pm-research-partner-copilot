@@ -1,0 +1,74 @@
+{
+  "problems": [
+    {
+      "code": "W_REVIEW_POLICY",
+      "message": "Required reviewer independence not met",
+      "path": "reviews"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "abb|pressure|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|coriolis|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|coriolis|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|coriolis|poe"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|pressure|ethernet_apl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|pressure|podl"
+    },
+    {
+      "code": "W_COVERAGE_OPEN",
+      "message": "Search/review incomplete",
+      "path": "krohne|pressure|poe"
+    },
+    {
+      "code": "W_CRITERION_OPEN",
+      "message": "Criterion review incomplete",
+      "path": "license"
+    }
+  ]
+}

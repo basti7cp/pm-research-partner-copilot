@@ -1,0 +1,14 @@
+{
+  "project_commit": "486c9dc13633d3cb6b323d84c04be2b798ce7b36",
+  "patch_base_commit": "3e3551ce0ae52292e6d36a698f122b76e7b98491",
+  "patch_apply_check": "passed; applied to step-6 snapshot; all tracked project bytes identical to delivered stand",
+  "patch_sha256": "a0a525b8641e12ace56a3b4e7eb4be4f87e28cb9506c4d8565dcbb10e30c372d",
+  "software_tests": 97,
+  "workflow_checks": 103,
+  "visual_preview_ranges": 12,
+  "all_five_example_output_hash_manifests": "passed",
+  "render_hashes_match_examples": true,
+  "github_changed": false,
+  "enterprise_test": "not performed",
+  "market_information_approval": "not granted; synthetic examples and unreviewed original import only"
+}

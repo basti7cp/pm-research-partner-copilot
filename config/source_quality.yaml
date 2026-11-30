@@ -1,0 +1,21 @@
+{
+  "minimum_confidence_percent": 95,
+  "source_types": {
+    "Offizielle Produktseite": 1,
+    "Offizielles Datenblatt": 1,
+    "Offizielle Pressemitteilung": 2,
+    "Offizielle Broschüre / Katalog": 2,
+    "Offizielle Zertifizierungs-/Partner-/Technologie-Seite": 3,
+    "Offizielle Portfolio-/Produktseite bzw. Suchweg": 3,
+    "Offizielle Technologie-/Produktseite": 3,
+    "Seriöser Fachartikel": 4
+  },
+  "official_url_domains": [],
+  "rules": {
+    "available_or_planned_requires_link": true,
+    "available_or_planned_requires_official_source": true,
+    "below_threshold_must_be_no_information": true,
+    "negative_status_requires_explicit_negative_evidence": true
+  }
+}
+
