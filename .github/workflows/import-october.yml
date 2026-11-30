@@ -1,8 +1,10 @@
 name: Import verified October infrastructure
 on:
   push:
+    branches: [main]
     paths:
-      - 'Schritt-07-Gepruefte-Gesamtinfrastruktur(1).zip'
+      - '.github/workflows/import-october.yml'
+      - 'Schritt-07-Gepruefte-Gesamtinfrastruktur.zip'
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,7 +25,7 @@ jobs:
           from pathlib import Path, PurePosixPath
           import hashlib, zipfile
           root = Path.cwd()
-          archive = root / 'Schritt-07-Gepruefte-Gesamtinfrastruktur(1).zip'
+          archive = root / 'Schritt-07-Gepruefte-Gesamtinfrastruktur.zip'
           expected = 'bb39a87e95baaef98eada459973608969a514fabdc0ca9dc4a8c53e8d99b1084'
           if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
               raise SystemExit('Original ZIP checksum mismatch')
