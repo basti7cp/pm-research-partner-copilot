@@ -1,0 +1,71 @@
+name: Import verified October infrastructure
+on:
+  push:
+    paths:
+      - 'Schritt-07-Gepruefte-Gesamtinfrastruktur(1).zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: october-infrastructure-import
+  cancel-in-progress: false
+jobs:
+  import-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify and extract original package
+        run: |
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import hashlib, zipfile
+          root = Path.cwd()
+          archive = root / 'Schritt-07-Gepruefte-Gesamtinfrastruktur(1).zip'
+          expected = 'bb39a87e95baaef98eada459973608969a514fabdc0ca9dc4a8c53e8d99b1084'
+          if hashlib.sha256(archive.read_bytes()).hexdigest() != expected:
+              raise SystemExit('Original ZIP checksum mismatch')
+          with zipfile.ZipFile(archive) as z:
+              for item in z.infolist():
+                  if item.is_dir():
+                      continue
+                  p = PurePosixPath(item.filename)
+                  if p.is_absolute() or '..' in p.parts or '.git' in p.parts or not p.parts:
+                      raise SystemExit(f'Unsafe archive path: {p}')
+                  if p.parts[0] == 'market-research-agent':
+                      rel = Path(*p.parts[1:])
+                  else:
+                      rel = Path('archive/october-package') / Path(*p.parts)
+                  dest = root / rel
+                  raw = z.read(item)
+                  if dest.exists() and dest.read_bytes() != raw:
+                      # Only replace the initial, minimal README; never overwrite later edits.
+                      if rel.as_posix() != 'README.md':
+                          raise SystemExit(f'Conflicting file: {rel}')
+                      existing = dest.read_bytes()
+                      git_blob = hashlib.sha1(f'blob {len(existing)}\0'.encode() + existing).hexdigest()
+                      if git_blob != '4c2236ba6137b07b5c5977e4180ad69a08218cab':
+                          raise SystemExit('README has changed; manual review required')
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  dest.write_bytes(raw)
+          print('Verified original archive extracted.')
+          PY
+      - name: Install test dependency
+        run: python -m pip install openpyxl
+      - name: Execute regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Execute offline workflow preflight
+        run: python qa/step7/run_preflight.py --output-dir "${RUNNER_TEMP}/october-preflight-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Commit imported infrastructure only after successful tests
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Already imported."
+          else
+            git commit -m "Import verified October step-07 infrastructure"
+            git push origin HEAD:main
+          fi
