@@ -149,7 +149,21 @@ class Preflight:
   self.cli(rd,'build','--round','round-001',expected=2);self.cli(rd,'build','--round','round-001','--allow-partial')
   f=read_json(rd/'output/round-001/final.json');changes=read_json(rd/'output/round-001/changes.json')['changes']
   self.check('Real baseline: 288 cells stay open',len(f['cells'])==288 and all(c['final_status'] is None for c in f['cells']))
-  self.check('Real baseline: no invented changes',changes==[])
+  self.check('Real baseline: 288 unclear comparisons, no invented market changes',
+             len(changes)==288 and len({c['coverage_id'] for c in changes})==288
+             and all(c['delta_type']=='unclear' and c['change_cause']=='unresolved'
+                     and c['market_change']=='unknown' and c['event_date'] is None
+                     and c['evidence_ids']==[] for c in changes))
+  comparison=read_json(rd/'output/round-001/comparison.json')['changes']
+  self.check('Real baseline: unclear comparisons retained in both JSON exports',comparison==changes)
+  import openpyxl
+  w=openpyxl.load_workbook(rd/'output/round-001/market_intelligence.xlsx',read_only=True,data_only=True)
+  try:
+   rows=list(w['Delta- und Change-Log'].values)[1:]
+   self.check('Real baseline: all unclear comparisons visible in Excel',
+              len(rows)==288 and {row[0] for row in rows}=={c['coverage_id'] for c in changes}
+              and all(row[1]=='Unklar' and row[3]=='unknown' for row in rows))
+  finally:w.close()
   self.check('Real baseline original byte-preserved',before==original.read_bytes())
   self.cases['real-baseline-draft']={'synthetic':False,'content_release':'partial','coverage':288,'workbook_sha256':sha256_file(rd/'output/round-001/market_intelligence.xlsx')}
  def run(self):
