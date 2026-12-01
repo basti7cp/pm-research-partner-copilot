@@ -47,6 +47,8 @@ Für Route `ethernet` die Suchmethodik des Masters § 3.1 anwenden: quellenoffen
 
 `freeze --round round-001` speichert unveränderte Bytes und einen Receipt. Nach einem Freeze nichts in dieser Snapshotdatei ändern. Neue Quellen oder veränderte Aussagen benötigen eine neue Runde.
 
+FIX-04: Fehlversuche mit outcome=failed, tatsächlichem Grund (failure_reason optional) und beidseitigen Coverage-Links erhalten. Alternative Suchwege mit neuen IDs dokumentieren und fachlich auf Eignung prüfen. Nach Freeze in der Reviewdatei search_failure_resolutions je Coverage-/Fehlversuchspaar ergänzen (Datenvertrag §5.6); nur passende nicht fehlgeschlagene Alternativen und begründete Auflösung. Falls weitere Recherche nötig ist, neue Runde mit passendem Review. Das Completion Gate meldet offene Suchfehler, ohne behobene Fehlversuche pauschal zu blockieren; die reguläre Build-Sperre und übrigen Freigaberegeln bleiben bestehen.
+
 ## 4. Fachliche Entscheidungen erfassen
 
 reviews/round-001.json nennt run_id, snapshot_ref, snapshot_sha256, reviewer_identity, review_kind und decisions. Entscheidungen referenzieren Kandidaten, Kriterien oder – ausschließlich zum Schließen einer abgeschlossenen ergebnislosen Suche – Coverage-IDs.

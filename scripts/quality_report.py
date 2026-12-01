@@ -72,6 +72,25 @@ def render_quality(run:dict,final:dict|None,problems:list[Problem],*,snapshot:di
       "Fachliche Entscheidungen stammen aus dokumentierten Reviews. Das Programm hat die Quellen nicht selbst recherchiert oder als wahr verifiziert.",
       "Die technische Excel-Abnahme wird gesondert im Exportmanifest dokumentiert.",""]
     lines += render_completion(final,problems,snapshot)
+    summary=report.get("search_failure_summary")
+    if summary is not None and not any(p.code.startswith("E_") for p in problems):
+        pairs=summary["coverage_pairs"]
+        open_ids={p["failed_search_id"] for p in pairs if not p["resolved"]}
+        resolved_ids={p["failed_search_id"] for p in pairs if p["resolved"]}-open_ids
+        lines += ["## Suchfehler (FIX-04)","",
+                  f"Dokumentierte Suchversuche: {summary['search_count']}",
+                  f"Fehlgeschlagene Suchversuche: {summary['failed_search_count']}",
+                  f"Vollständig aufgelöste Fehlversuche: {len(resolved_ids)}",
+                  f"Weiterhin offene Fehlversuche: {summary['failed_search_count']-len(resolved_ids)}",
+                  f"Aufgelöste Coverage-/Such-ID-Paare: {sum(p['resolved'] for p in pairs)}",
+                  f"Offene Coverage-/Such-ID-Paare: {sum(not p['resolved'] for p in pairs)}",
+                  "Auflösung = dokumentierte fachliche Reviewentscheidung, keine automatische Quellenprüfung.",""]
+        for pair in pairs:
+            r=pair["resolution"]
+            detail=("aufgelöst durch "+", ".join(r["alternative_search_ids"])+" | "+r["reason"]) if r else "offen"
+            lines.append(f"- {pair['coverage_id']} | {pair['failed_search_id']} | {detail}"+
+                         (f" | Fehler: {pair['failure_reason']}" if pair["failure_reason"] else ""))
+        lines.append("")
     lines += ["## Befunde",""]
     lines += [f"- {p.code} · {p.path}: {p.message}" for p in problems] or ["Keine technischen Befunde; dies ersetzt keine fachliche Quellenprüfung."]
     return "\n".join(lines)+"\n"
