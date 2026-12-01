@@ -18,3 +18,11 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - `scope_kind: category` erlaubt ausschließlich Ethernet-Planungsclaims ab Regelstand 1.1; kein erfundenes Modell, keine freigegebenen Profile, keine Produktintegration oder Produktkriterien. Produktclaims behalten sämtliche bisherigen Checks.
 - Status-Anchor, offizielle abgerufene Quelle, passende Kategorie, Planchecks, PDF-Sichtprüfung (falls erforderlich), Gegenprobe, Widerspruchsauflösung und Sicherheitsgrenze bleiben verbindlich. Ein älterer Roadmapbeleg allein beweist weder aktuelle Umsetzung noch einen Einführungstermin.
 - Synthetische Regressionen in `tests/test_fix01_category_planning.py`; bisherige Snapshots und Ausgangsmatrizen unverändert. Geänderter Regelstand erfordert neuen Lauf mit aktuellen Instruktionshashes; alte Läufe zur Reproduktion am ursprünglichen Commit ausführen. Keine fachliche Marktfreigabe durch Softwaretests.
+
+### Abnahme 2026-12-01
+
+- FIX-01 technisch abgeschlossen; 117/117 Unit-Tests (97 Bestand, 20 neue Regressionen) und 103/103 Offline-Preflight-Prüfungen im Codespace bestanden. Nachweis und Grenzen: `docs/qa/fix-01-acceptance.md`.
+- Testumgebung: fehlendes `openpyxl` verhindert die unabhängige Excel-Leseprüfung; Abhängigkeit im selben Python-Interpreter installieren und abgebrochenen Preflight mit neuem Ausgabepfad wiederholen. Kein fachlicher Fehler.
+- Windows-Kompatibilität aus früherer Enterprise-Erprobung: temporäre CSV-Testdaten explizit mit UTF-8 schreiben; kein stiller Encoding-Fallback im Importer. Der Enterprise-Fix ist separat zu synchronisieren.
+- Fix-Commit `e0383302d98c1c7a592483492577ebc838981a4e`, Merge in main über PR #1 (`8988983025ee341a30f568f1103ca0c77c9e3c4f`) verifiziert. Kein neuer Marktcheck und keine Baseline-Promotion.
+- Entwicklungsentscheidung: zuerst bekannte Fehler einzeln korrigieren (FIX), dann Python/LLM-Auftragssteuerung und Restriktionen ausbauen (DEV), erst danach weitere reale Recherchetests (TEST). Technische Regressionen nach jedem Fix bleiben Pflicht. Second-Brain-Gesamtsynchronisierung am Ende; zwischenzeitliche Dokumentation im Repository.
