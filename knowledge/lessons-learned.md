@@ -76,3 +76,11 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Baseline-Gate, Scope-Änderungen, Ereignisgrenzen, fachliche Statusableitung, Schema 1.0 und technischer Regelstand 1.1 bleiben unverändert. Alte Artefakte am Originalcommit reproduzieren. Neue Instruktionshashes für neue Läufe.
 - Offene Folgeprüfungen: FIX-06 Statusdarstellung, FIX-09 historische Beleglogik, FIX-11 Übersicht/Filter bei vielen unclear-Deltas, gesonderter Vergleich stabiler fachlicher Identitäten statt laufabhängiger Quellen-/Kriterien-IDs sowie offene Kriterienwerte. Keine Vorwegnahme dieser Aufgaben.
 - Prüfplan: docs/qa/fix-05-test-plan.md.
+
+### Abnahmestand FIX-05 – 2026-12-01
+
+- Implementierungscommit: 2dd99ae75c1814e4148955047f02593bec819d34.
+- Merge PR #5 in main: 0cdd740954f537f721885321cdf40d97bec40fc3; Merge-Metadaten und Elterncommit verifiziert.
+- Nutzer-Screenshot des Codespaces auf fix/FIX-05-delta-logic: Ran 172 tests in 5.501s; OK. Offline-Preflight: passed_checks=105; complete-de, complete-en, independent-review-missing, criterion-pdf-missing, real-baseline-draft. Beide Sollwerte erreicht. Nutzer bestätigt erfolgreichen Lauf und Merge.
+- Technische Regression und Offline-Preflight bestanden. Kein eigenes erneutes Ausführen, kein vollständiges Rohlog und kein lokaler Commit-Hash im Screenshot. Die kumulative Suite umfasst auch FIX-03/04; deren frühere separate Testläufe sind damit nicht rückwirkend nachgewiesen.
+- Fachliche LLM-Befolgung, Enterprise-Übertragung und reale Recherchequalität bleiben ausstehend. Kein neuer Marktcheck und keine Baseline-Promotion. Nächster Arbeitsschritt: FIX-06 – Offene Statuswerte.

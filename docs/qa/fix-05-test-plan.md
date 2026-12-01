@@ -24,3 +24,11 @@ Soll: 172 Unit-Tests (154 Bestand + 18 neu), 105 Offline-Preflight-Prüfungen (1
 - Historische Beleglogik, Quellen-/Kriterienidentität über Läufe und offene Kriterienwerte später separat prüfen. Unklar ist keine Marktänderung; vollständig geprüftes no_info/no_info belegt ausschließlich unveränderten Kenntnisstand. Scope-Wechsel bleibt scope_change.
 - Viele unklare Zeilen werden bewusst nicht verborgen; FIX-11 verbessert Übersicht. FIX-06 behandelt offene Statusdarstellung, FIX-09 historische Beleglage. Alte Artefakte nicht verändern; ursprünglichen Commit zur Reproduktion verwenden. Neue Instruktionshashes für neue Läufe.
 - Fachliche LLM-Befolgung und reale Recherchequalität in Phase 3 prüfen. Keine Baseline-Promotion.
+
+### Abnahmestand FIX-05 – 2026-12-01
+
+- Implementierungscommit: 2dd99ae75c1814e4148955047f02593bec819d34.
+- Merge PR #5 in main: 0cdd740954f537f721885321cdf40d97bec40fc3; Merge-Metadaten und Elterncommit verifiziert.
+- Nutzer-Screenshot des Codespaces auf fix/FIX-05-delta-logic: Ran 172 tests in 5.501s; OK. Offline-Preflight: passed_checks=105; complete-de, complete-en, independent-review-missing, criterion-pdf-missing, real-baseline-draft. Beide Sollwerte erreicht. Nutzer bestätigt erfolgreichen Lauf und Merge.
+- Technische Regression und Offline-Preflight bestanden. Kein eigenes erneutes Ausführen, kein vollständiges Rohlog und kein lokaler Commit-Hash im Screenshot. Die kumulative Suite umfasst auch FIX-03/04; deren frühere separate Testläufe sind damit nicht rückwirkend nachgewiesen.
+- Fachliche LLM-Befolgung, Enterprise-Übertragung und reale Recherchequalität bleiben ausstehend. Kein neuer Marktcheck und keine Baseline-Promotion. Nächster Arbeitsschritt: FIX-06 – Offene Statuswerte.
