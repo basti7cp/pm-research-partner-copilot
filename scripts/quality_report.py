@@ -1,19 +1,81 @@
 """Technical reports do not claim to have verified market sources."""
 from contracts import Problem
 
-def render_quality(run:dict,final:dict|None,problems:list[Problem])->str:
-    final=final or {}
+
+def render_completion(final:dict|None,problems:list[Problem],snapshot:dict|None=None)->list[str]:
+    """Describe the validated round, not the live working file or external access."""
+    lines=["## Abschlussprüfung (FIX-03)",""]
+    if final is None or any(p.code.startswith("E_") for p in problems):
+        return lines+["Completion Gate: nicht auswertbar (technische Prüfung fehlgeschlagen)",
+                      "Nächste Handlung: technische Fehler beheben; keine Abschlussfreigabe.",""]
+    cells=final["cells"]
+    opened=[c for c in cells if not c["complete"]]
+    done=len(cells)-len(opened)
+    source={c["coverage_id"]:c for c in (snapshot or {}).get("coverage",[])}
+    groups={k:[] for k in ("blockiert dokumentiert","nicht begonnen","in Recherche","in Prüfung / Abschluss offen","Arbeitszustand unbekannt")}
+    for c in opened:
+        cid=c["coverage_id"]
+        row=source.get(cid)
+        if row is None:
+            groups["Arbeitszustand unbekannt"].append(cid)
+            continue
+        r,v=row.get("research_state"),row.get("review_state")
+        reason=row.get("block_reason")
+        if "blocked" in (r,v) and isinstance(reason,str) and reason.strip():
+            groups["blockiert dokumentiert"].append(f"{cid} | {reason}")
+        elif r=="not_started":
+            groups["nicht begonnen"].append(cid)
+        elif r=="searching":
+            groups["in Recherche"].append(cid)
+        elif r=="searched":
+            groups["in Prüfung / Abschluss offen"].append(cid)
+        else:
+            groups["Arbeitszustand unbekannt"].append(cid)
+    criteria=sorted({p.path for p in problems if p.code=="W_CRITERION_OPEN"})
+    policy=any(p.code=="W_REVIEW_POLICY" for p in problems)
+    blocked=len(groups["blockiert dokumentiert"])
+    if final["coverage_complete"]:
+        state="COMPLETE"
+        action="Regulärer Build zulässig, sofern alle weiteren Build-Prüfungen bestehen; Exportabnahme bleibt separat."
+    elif opened and blocked==len(opened) and not criteria and not policy:
+        state="BLOCKED"
+        action="Dokumentierte Blocker und Alternativen prüfen; nur bei tatsächlicher Nichtfortsetzbarkeit Teilstand sichern."
+    else:
+        state="INCOMPLETE"
+        action="Bearbeitbare Positionen und offene Prüfungen fortsetzen; tatsächliche Blocker separat behandeln."
+    lines += [f"Completion Gate: {state}",
+              f"Beauftragte Coverage-IDs: {len(cells)}",
+              f"Vollständig bearbeitete Coverage-IDs: {done}",
+              f"Offene Coverage-IDs: {len(opened)}",
+              f"Bearbeitungsfortschritt: {100*done/len(cells):.1f} %" if cells else "Bearbeitungsfortschritt: nicht auswertbar",
+              f"Offene verpflichtende Kriterien: {len(criteria)}",
+              f"Vorgeschriebene Reviewart nicht erfüllt: {'ja' if policy else 'nein'}",
+              "Arbeitszustände und Blocker stammen aus dem dokumentierten Snapshot; tatsächliche Bearbeitbarkeit ist fachlich zu prüfen.",
+              f"Nächste Handlung: {action}",""]
+    for label,ids in groups.items():
+        lines.append(f"- {label}: {len(ids)}")
+        lines.extend(f"  - {cid}" for cid in sorted(ids))
+    if criteria:
+        lines.append("- Offene Kriterien-IDs: "+", ".join(criteria))
+    lines += ["","Historische Beleglücken bleiben separat sichtbar; FIX-03 ändert ihre bestehende Freigabelogik nicht.",""]
+    return lines
+
+
+def render_quality(run:dict,final:dict|None,problems:list[Problem],*,snapshot:dict|None=None)->str:
+    report=final or {}
     lines=["# Prüfbericht","",f"Lauf: {run['run_id']}",f"Zeitraum: {run['baseline_as_of']} bis {run['current_as_of']}","",
-      f"Technische Datenprüfung: {final.get('technical_validation','not_run')}",
-      f"Bearbeitungsumfang vollständig: {final.get('coverage_complete',False)}",
-      f"Fachlicher Freigabestand: {final.get('content_release','blocked')}",
-      f"Reviewart: {final.get('review_kind') or 'nicht durchgeführt'}",
-      f"Prüferidentität: {final.get('reviewer_identity') or 'keine'}","",
+      f"Technische Datenprüfung: {report.get('technical_validation','not_run')}",
+      f"Bearbeitungsumfang vollständig: {report.get('coverage_complete',False)}",
+      f"Fachlicher Freigabestand: {report.get('content_release','blocked')}",
+      f"Reviewart: {report.get('review_kind') or 'nicht durchgeführt'}",
+      f"Prüferidentität: {report.get('reviewer_identity') or 'keine'}","",
       "Fachliche Entscheidungen stammen aus dokumentierten Reviews. Das Programm hat die Quellen nicht selbst recherchiert oder als wahr verifiziert.",
-      "Die technische Excel-Abnahme wird gesondert im Exportmanifest dokumentiert.","","## Befunde",""]
+      "Die technische Excel-Abnahme wird gesondert im Exportmanifest dokumentiert.",""]
+    lines += render_completion(final,problems,snapshot)
+    lines += ["## Befunde",""]
     lines += [f"- {p.code} · {p.path}: {p.message}" for p in problems] or ["Keine technischen Befunde; dies ersetzt keine fachliche Quellenprüfung."]
     return "\n".join(lines)+"\n"
 
+
 if __name__=="__main__":
     raise SystemExit("Bitte scripts/run_pipeline.py validate oder build mit --run-dir verwenden.")
-

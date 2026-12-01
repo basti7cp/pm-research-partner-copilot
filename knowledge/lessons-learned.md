@@ -35,3 +35,12 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Technischer Regelstand 1.1 bleibt wegen der bestehenden exakten Versionsprüfung für FIX-01 erhalten; neue Prompt-Revision über Instruktionshashes und Git-Commit nachvollziehen. Neue verbindliche Instruktionen gelten für neue Läufe. Keine Schema-/Codeänderung, keine Veränderung der Verifikationsroute oder Matrixstatus.
 - Automatische Suchsyntaxprüfung und Auftragssteuerung bleiben DEV-Arbeit; Abschlusslogik und fehlgeschlagene Suchversuche werden gesondert in FIX-03/04 behandelt. Kein neuer Marktcheck.
 - Prüfszenarien und noch ausstehende technische Abnahme: `docs/qa/fix-02-test-plan.md`.
+
+## FIX-03 – Vorzeitiger Rechercheabschluss (2026-12-01)
+
+- Teilstand des Enterprise Full-Scope-Tests: 16/288 vollständig bearbeitet, 272 offen laut damaliger Auswertung. Reguläre Build-Sperre funktionierte; Entwurfs-Build und rein technische Validierung erlaubten weiterhin Exit 0. Konkreter Sitzungsabbruch nicht vollständig rekonstruierbar.
+- Optionaler `validate --require-complete` nutzt bestehende coverage_complete-Logik: 0 vollständig, 1 technischer Fehler, 2 unvollständig. Alte validate- und build-Verträge unverändert.
+- Prüfbericht unterscheidet COMPLETE/INCOMPLETE/BLOCKED anhand der geprüften Runde, zählt offene und vollständige Zellen, listet dokumentierte Arbeitszustände/Blocker und weitere Kriterien-/Reviewpolicy-Lücken. Python verifiziert keine externen Blocker.
+- Verbindliche Fortsetzung bearbeitbarer Aufgaben; zulässige Unterbrechung konkret begründen, Entwürfe weiterhin möglich. Keine erzwungene Endlosschleife, kein automatisches Orchestrieren in FIX-03.
+- FIX-04/06/09 und DEV-02/03/04/05 bleiben getrennt. Datenvertrag, Matrixstatus und technische Regelversion 1.1 bleiben strukturell unverändert. Neue Instruktionshashes für neue Läufe.
+- Prüfplan: `docs/qa/fix-03-test-plan.md`. Keine neue Herstellerrecherche.
