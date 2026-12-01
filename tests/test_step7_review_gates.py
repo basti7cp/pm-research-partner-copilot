@@ -2,7 +2,7 @@
 import copy
 import unittest
 from helpers import approved_case,catalog_fixture
-from review_state import derive_final
+from helpers import derive_fixture_final as derive_final
 
 class Step7ReviewGateTests(unittest.TestCase):
     def setUp(self):

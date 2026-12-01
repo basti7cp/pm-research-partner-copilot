@@ -36,7 +36,7 @@ class PipelineTests(unittest.TestCase):
 
     def test_generated_workbook_has_required_sheets(self):
         from helpers import approved_case, catalog_fixture
-        from review_state import derive_final
+        from helpers import derive_fixture_final as derive_final
         from build_excel import build_report_sheets
         from xlsx_writer import write_xlsx
         run,research,reviews=approved_case()

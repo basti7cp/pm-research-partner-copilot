@@ -1,7 +1,8 @@
 import copy,unittest
 from helpers import *
 try:
-    from review_state import validate_reviews,derive_final
+    from review_state import validate_reviews
+    from helpers import derive_fixture_final as derive_final
 except ImportError:
     validate_reviews=derive_final=None
 class ReviewTests(unittest.TestCase):

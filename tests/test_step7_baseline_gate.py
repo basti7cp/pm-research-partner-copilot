@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from helpers import approved_case,catalog_fixture
-from review_state import derive_final
+from helpers import derive_fixture_final as derive_final
 from run_pipeline import baseline_state
 from storage import write_json_atomic,sha256_file
 

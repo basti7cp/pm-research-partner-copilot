@@ -3,7 +3,7 @@ import copy,tempfile,unittest
 from pathlib import Path
 from helpers import *
 from contracts import validate_contract
-from review_state import derive_final
+from helpers import derive_fixture_final as derive_final
 from build_excel import build_report_sheets
 from xlsx_writer import write_xlsx
 from compare_matrices import compare_final

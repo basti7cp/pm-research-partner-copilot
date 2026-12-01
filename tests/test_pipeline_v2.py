@@ -50,7 +50,8 @@ class PipelineV2Tests(unittest.TestCase):
         r['searches']=searches;write_json_atomic(self.rd/'research.json',r,overwrite=True)
         self.cmd('freeze','--round','round-002');receipt=read_json(self.rd/'snapshots/round-002.receipt.json')
         v.update(snapshot_ref='round-002.json',snapshot_sha256=receipt['research_sha256'],decisions=rows)
-        write_json_atomic(self.rd/'reviews/round-002.json',v)
+        from helpers import synthetic_review_with_assessments
+        write_json_atomic(self.rd/'reviews/round-002.json',synthetic_review_with_assessments(read_json(self.rd/'run.json'),r,v))
         self.cmd('build','--round','round-002')
         f=read_json(self.rd/'output/round-002/final.json');self.assertEqual('approved',f['content_release']);self.assertTrue(f['coverage_complete'])
         import openpyxl
