@@ -127,12 +127,14 @@ def execute(args):
     if run["route_id"]!="ethernet" and args.command=="build":raise ValueError("E_ROUTE_NOT_IMPLEMENTED: verification export")
     final,problems,vhash,snapshot=reviewed(rd,run,catalog,args.round)
     if args.command=="validate":
-        print(render_quality(run,final,problems))
-        return 1 if any(p.code.startswith("E_") for p in problems) else 0
+        print(render_quality(run,final,problems,snapshot=snapshot))
+        if any(p.code.startswith("E_") for p in problems) or final is None:return 1
+        if args.require_complete and not final["coverage_complete"]:return 2
+        return 0
     if any(p.code.startswith("E_") for p in problems):
         print(render_quality(run,final,problems));return 1
     if not final["coverage_complete"] and not args.allow_partial:
-        print(render_quality(run,final,problems));return 2
+        print(render_quality(run,final,problems,snapshot=snapshot));return 2
     changes,cp=compare_final(baseline_state(baseline,run,catalog),final,run);problems+=cp
     if any(p.code.startswith("E_") for p in problems):print(render_quality(run,final,problems));return 1
     target=rd/"output"/args.round
@@ -143,7 +145,7 @@ def execute(args):
         for name,value in [("final.json",final),("comparison.json",{"changes":changes}),("changes.json",{"changes":[x for x in changes if x["delta_type"]!="unchanged"]}),
           ("open_coverage.json",{"coverage":[c for c in final["cells"] if not c["complete"]]}),("problems.json",{"problems":[asdict(p) for p in problems]})]:
             write_json_atomic(temp/name,value)
-        (temp/"quality_report.md").write_text(render_quality(run,final,problems),encoding="utf-8")
+        (temp/"quality_report.md").write_text(render_quality(run,final,problems,snapshot=snapshot),encoding="utf-8")
         write_xlsx(temp/"market_intelligence.xlsx",build_report_sheets(run,final,changes,catalog))
         from zipfile import ZipFile
         from xml.etree import ElementTree
@@ -174,6 +176,7 @@ def main(argv=None):
         p.add_argument("--catalog",default=str(ROOT/"config/catalog.json"));p.add_argument("--baselines",default=str(ROOT/"config/baselines.json"))
         if op in {"freeze","validate","build"}:p.add_argument("--round",required=True)
         if op=="import-legacy":p.add_argument("--input",required=True);p.add_argument("--format",choices=["baseline01","csv"],required=True)
+        if op=="validate":p.add_argument("--require-complete",action="store_true",help="Exit 2 if the reviewed round is incomplete (technical errors: 1)")
         if op=="build":p.add_argument("--allow-partial",action="store_true")
     args=parser.parse_args(argv)
     try:return execute(args)

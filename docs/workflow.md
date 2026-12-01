@@ -65,7 +65,7 @@ Die strukturellen Checks können eine falsche Prüferbehauptung nicht als solche
 
 ## 5. Prüfen und bauen
 
-`validate` liefert bei technischen Fehlern Exit 1. Offene Recherche wird als Teilstand ausgewiesen. `build` ohne `--allow-partial` endet bei unvollständigem Stand mit Exit 2. Der erlaubte Entwurfs-Build endet bei gültigen Daten mit 0. Ungültige Hashes und Referenzen werden auch beim Entwurf blockiert.
+`validate` liefert bei technischen Fehlern Exit 1, sonst 0 (auch bei offenen Positionen). Offene Recherche wird als Teilstand ausgewiesen. FIX-03: Vor regulärem Abschluss `python scripts/run_pipeline.py validate --run-dir data/runs/<RUN-ID> --round <ROUND-ID> --require-complete` auf der aktuellen geprüften Runde ausführen. Exit 0 = bestehende Vollständigkeitsprüfung bestanden, Exit 1 = technische Fehler, Exit 2 = unvollständig (auch BLOCKED). Prüfbericht zeigt abgeleitete Vollständigkeit, dokumentierte Arbeitszustände, blockierte IDs, offene Kriterien und Reviewpolicy. BLOCKED bedeutet ausschließlich, dass alle offenen Coverage-IDs dokumentiert blockiert sind und keine offenen Kriterien-/Reviewpolicy-Warnungen hinzukommen; tatsächliche Fortsetzbarkeit muss das LLM prüfen. Bei Exit 2 bearbeitbare Aufgaben fortsetzen, bei verändertem Arbeitsstand neue Runde und Reviews; nur bei dokumentierter Nichtfortsetzbarkeit oder ausdrücklicher Unterbrechung unvollständig beenden. Entwürfe als Zwischenstände bleiben erlaubt. `build` ohne `--allow-partial` endet bei unvollständigem Stand mit Exit 2. Der erlaubte Entwurfs-Build endet bei gültigen Daten mit 0. Ungültige Hashes und Referenzen werden auch beim Entwurf blockiert.
 
 Output je Runde:
 - final.json: abgeleiteter heutiger Stand und offene Historie;

@@ -107,7 +107,7 @@ Dann neue Runde einfrieren, tatsächliches Review mit Snapshot-Hash dokumentiere
 
 ## 6. Unterbrechung und Regeländerung
 
-Vor Unterbrechung die beauftragten Arbeitsdateien speichern und letzte gültige Runde, offene IDs und nächsten Schritt notieren. `prompts/resume.md` ist der Wiederaufnahmeeinstieg. Der Chat ist nicht die einzige Arbeitsablage.
+Vor regulärem Abschluss die aktuelle geprüfte Runde mit `validate --require-complete` auswerten. Exit 0 erlaubt den regulären Ethernet-Build (weitere Build-/Exportprüfungen bleiben erforderlich), Exit 1 verlangt technische Korrektur, Exit 2 Fortsetzung bearbeitbarer Aufgaben oder tatsächliche Blockerprüfung. Erfolgreicher Entwurfs-Build ist keine Abschlussfreigabe. Kein erneutes Einholen einer Zustimmung für dieselbe eindeutig beauftragte Recherche. Vor Unterbrechung die beauftragten Arbeitsdateien speichern und letzte gültige Runde, offene IDs und nächsten Schritt notieren. `prompts/resume.md` ist der Wiederaufnahmeeinstieg. Der Chat ist nicht die einzige Arbeitsablage.
 
 Die vorhandene CLI kontrolliert die aktuell an den referenzierten Pfaden liegenden Anweisungsbytes. Werden diese nach `init` verändert, ist die alte Prüfsumme kein passender Nachweis mehr. Für einen alten Lauf dieselbe unveränderte Projektversion verwenden oder einen neuen Lauf erstellen; Snapshot-/Run-/Instruktionshashes niemals nachträglich passend machen. Eine zukünftige automatische Regelversionsablage ist hier nicht implementiert.
 

@@ -239,6 +239,8 @@ Schlüssel: company_id + principle_id + technology_id.
 
 research_state = searched bedeutet, dass die dokumentierte Suche für den beauftragten Umfang abgeschlossen ist, nicht bloß eine allgemeine Herstellerabfrage. no_info ist nur zulässig, wenn passende Suchwege dokumentiert sind und die Beleglage nach Prüfung für keinen positiven Claim ausreicht.
 
+FIX-03: Completion Gate verwendet unverändert die abgeleiteten Felder complete je Zelle und coverage_complete für die geprüfte Runde (inklusive vorhandener Kriterien- und Reviewpolicy-Prüfung). Der Prüfbericht klassifiziert offene Zellen nach dokumentiertem research_state/review_state und block_reason; keine neue fachliche Statusart, keine neuen Pflichtfelder. BLOCKED ist eine Diagnose bei ausschließlich dokumentiert blockierten offenen Zellen ohne zusätzliche offene Kriterien-/Reviewpolicy-Warnungen, kein Nachweis tatsächlicher Nichtfortsetzbarkeit. INCOMPLETE bleibt bei sonstigen offenen Aufgaben; COMPLETE ist nur die bestehende Vollständigkeitsfreigabe. Technische Fehler verhindern die Auswertung. Historische Beleglücken bleiben nach bisheriger Logik separat (FIX-09). Keine Änderung der Daten- oder Routingversion; neue Instruktionshashes für neue Läufe.
+
 Unbearbeitete Kombinationen werden als Coverage-Zeilen mit null-Status angelegt. Das Anlegen der Zeile ist keine Recherche.
 
 Beim vollen Standardscope:
