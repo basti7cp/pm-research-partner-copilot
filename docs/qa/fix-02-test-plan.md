@@ -1,7 +1,7 @@
 # FIX-02 – Prüfplan Suchstrategie
 
 Stand: 2026-12-01. Implementierung auf fix/FIX-02-search-strategy, Basis 1d4e08c7c10bd6bce0c10575c8a408dd983130a9.
-Status: Prompt-/Dokumentationsänderung; technische Regression und fachliche Verhaltensprüfung noch ausstehend.
+Status: Prompt-/Dokumentationsänderung; technische Regression bestanden, fachliche Verhaltensprüfung in Phase 3 ausstehend.
 Die folgenden Fälle sind synthetische Regel-/Reviewfälle, keine ausgeführten Herstellerrecherchen und keine automatisierten Python-Tests. Erwartungswerte aus dem vereinbarten Lösungsansatz.
 
 | ID | Fall | Sollverhalten |
@@ -19,7 +19,7 @@ Die folgenden Fälle sind synthetische Regel-/Reviewfälle, keine ausgeführten 
 | FIX-02-T11 | Offizieller expliziter Kategorieplan ohne Modell | FIX-01 unverändert anwenden; kein erfundenes Modell |
 | FIX-02-T12 | Verifikationsroute | Keine Änderung der fachlichen Suchregeln |
 
-## Technische Regression (ausstehend)
+## Technische Regression (Prüfverfahren)
 
 Vom Repository-Stamm auf dem FIX-02-Branch:
 
@@ -32,3 +32,15 @@ Technische Tests belegen keine tatsächliche LLM-Befolgung der neuen Suchregeln.
 ## Grenzen
 
 Keine Python-Änderung, keine automatische Syntax-/Scope-Prüfung, keine Änderungen an Baselines oder eingefrorenen Runs. FIX-03/04 und DEV-02/03/04/05 bleiben getrennte Aufgaben. Status „unbelegt“ ist nicht Teil dieses Fixes.
+
+## Abnahme 2026-12-01
+
+Nachweis: vom Nutzer bereitgestellter Codespaces-Terminal-Screenshot auf Branch `fix/FIX-02-search-strategy`. Remote-Branch zum Zeitpunkt der Dokumentation: `71d5118e53bb15892b8cba6a49ef7f4d36a346b4`; lokaler Commit-Hash ist im Screenshot nicht eingeblendet. Kein vollständiges Rohlog archiviert, keine eigene erneute Testausführung.
+
+| Prüfung | Ist-Ergebnis |
+| --- | --- |
+| python -m unittest discover -s tests -v | Ran 117 tests in 2.734s; OK |
+| python qa/step7/run_preflight.py --output-dir data/runs/fix02-preflight | passed_checks: 103 |
+| Preflight-Szenarien | complete-de, complete-en, independent-review-missing, criterion-pdf-missing, real-baseline-draft |
+
+Technische Regression bestanden. Die zwölf fachlichen Prüfszenarien sind Sollfälle, nicht zwölf zusätzliche bestandene Softwaretests; die tatsächliche LLM-Befolgung und Suchqualität bleiben in Phase 3 zu prüfen. Merge in main zum Zeitpunkt der Dokumentation noch ausstehend. Keine Marktfreigabe, keine neue Recherche. Nächster Fix: FIX-03 (vorzeitiger Rechercheabschluss).
