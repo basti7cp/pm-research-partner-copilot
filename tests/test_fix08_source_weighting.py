@@ -1,5 +1,6 @@
 """FIX-08: explicit synthetic source-use assertions, never market evidence."""
 import copy
+import json
 import unittest
 from helpers import approved_case,catalog_fixture
 from review_state import derive_final
@@ -288,7 +289,12 @@ class SourceWeightingTests(unittest.TestCase):
             headers=[v[0] for v in sheet["rows"][0]]
             index=headers.index(header)
             row=next(row for row in sheet["rows"][1:] if row[0]=="article")
-            self.assertEqual([],row[index])
+            # table_sheet serializes structured values as JSON text for Excel.
+            self.assertEqual([],json.loads(row[index]))
+            primary=next(row for row in sheet["rows"][1:] if row[0]=="e1")
+            self.assertEqual({"status","communication_profiles"},set(json.loads(primary[index])))
+        audit=next(a for a in f["evidence_review"] if a["evidence_id"]=="article")
+        self.assertEqual([],audit["effective_fields"])
         self.assertIn("Kontextbewertungen: 1",render_quality(self.run,f,p))
 
     def test_verification_legacy_route_unchanged(self):

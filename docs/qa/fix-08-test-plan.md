@@ -24,3 +24,10 @@ Für Wiederholung neuen Ausgabeordner verwenden. Soll: 270 Unit-Tests (229 Besta
 - Alle belegpflichtigen Ethernet-Statusclaims benötigen einen offiziellen entscheidenden status-Anchor; no_info und negativer Kategoriescope nach FIX-06/07 unverändert. Profile ohne Einzelbeleg werden zurückgehalten und gemeldet, ohne einen ausreichend belegten Status zu verwerfen. Historie/Ereignisse zusätzlich gemäß FIX-07. Delta-Algorithmus unverändert.
 - Review-Audit pro Evidenz und Reviewziel, nicht pro Quelle pauschal. Review-Sicherheit = dokumentiertes Urteil, keine statistische Wahrscheinlichkeit. Keine neuen fachlichen Statuswerte oder Excel-Blätter. Keine Änderung der Baseline-Freigabe/CLI, der Originalbaselines oder des Regelstands. Alte Reviews strukturell lesbar; fehlende neue Einzelbewertungen bei erneuter Ableitung nicht als bestanden behandeln. Alte Artefakte nicht überschreiben.
 - Neue Freigabelogik nur Route ethernet; Verifikationsroute behält bisherigen Gate-Algorithmus. Semantische Quellenprüfung und tatsächliche LLM-Befolgung sind nicht durch Python bewiesen; historische Datums- und Suchstrategie in FIX-09. Keine neue Marktprüfung oder Baseline-Promotion.
+
+## Korrekturlauf – 2026-12-01
+
+- Nutzer-Screenshot: Ran 270 tests in 5.662s, FAILED (failures=1), keine Errors. 269 Tests bestanden. Betroffen: test_excel_and_report_show_effective_fields.
+- Ursache: Test erwartete Python-Liste [], table_sheet in build_excel.py serialisiert Listen regulär über _value/json.dumps zu Excel-Text '[]'. Kein Hinweis auf falsche fachliche Freigabe aus diesem Fehler.
+- Korrektur ausschließlich Test und Prüfprotokoll: JSON-Text der DE/EN-Excelansicht dekodieren und weiterhin leere Liste für Kontext prüfen; positive Kontrolle des Primärbelegs (status, communication_profiles) ergänzt; tatsächliche leere Liste im final.json-Audit separat geprüft. Keine Änderung der Produktionslogik, keine Abschwächung der Prüfbedingungen, keine Änderung der Testanzahl.
+- Erneuter vollständiger Testlauf und Preflight ausstehend; Soll 270/120. Bei Wiederholung neuen Ausgabeordner verwenden. Kein Merge vor erfolgreicher Abnahme.
