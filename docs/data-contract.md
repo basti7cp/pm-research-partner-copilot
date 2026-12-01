@@ -301,6 +301,8 @@ Ein Dokumentdatum ist kein automatisch gültiges valid_from und kein automatisch
 
 searches enthält search_id, coverage_ids, query oder geprüften Pfad, domain_filter, executed_at, outcome und result_source_ids. outcome = relevant_found, no_sufficient_evidence oder failed. Ein fehlgeschlagener Abruf ist kein no_sufficient_evidence.
 
+FIX-02 (nur Ethernet, Prompt-Revision 2026-12-01): query bzw. path dokumentiert den tatsächlichen Such-/Abrufvorgang, domain_filter den tatsächlich verwendeten Filter (keinen nachträglich behaupteten). coverage_ids beschränkt sich auf den tatsächlich adressierten Suchumfang; Discovery-Links sind nicht automatisch Abschlussnachweise. Mehrfachzuordnung ist bei tatsächlich passender Kategorie/Technologie zulässig. Keine neuen Pflichtfelder oder Enums: Suchstufe ergibt sich aus dem protokollierten Suchweg und der fachlichen Prüfung gemäß Ethernet-Master § 3.1. Korrigierte Suche erhält eine neue search_id; ursprünglicher Versuch bleibt erhalten. result_source_ids referenziert tatsächliche Resultate, nicht erfundene Abrufe. Automatische Syntax-/Scope-Prüfung ist nicht implementiert; vor Abschluss fachlich prüfen. Technischer Regelstand 1.1 und Schema 1.0 bleiben unverändert; für neue verbindliche Instruktionen neuen Lauf mit aktuellen Hashes initialisieren.
+
 ### 5.7 Kriterien
 
 Jedes Kriterium erhält criterion_id, candidate_id, key, value, unit, evidence_ids und provisional_confidence.
