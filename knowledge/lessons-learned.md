@@ -128,3 +128,12 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Evidence-Review-Audit in final.json, detaillierte Quellentabelle je Evidenz/Entscheidung, Prüfbericht mit Diagnose. Keine automatische Quellenauthentizitäts- oder Inhaltsprüfung. Alte fehlende Bewertungen bleiben bei erneuter Ableitung offen; alte Artefakte nicht verändern.
 - Alte synthetische Fixtures werden explizit im Testbereich adaptiert; keine Produktionsfunktion zur automatischen Erfindung von Reviewchecks. Neue FIX-08-Tests verwenden direkt die produktiven Gates.
 - Prüfplan: docs/qa/fix-08-test-plan.md. Keine neue Herstellerrecherche, keine Baseline-Promotion, historische Datumsprüfung weiterhin FIX-09.
+
+### Abnahmestand FIX-08 – 2026-12-01
+
+- Implementierung b1b20b17ce17c5682af8b1977663f49ec00212db; Testkorrektur e7377f4d8f98870da3b5aeec10cdf86fd692dc3d; Merge PR #8 in main e88ff3b5a0c9a481f433cfbb13296a862e003b72. Merge-Metadaten und Elterncommit verifiziert.
+- Erster Testlauf laut Screenshot: 270 Tests in 5.662s, 1 Failure, keine Errors. Excel-Test erwartete Python-Liste statt serialisiertem JSON-Text. Korrektur nur Test und Prüfprotokoll: JSON dekodieren, leere Kontextfreigabe und positive Primärfreigabe prüfen, tatsächliche JSON-Liste separat prüfen. Keine Änderung produktiver Schutzmechanismen.
+- Nutzer bestätigt nach Korrektur 270 Unit-Tests OK und 120 passed checks im Offline-Preflight; beide Sollwerte erreicht. Kein eigener Testlauf, kein vollständiges Rohlog oder Screenshot des erfolgreichen Wiederholungslaufs. Merge verifiziert, technische Abnahme gemäß Nutzerrückmeldung bestanden.
+- Lessons Learned: Exportformate und Datenmodell getrennt testen; positive und negative Kontrollfälle verwenden. Synthetische Alt-Fixtures ausdrücklich an neue Reviewpflichten anpassen, niemals fehlende produktive Freigaben automatisch erzeugen. Bei Wiederholung neuen Preflight-Ausgabepfad wählen. Automatische Abhängigkeitsinstallation im Codespace auf später verschoben.
+- Keine reale Herstellerrecherche, keine Baseline-Promotion und keine fachliche Marktfreigabe. Enterprise-Übertragung und reale LLM-Erprobung weiterhin offen.
+- Tagesabschluss 01.12.2026 auf ausdrücklichen Nutzerwunsch: Phase 1, FIX-01 bis FIX-08 technisch integriert; FIX-09 bis FIX-12 offen. Nächster Schritt: Ursachenanalyse FIX-09 – Historische Recherche. Keine Implementierung für FIX-09 begonnen. DEV-01 bis DEV-06 und TEST-01 bis TEST-04 folgen gemäß bestehendem Plan; Erweiterung unbelegt und Codespace-Optimierung separat zurückgestellt.
