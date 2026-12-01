@@ -26,3 +26,12 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Windows-Kompatibilität aus früherer Enterprise-Erprobung: temporäre CSV-Testdaten explizit mit UTF-8 schreiben; kein stiller Encoding-Fallback im Importer. Der Enterprise-Fix ist separat zu synchronisieren.
 - Fix-Commit `e0383302d98c1c7a592483492577ebc838981a4e`, Merge in main über PR #1 (`8988983025ee341a30f568f1103ca0c77c9e3c4f`) verifiziert. Kein neuer Marktcheck und keine Baseline-Promotion.
 - Entwicklungsentscheidung: zuerst bekannte Fehler einzeln korrigieren (FIX), dann Python/LLM-Auftragssteuerung und Restriktionen ausbauen (DEV), erst danach weitere reale Recherchetests (TEST). Technische Regressionen nach jedem Fix bleiben Pflicht. Second-Brain-Gesamtsynchronisierung am Ende; zwischenzeitliche Dokumentation im Repository.
+
+## FIX-02 – Suchstrategie (Prompt-Revision 2026-12-01)
+
+- Full-Scope-Test: fehlerhafte Domainoperatoren, überbreite Sammelabfragen mit mehreren Technologien und zu großzügige Zuordnung zu Coverage-IDs. Strukturell gültige Search-Records sind noch keine fachlich geeigneten Suchwege.
+- Verbindliche drei Stufen im Ethernet-Master § 3.1: quellenoffene Discovery, gezielte Category Search, Product-/Plan-Verifikation. Herstellerquellen haben Evidenzvorrang; Sekundärquellen bleiben Discovery-Hinweise. Keine starre Suchquote; geeignete Quellen dürfen wiederverwendet werden.
+- Tatsächliche Query/Pfad, Filter, Resultate und passende Coverage-IDs erfassen; fehlerhafte Versuche nicht überschreiben. Review prüft Suchscope und Eignung, nicht nur Existenz der Search-ID.
+- Technischer Regelstand 1.1 bleibt wegen der bestehenden exakten Versionsprüfung für FIX-01 erhalten; neue Prompt-Revision über Instruktionshashes und Git-Commit nachvollziehen. Neue verbindliche Instruktionen gelten für neue Läufe. Keine Schema-/Codeänderung, keine Veränderung der Verifikationsroute oder Matrixstatus.
+- Automatische Suchsyntaxprüfung und Auftragssteuerung bleiben DEV-Arbeit; Abschlusslogik und fehlgeschlagene Suchversuche werden gesondert in FIX-03/04 behandelt. Kein neuer Marktcheck.
+- Prüfszenarien und noch ausstehende technische Abnahme: `docs/qa/fix-02-test-plan.md`.

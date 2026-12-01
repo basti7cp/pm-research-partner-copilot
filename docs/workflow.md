@@ -43,6 +43,8 @@ Die beiden Originaldateien bleiben unverändert. Importiert wird derzeit nur das
 
 research.json enthält coverage, candidates, sources, evidence, criteria und searches. Hier wird dokumentierte Recherche eingetragen. Verweise nutzen stabile IDs. Eine erledigte Suche muss dem tatsächlichen Umfang entsprechen.
 
+Für Route `ethernet` die Suchmethodik des Masters § 3.1 anwenden: quellenoffene und gezielte Discovery, Category Search für noch unzureichend untersuchte Kombinationen, Produkt-/Planverifikation mit direkter offizieller Evidenz. Zieltechnologien getrennt verifizieren, tatsächliche Query/Filter und passende Coverage-IDs speichern, geeignete Resultate wiederverwenden. Fehlversuche erhalten, korrigierte Suche separat protokollieren. Vor Freeze Suchprotokoll gegen den tatsächlich bearbeiteten Scope prüfen; Lücken offenlassen und nicht durch zusätzliche Zuordnungen kaschieren. Keine feste Query-Quote. Für andere Routen bleibt die jeweilige Methodik maßgeblich.
+
 `freeze --round round-001` speichert unveränderte Bytes und einen Receipt. Nach einem Freeze nichts in dieser Snapshotdatei ändern. Neue Quellen oder veränderte Aussagen benötigen eine neue Runde.
 
 ## 4. Fachliche Entscheidungen erfassen
@@ -53,6 +55,7 @@ reviews/round-001.json nennt run_id, snapshot_ref, snapshot_sha256, reviewer_ide
 - planned benötigt zusätzlich explizite offizielle Planung.
 - not_available benötigt offiziellen Negativbeleg für den gesamten Kategoriescope.
 - no_info nach einer abgeschlossenen Suche ist keine negative Portfolioaussage.
+- Bei Ethernet die Eignung und Zuordnung der dokumentierten Suchwege nach Master § 3.1 prüfen; unzureichende Suchabdeckung nicht als abgeschlossen bestätigen, Nachrecherchebedarf für eine neue Runde dokumentieren. Python validiert weiterhin Struktur, nicht semantische Suchqualität.
 - Fehlende Reviewentscheidung lässt den Endstatus offen.
 - self, independent_ai und human werden nicht durch das Programm erfunden.
 - Historische Beleglage wird getrennt dokumentiert.
