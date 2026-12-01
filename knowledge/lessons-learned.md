@@ -66,3 +66,13 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Offline-Preflight laut Nutzer erfolgreich; 103 Prüfungen sind der Sollwert, kein Rohlog oder gesonderter Ist-Zähler vorgelegt.
 - 154 Unit-Tests (131 Bestand + 23 neu) sind der Sollwert; gesonderter Ist-Nachweis nicht vorgelegt. Keine eigene erneute Testausführung. FIX-04 integriert, technische Vollabnahme erst mit gesondertem Unit-Testnachweis dokumentierbar.
 - Keine neue Marktprüfung oder Baseline-Promotion. Tatsächliche LLM-Befolgung, Enterprise-Übertragung und dortige Prüfung ausstehend. Nächster Arbeitsschritt: FIX-05 – Delta-Logik (Unklar ≠ Unverändert).
+
+## FIX-05 – Delta-Logik: Unklar ist nicht unverändert (2026-12-01)
+
+- Ursache: compare_final klassifizierte null → null als unchanged; changes.json und Excel filterten diese Unsicherheit aus. Unit-Test und Offline-Preflight erwarteten fälschlich das Ausblenden ungeprüfter Vergleiche. Bestehende grüne Tests bewiesen nur die falsche Sollanforderung.
+- Lösung: gemeinsame Vorprüfung auf final_status und explizites complete=true je Zelle; null oder unvollständiger Stand auf einer Seite => unclear/unresolved/unknown. Gleichstand bei zwei vollständig geprüften no_info bedeutet ausschließlich gleichen Kenntnisstand (unchanged/unresolved/unknown). Bekannter Status → no_info bleibt unklar.
+- Alle unclear-Vergleiche sichtbar in comparison.json, changes.json, Excel; W_DELTA_UNCLEAR im Build-Prüfbericht. Vorhandene Exportfilter und Formatierung unverändert. Nicht vergleichbare Zellen blockieren nicht zusätzlich das aktuelle Completion Gate.
+- Regression: falsche Testerwartung berichtigt; reale ungeprüfte Legacy-Baseline im Offline-Preflight muss 288 unclear-Deltas und keine erfundenen Marktveränderungen erzeugen. Separate JSON-/Excel-Prüfungen. Keine neue Herstellerrecherche.
+- Baseline-Gate, Scope-Änderungen, Ereignisgrenzen, fachliche Statusableitung, Schema 1.0 und technischer Regelstand 1.1 bleiben unverändert. Alte Artefakte am Originalcommit reproduzieren. Neue Instruktionshashes für neue Läufe.
+- Offene Folgeprüfungen: FIX-06 Statusdarstellung, FIX-09 historische Beleglogik, FIX-11 Übersicht/Filter bei vielen unclear-Deltas, gesonderter Vergleich stabiler fachlicher Identitäten statt laufabhängiger Quellen-/Kriterien-IDs sowie offene Kriterienwerte. Keine Vorwegnahme dieser Aufgaben.
+- Prüfplan: docs/qa/fix-05-test-plan.md.

@@ -72,7 +72,7 @@ Die strukturellen Checks können eine falsche Prüferbehauptung nicht als solche
 Output je Runde:
 - final.json: abgeleiteter heutiger Stand und offene Historie;
 - comparison.json: Vergleich einschließlich unveränderter Einträge;
-- changes.json: unverändert herausgefiltert;
+- changes.json: ausschließlich unverändert herausgefiltert; unklare Vergleiche bleiben erhalten (FIX-05);
 - open_coverage.json, problems.json, quality_report.md;
 - market_intelligence.xlsx mit Matrixansichten und Prüfstand;
 - manifest.json mit Input-/Outputhashes und noch offenen Exportprüfungen.
@@ -95,7 +95,7 @@ Danach alle erzeugten Blätter visuell auf Titel, Zeilenhöhen, Spalten, Legende
 
 ## 7. Bestehende Baselines und Vergleich
 
-Fehlt eine freigegebene normalisierte Baseline, nutzt der Vergleich ausdrücklich unbekannte alte Fachwerte. Daraus kann keine Marktneuheit entstehen.
+Fehlt eine freigegebene normalisierte Baseline, nutzt der Vergleich ausdrücklich unbekannte alte Fachwerte. Daraus kann keine Marktneuheit entstehen. FIX-05: Innerhalb des gemeinsamen Scopes ergeben null oder nicht ausdrücklich vollständige Zellen auf einer oder beiden Seiten unclear/unresolved/unknown. Zwei vollständige no_info-Zellen können nur denselben dokumentierten Kenntnisstand bestätigen (unchanged/unresolved/unknown); bekannter Status → no_info bleibt unclear. Unklare Vergleiche in beiden JSON-Exporten und Excel erhalten, W_DELTA_UNCLEAR im Build-Prüfbericht auswerten. Keine zusätzliche Completion-Sperre; historische Belege und Freigabeprüfungen nach bisheriger Logik. Scope-Änderungen bleiben separat. Alte Artefakte unverändert lassen.
 
 Eine normalisierte Baseline im Register muss einen tatsächlichen Endstand mit cells enthalten und über normalized_sha256 gebunden sein. Recherche-Rohdaten sind kein solcher Endstand. Baseline-Promotion bleibt eine separate fachliche Entscheidung.
 

@@ -76,8 +76,8 @@ Originalbaseline `original-01` mit Stichtag und SHA256 aus `config/baselines.jso
 - `Neu`: belegtes, geprüftes Markt-/Einführungsereignis innerhalb `(baseline_as_of, current_as_of]` und tragfähiger Alt-/Neuvergleich. Jetzt gefundener Altbestand ist keine Neuheit.
 - `Geändert`: belegte Status-, Produkt-, Profil- oder Quellenänderung; Ursache ausdrücklich unterscheiden, insbesondere Datenkorrektur versus Marktänderung.
 - `Entfernt / abgekündigt`: belegtes Ereignis und passender Produkt-/Zeitbezug. Fehlende neue Zeile oder tote URL genügt nicht.
-- `Unklar`: unzureichender alter Stand oder zeitlicher Nachweis; Unsicherheit benennen.
-- `unchanged`: intern vergleichen, im veröffentlichten Change-Log auslassen.
+- `Unklar`: unzureichender alter/neuer Stand, offene Coverage oder unzureichender zeitlicher Nachweis; Unsicherheit benennen. FIX-05: Innerhalb gleichen Scopes bei null oder nicht ausdrücklich complete=true auf einer Seite stets unclear/unresolved/unknown. Auch ein belegter Einzelclaim im Teilstand darf keinen vollständigen Vergleich vortäuschen. Bekannter Fachstatus → no_info bleibt unclear, keine Abkündigung.
+- `unchanged`: nur bei vergleichbaren vollständig geprüften dokumentierten Fachständen; intern vergleichen, im veröffentlichten Change-Log auslassen. Vollständig geprüftes no_info → no_info bedeutet unveränderter Kenntnisstand (unchanged/unresolved/unknown), nicht nachgewiesene Marktstabilität. Unklare Vergleiche nicht aus dem Change-Log entfernen. Alte no_info-Werte zu heute belegten Claims nach bestehenden Ereignis-/Korrekturregeln prüfen; keine automatische Neuheit.
 
 Kein Neu aus aktuellem Abrufdatum, Übersetzung, neuer Fundstelle oder verändertem Quellenlayout. Historische Beleglücken separat erhalten, auch wenn der heutige Produktstatus geklärt ist.
 

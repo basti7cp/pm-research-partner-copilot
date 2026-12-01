@@ -431,8 +431,11 @@ Regeln:
 - Unbekannter alter Status und heutiger positiver Claim ergeben keine erfundene historische Nichtverfügbarkeit.
 - Scope-Verkleinerung ist scope_change; ausgeschlossene Kombinationen sind nicht entfernt.
 - Vergleich innerhalb freigegebener, fachlicher Felder; Abrufdatum, Reihenfolge oder Sprache erzeugen kein Markt-Delta.
-- unchanged bleibt intern und erscheint nicht im veröffentlichten Change-Log.
-- Bei null-Status kein bestätigtes fachliches Statusdelta; offene Fälle im Qualitätsbericht nennen.
+- FIX-05: Innerhalb desselben Scopes zuerst beide Fachstatus und die abgeleiteten Zellfelder complete prüfen. Ist mindestens ein final_status null oder mindestens ein complete nicht ausdrücklich true (auch bei fehlendem Feld), gilt delta_type=unclear, change_cause=unresolved, market_change=unknown. Zwei unbekannte oder unvollständige Stände sind nicht unchanged. Geprüfte Einzelclaims bleiben in old_value/new_value erhalten; keine Änderung ihrer fachlichen Freigabe.
+- Zwei vollständig geprüfte no_info-Stände sind unveränderter dokumentierter Kenntnisstand: unchanged/unresolved/unknown, keine bewiesene Marktstabilität. Ein zuvor positiv oder negativ belegter Stand, der aktuell nur no_info ist, bleibt unclear/unresolved/unknown, auch wenn die neue Suche vollständig abgeschlossen ist. Ein früheres no_info und heute ein belegter Status erfordern die bestehende Zeit-/Evidenzprüfung; keine automatische Marktneuheit.
+- Erst nach dieser Vorprüfung Produkte, Profile, Kriterien, Quellen und vorhandene Ereignisnachweise vergleichen. Die bestehende Datumsgrenze, Scope-Änderungslogik, Baseline-Freigabe und historische Prüfung bleiben unverändert. Unveränderte bekannte Fachstände bezeichnen den dokumentierten Vergleich, keine lückenlose Beobachtung aller Marktereignisse.
+- unchanged bleibt intern und erscheint nicht im veröffentlichten Change-Log. unclear bleibt in comparison.json, changes.json und im Excel-Change-Log sichtbar und erhält W_DELTA_UNCLEAR im Build-Prüfbericht; Warnung ist kein technischer Fehler und ändert das Completion Gate nicht. Eine ungeprüfte Legacy-Baseline mit 288 offenen Vergleichszellen erzeugt 288 unklare Deltas und keine behaupteten Marktveränderungen.
+- Keine neuen Statuswerte, Pflichtfelder oder Enums. Alte Artefakte nicht überschreiben; ursprünglichen Commit zur Reproduktion verwenden. Neue Instruktionshashes für neue Läufe. Offene Kriterien-/Historienprüfungen bleiben separat; Vergleichsidentität von Quellen/Kriterien und die Darstellung der umfangreichen Restliste später gesondert prüfen.
 
 Ein Wechsel der Baseline-Datei wird protokolliert. Ändert er die Vergleichsbasis, muss der Bericht dies benennen; keine stillschweigende Fortsetzung derselben Marktzeitreihe.
 

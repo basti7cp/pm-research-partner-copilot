@@ -53,8 +53,11 @@ class FinalReviewTests(unittest.TestCase):
     def test_unknown_review_target_reports_error(self):
         self.v['decisions'][0]['target_id']='missing'
         f,p=derive_final(self.run,self.r,self.v,self.cat);self.assertIn('E_REVIEW_TARGET',{x.code for x in p})
-    def test_both_unreviewed_do_not_create_change_log(self):
-        f,_=derive_final(self.run,self.r,self.v,self.cat);f['cells'][0]['final_status']=None
-        changes,_=compare_final(copy.deepcopy(f),f,self.run)
-        self.assertEqual('unchanged',changes[0]['delta_type'])
+    def test_both_unreviewed_remain_visible_as_unclear(self):
+        f,_=derive_final(self.run,self.r,self.v,self.cat)
+        f['cells'][0].update(final_status=None,complete=False)
+        changes,problems=compare_final(copy.deepcopy(f),f,self.run)
+        self.assertEqual('unclear',changes[0]['delta_type'])
+        self.assertEqual('unknown',changes[0]['market_change'])
+        self.assertIn('W_DELTA_UNCLEAR',{p.code for p in problems})
 
