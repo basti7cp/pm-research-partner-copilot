@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "rule_version": "1.0",
+  "rule_version": "1.1",
   "updated_at": "2026-10-19",
   "purpose": "Projektinternes Auswahlregister; wird vom Agenten gelesen, kein implementierter automatischer Klassifikator.",
   "system_path": "prompts/system.md",

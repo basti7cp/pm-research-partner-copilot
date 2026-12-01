@@ -21,7 +21,7 @@ run = {
     "scope": {"company_ids": list(c["companies"]),
               "principle_ids": list(c["principles"]),
               "technology_ids": ["ethernet_apl", "poe", "podl"]},
-    "baseline_sha256": base["original_sha256"], "rule_version": "1.0",
+    "baseline_sha256": base["original_sha256"], "rule_version": read_json(Path("prompts/routing.json"))["rule_version"],
     "catalog_ref": {"path": str(catalog), "sha256": sha256_file(catalog)},
     "instruction_refs": [],
     "execution_context": {"surface": "local-python", "model": None},

@@ -68,7 +68,7 @@ run = {
     "baseline_as_of": baseline["as_of"],
     "current_as_of": "2026-10-19",  # bewusster Teststichtag
     "baseline_sha256": baseline["original_sha256"],
-    "language": "de", "rule_version": "1.0",
+    "language": "de", "rule_version": json.loads((root / "prompts/routing.json").read_text(encoding="utf-8"))["rule_version"],
     "scope": {"company_ids": ["krohne"],
               "principle_ids": ["coriolis"],
               "technology_ids": ["ethernet_apl"]},

@@ -9,7 +9,7 @@ def _scope_keys(state):
 
 def _business(cell):
     return {k:cell.get(k) for k in ["final_status","approved_profiles"]}|{
-       "products":sorted(((p.get("product_scope_id"),p.get("product_scope"),p.get("solution_name"),p.get("integration")) for p in cell.get("products",[])),key=lambda v:json.dumps(v,ensure_ascii=False))}
+       "products":sorted(((p.get("product_scope_id"),p.get("product_scope"),p.get("solution_name"),p.get("integration"),p.get("scope_kind","product")) for p in cell.get("products",[])),key=lambda v:json.dumps(v,ensure_ascii=False))}
 def _sources(state,cell):
     ids={eid for p in cell.get("products",[]) for eid in p.get("evidence_ids",[])}
     src={e["source_id"] for e in state.get("evidence",[]) if e["evidence_id"] in ids}

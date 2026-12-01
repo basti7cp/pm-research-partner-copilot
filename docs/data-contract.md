@@ -214,7 +214,7 @@ Originalbaseline und korrigierter Stand erhalten unterschiedliche IDs. Die Auswa
 
 Das Paket enthält sechs Listen:
 - coverage: erwartete Kategorie-/Technologiekombinationen;
-- candidates: konkrete Produkt-/Funktionskandidaten;
+- candidates: konkrete Produkt-/Funktionskandidaten oder explizite Ethernet-Kategorieplanungen ab Regelstand 1.1;
 - sources: Dokumente und Webseiten;
 - evidence: präzise Claim-Belegzuordnungen;
 - criteria: einzeln bewertbare Kriterien;
@@ -255,7 +255,8 @@ Bei Teilaufträgen wird ausschließlich gegen den tatsächlichen Scope geprüft.
 |---|---|
 | candidate_id | stabile ID |
 | coverage_id | genau eine erwartete Kombination |
-| product_scope | konkrete Bezeichnung, Modell-/Familienumfang, Variante, Sensor-/Umformerkombination |
+| scope_kind | optional: product (Standard bei fehlendem Feld) oder category (nur Ethernet-Kategorieplanung ab Regelstand 1.1) |
+| product_scope | bei product: konkrete Bezeichnung, Modell-/Familienumfang, Variante, Sensor-/Umformerkombination; bei category: genaue Hersteller-/Messkategorie-/Technologieplanung ohne erfundenes Modell |
 | product_scope_id | stabile Identität dieses abgegrenzten Umfangs |
 | solution_name | Tool-/Technologie-/Funktionsname; null wenn unbekannt |
 | integration | built_in, external, hybrid oder unknown |
@@ -266,6 +267,8 @@ Bei Teilaufträgen wird ausschließlich gegen den tatsächlichen Scope geprüft.
 | search_ids | zugrunde liegende Suche |
 | open_gaps | ausdrückliche noch fehlende Glieder |
 | origin | legacy_import oder research; Originalsheet/Zelle/Quellenzeile und Baseline-ID, falls Import |
+
+Kategorieplanung (FIX-01): Ein Kandidat mit `scope_kind: "category"` gehört exakt zu einer Ethernet-Coverage (Hersteller, Kategorie, Technologie). `product_scope_id` identifiziert den Planungsumfang, nicht ein Gerät. `provisional_status` ist planned oder null, `integration` ist unknown, `mode` ist null, `communication_profiles` ist leer; keine Produktkriterien. Nur `planned` kann positiv freigegeben werden. Die bestehende Ergebnisliste `products` enthält solche freigegebenen Claims mit explizitem `scope_kind: "category"` (Kompatibilitätsname, kein Produktnachweis). Fehlendes scope_kind bedeutet unverändert product. Schema 1.0 bleibt additiv kompatibel; Kategorieplanung erfordert Regelstand 1.1, einen neuen Lauf mit neuen Instruktionshashes und ggf. predecessor_run_id. Alte Snapshots und Reviews nicht ändern; zur Reproduktion den ursprünglichen Commit verwenden.
 
 Mehrere Produkte in derselben Matrixzelle sind mehrere Kandidaten. Unterschiedliche Modi mit abweichenden Kriterien werden getrennt gehalten und können über product_scope_id zusammengehören.
 
@@ -335,7 +338,7 @@ Verifikation zusätzlich:
 direct_product_function_link, active_or_guided_execution, documented_result.
 
 Planung zusätzlich:
-explicit_official_plan und plan_scope_matches.
+explicit_official_plan und plan_scope_matches. Ausschließlich bei Ethernet-Kategorieplanung (`scope_kind: "category"`, Regelstand 1.1) entfällt `product_identified`; als null (nicht anwendbar) oder false dokumentieren, niemals als true vortäuschen. Alle übrigen gemeinsamen und Planchecks bleiben Pflicht. `approved_scope` entspricht dem exakten `product_scope`, `approved_profiles` bleibt leer. Mindestens eine direkte, offizielle Anchor-Evidenz muss `status` stützen; PDF-Prüfung, Gegenprobe, Widerspruchsauflösung und ≥95 % bleiben erforderlich. Eine ältere Roadmap belegt nur die Planung laut Dokument, keinen heutigen Umsetzungsstand oder Einführungstermin. Produktplanung, verfügbare Produkte, Negativnachweise und Verifikation behalten ihre bisherigen Anforderungen.
 
 Nichtvorhandensein zusätzlich:
 explicit_official_negative und entire_category_scope_covered.
