@@ -111,8 +111,9 @@ def validate_contract(run:dict,research:dict,catalog:dict)->list[Problem]:
         enum(c,"provisional_status",STATUSES,cid,True)
         if c.get("provisional_status")=="no_info" and (c.get("research_state")!="searched" or not c.get("search_ids")):
             err("E_SCHEMA",cid,"no_info requires completed documented search")
-        if (c.get("research_state")=="blocked" or c.get("review_state")=="blocked") and not c.get("block_reason"):
-            err("E_SCHEMA",cid,"Blocked item needs reason")
+        if (c.get("research_state")=="blocked" or c.get("review_state")=="blocked") and (
+                not isinstance(c.get("block_reason"),str) or not c["block_reason"].strip()):
+            err("E_SCHEMA",cid,"Blocked item needs nonblank text reason")
     if good_scope:
         expected=expected_keys(run,catalog)
         if expected-set(actual):err("E_SCOPE_MISSING","coverage",f"Missing {len(expected-set(actual))} combinations")

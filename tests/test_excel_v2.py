@@ -23,8 +23,8 @@ class ExcelTests(unittest.TestCase):
         self.f['cells']=[{**c,'technology_id':t,'coverage_id':'krohne|coriolis|'+t} for t in ['poe','podl']]
         w,p=self.load(self.sheets());self.assertEqual('PoE + PoDL',w['PoE-PoDL Matrix']['B5'].value)
     def test_unreviewed_draft_visible(self):
-        self.f['coverage_complete']=False;self.f['content_release']='partial';self.f['cells'][0]['final_status']=None
-        w,p=self.load(self.sheets());self.assertIn('ENTWURF',w.worksheets[0]['A1'].value);self.assertEqual('nicht geprüft',w.worksheets[0]['B5'].value)
+        self.f['coverage_complete']=False;self.f['content_release']='partial';self.f['cells'][0].update(final_status=None,complete=False,work_state='review_open')
+        w,p=self.load(self.sheets());self.assertIn('ENTWURF',w.worksheets[0]['A1'].value);self.assertEqual('Review offen',w.worksheets[0]['B5'].value)
     def test_sheet_names_valid(self):
         with tempfile.TemporaryDirectory() as td:
             with self.assertRaises(ValueError):write_xlsx(Path(td)/'bad.xlsx',[{'name':'PoE / PoDL','rows':[],'widths':[]}])

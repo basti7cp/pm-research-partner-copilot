@@ -12,25 +12,25 @@ def render_completion(final:dict|None,problems:list[Problem],snapshot:dict|None=
     opened=[c for c in cells if not c["complete"]]
     done=len(cells)-len(opened)
     source={c["coverage_id"]:c for c in (snapshot or {}).get("coverage",[])}
-    groups={k:[] for k in ("blockiert dokumentiert","nicht begonnen","in Recherche","in Prüfung / Abschluss offen","Arbeitszustand unbekannt")}
+    labels={"blocked":"blockiert dokumentiert","not_started":"nicht begonnen","searching":"in Recherche",
+            "search_open":"Suchprüfung offen","review_open":"in Prüfung / Abschluss offen","unknown":"Arbeitszustand unbekannt"}
+    groups={label:[] for label in labels.values()}
     for c in opened:
         cid=c["coverage_id"]
-        row=source.get(cid)
-        if row is None:
-            groups["Arbeitszustand unbekannt"].append(cid)
-            continue
-        r,v=row.get("research_state"),row.get("review_state")
-        reason=row.get("block_reason")
-        if "blocked" in (r,v) and isinstance(reason,str) and reason.strip():
-            groups["blockiert dokumentiert"].append(f"{cid} | {reason}")
-        elif r=="not_started":
-            groups["nicht begonnen"].append(cid)
-        elif r=="searching":
-            groups["in Recherche"].append(cid)
-        elif r=="searched":
-            groups["in Prüfung / Abschluss offen"].append(cid)
-        else:
-            groups["Arbeitszustand unbekannt"].append(cid)
+        state=c.get("work_state")
+        reason=c.get("block_reason")
+        if state not in labels:
+            # Older final states: use documented snapshot only.
+            row=source.get(cid,{})
+            reason=row.get("block_reason")
+            r,v=row.get("research_state"),row.get("review_state")
+            if "blocked" in (r,v) and isinstance(reason,str) and reason.strip():state="blocked"
+            elif r=="not_started":state="not_started"
+            elif r=="searching":state="searching"
+            elif r=="searched":state="review_open"
+            else:state="unknown"
+        if state=="blocked" and not (isinstance(reason,str) and reason.strip()):state="unknown"
+        groups[labels[state]].append(f"{cid} | {reason}" if state=="blocked" else cid)
     criteria=sorted({p.path for p in problems if p.code=="W_CRITERION_OPEN"})
     policy=any(p.code=="W_REVIEW_POLICY" for p in problems)
     blocked=len(groups["blockiert dokumentiert"])
@@ -50,7 +50,7 @@ def render_completion(final:dict|None,problems:list[Problem],snapshot:dict|None=
               f"Bearbeitungsfortschritt: {100*done/len(cells):.1f} %" if cells else "Bearbeitungsfortschritt: nicht auswertbar",
               f"Offene verpflichtende Kriterien: {len(criteria)}",
               f"Vorgeschriebene Reviewart nicht erfüllt: {'ja' if policy else 'nein'}",
-              "Arbeitszustände und Blocker stammen aus dem dokumentierten Snapshot; tatsächliche Bearbeitbarkeit ist fachlich zu prüfen.",
+              "Arbeitszustände sind aus der geprüften Runde abgeleitet; Blocker stammen aus dem dokumentierten Snapshot. Tatsächliche Bearbeitbarkeit ist fachlich zu prüfen.",
               f"Nächste Handlung: {action}",""]
     for label,ids in groups.items():
         lines.append(f"- {label}: {len(ids)}")

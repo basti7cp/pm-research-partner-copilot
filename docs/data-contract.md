@@ -148,7 +148,7 @@ Die Nutzung eines anderen Modells ändert keine Grenzwerte oder Statusregeln. Fe
 | planned | in Planung |
 | no_info | keine Infos |
 | not_available | nicht vorhanden |
-| null | kein finaler Fachstatus; in Teilansichten ggf. „nicht geprüft“ |
+| null | kein finaler Fachstatus; in Teilansichten abgeleiteter Bearbeitungshinweis |
 
 Kategorien bezeichnen den beauftragten Gerätescope. Eine Temperatur-Betriebsgrenze macht ein Durchflussgerät nicht zu einem Temperaturtransmitter. Für Mehrgrößengeräte muss die Zuordnung zum zusätzlich beanspruchten Gerätescope fachlich begründet sein.
 
@@ -235,7 +235,7 @@ Schlüssel: company_id + principle_id + technology_id.
 | candidate_ids | alle zu dieser Kombination gehörenden Kandidaten |
 | search_ids | passende tatsächliche Suchwege |
 | provisional_status | available, planned, no_info, not_available oder null |
-| block_reason | erforderlich bei blocked; sonst null |
+| block_reason | nichtleerer Text bei blocked; sonst null |
 
 research_state = searched bedeutet, dass die dokumentierte Suche für den beauftragten Umfang abgeschlossen ist, nicht bloß eine allgemeine Herstellerabfrage. no_info ist nur zulässig, wenn passende Suchwege dokumentiert sind und die Beleglage nach Prüfung für keinen positiven Claim ausreicht.
 
@@ -369,7 +369,9 @@ Für jede Coverage-Kombination:
 2. Kein verfügbarer Kandidat, aber freigegebene offizielle Planung: planned.
 3. not_available nur mit einem freigegebenen Negativbeleg für die ganze Kategorie, nicht aus der Ablehnung einzelner Kandidaten.
 4. no_info nur nach abgeschlossener dokumentierter Recherche und Review ohne ausreichend positiven Beleg.
-5. Bei offener Bearbeitung oder notwendiger ungeklärter Prüfung: fachlicher Status null und Lauf als Teilstand.
+5. FIX-06: no_info und not_available erfordern vollständige Coverage; bei offener Bearbeitung bleibt deren Fachstatus null. Bereits fachlich freigegebene available/planned-Claims bleiben im Teilstand erhalten. Ein freigegebener Negativclaim bleibt mit Evidenz dokumentiert, auch wenn sein abschließender Kategoriestatus zurückgehalten wird. Das Feld claim_status im abgeleiteten products-Eintrag nennt den tatsächlich freigegebenen Einzelclaim, nicht den Kategoriestatus.
+
+final.json und open_coverage.json enthalten additiv research_state, review_state, block_reason aus dem geprüften Snapshot und work_state als abgeleiteten Arbeitszustand. Priorität: complete=true => completed; andernfalls dokumentierter blocked-Zustand mit nichtleerer Textbegründung => blocked; research_state not_started => not_started; searching => searching; searched ohne gültigen Suchabschluss => search_open; searched mit gültigem Suchabschluss und ausstehender fachlicher Prüfung => review_open; fehlende Arbeitsmetadaten => unknown. Ein tatsächlich gültiges Review nach Freeze kann trotz snapshotgebundenem in_review/not_started abschließen; explizites blocked erfordert eine korrigierte neue Runde. Keine neuen Pflichtfelder für research.json oder alte freigegebene Baselines. Ein alter vollständiger Stand mit gültigem Fachstatus ist abgeschlossen; bei unvollständigen alten Ständen ohne Arbeitsdaten gilt unbekannt. Historie, Kriterien und Reviewpolicy des Gesamtauftrags bleiben separat. work_state ist kein fachlicher Status und erzeugt kein Markt-Delta.
 
 Eine nicht belegte Hypothese kann nach abgeschlossener Recherche bewusst zurückgestuft werden: Nachher no_info, Vorher-Kandidat bleibt erhalten. Ein noch gar nicht bearbeiteter Kandidat bekommt dadurch keinen abgeschlossenen Review.
 
@@ -381,7 +383,7 @@ PoE/PoDL: getrennte Endstände; gemeinsame Anzeige PoE, PoDL oder PoE + PoDL nur
 
 Verifikation: Toolname mit Kennzeichnung externer Prüflösung. Kriterien bleiben produkt-/modusgebunden, auch wenn die Matrix mehrere Lösungen durch Semikolon anzeigt.
 
-In einem Teilstand dürfen ungeprüfte Zellen nicht den finalen Fachstatus no_info erhalten. Eine Entwurfsansicht kann „nicht geprüft“ zeigen, muss aber deutlich als nicht finale Ausgabe gekennzeichnet sein. Dies ist ein Bearbeitungshinweis, kein zusätzlicher finaler Fachstatus.
+In Teilständen zeigt Excel bei null-Fachstatus den abgeleiteten Arbeitszustand, bei offenen positiven Claims zusätzlich zum belegten Fachtext. Keine Infos/Nicht vorhanden nur bei vollständiger Coverage; ältere widersprüchliche Teilstände defensiv ohne abschließenden negativen Fachtext darstellen. PoE/PoDL zeigen offene Gegen-Technologien mit Namen und Arbeitszustand, ohne unbestellte Technologien zu ergänzen. Prüfstand enthält getrennte Fach-/Arbeitszustände, Snapshot-Metadaten und Blocker; Change-Log zeigt offene Bearbeitung im Alt-/Neu-Text. Fachfarben bleiben unverändert, offene Zustände neutral. Keine neuen Blätter oder Fachstatus. Entwurfskennzeichnung bleibt Pflicht. Schema 1.0/Regelstand 1.1 bleiben strukturell kompatibel; alte Artefakte nicht überschreiben, neue Instruktionshashes für neue Läufe.
 
 ## 7. Einfrieren, Wiederaufnahme und Ausgaben
 
