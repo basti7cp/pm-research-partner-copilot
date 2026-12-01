@@ -11,7 +11,9 @@ def _stand(cell,catalog,en):
     status=cell.get('final_status')
     labels={'available':'available','planned':'planned','no_info':'no information','not_available':'not available'} if en else catalog['statuses']
     text=labels.get(status,'not reviewed' if en else 'nicht geprüft')
-    details=cell.get('approved_profiles',[])+[p['product_scope'] for p in cell.get('products',[]) if p.get('product_scope')]
+    details=cell.get('approved_profiles',[])+[
+        (('Category plan: ' if en else 'Kategorieplanung: ') if p.get('scope_kind')=='category' else '')+p['product_scope']
+        for p in cell.get('products',[]) if p.get('product_scope')]
     return text+(' · '+'; '.join(details) if details else '')
 def table_sheet(name,headers,rows,widths=None):
     data=[[(h,"header") for h in headers]]+[[(_value(v[0]),v[1]) if isinstance(v,tuple) else _value(v) for v in row] for row in rows]

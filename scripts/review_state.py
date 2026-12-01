@@ -84,6 +84,12 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
         if tech=="verification":required|=VERIFY_CHECKS
         status=d.get("final_status")
         if status=="planned":required|={"explicit_official_plan","plan_scope_matches"}
+        category_plan=c.get("scope_kind")=="category"
+        if category_plan:
+            if status!="planned" or run["route_id"]!="ethernet":return False
+            if "product_identified" not in checks or checks["product_identified"] not in (None,False):return False
+            if d.get("approved_scope")!=c["product_scope"] or d.get("approved_profiles"):return False
+            required.discard("product_identified")
         if status=="not_available":required|={"explicit_official_negative","entire_category_scope_covered"}
         if status not in {"available","planned","not_available"}:return False
         if any(checks.get(k) is not True for k in required):return False
@@ -91,6 +97,7 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
         ev=[evidence[eid] for eid in d.get("evidence_ids",[]) if eid in evidence]
         anchors=[e for e in ev if e["relationship"]=="anchor"]
         if not anchors or not d.get("approved_scope"):return False
+        if category_plan and not any("status" in e.get("supports_fields",[]) for e in anchors):return False
         contradictions={e['evidence_id'] for e in evidence.values() if e['candidate_id']==c['candidate_id'] and e['relationship']=='contradicts'}
         if not contradictions.issubset(set(d.get('resolved_contradiction_ids',[])) & set(d.get('evidence_ids',[]))):return False
         return all(evidence_ready(e) for e in ev)
@@ -126,7 +133,8 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
         cells.append({k:cov[k] for k in ["coverage_id","company_id","principle_id","technology_id"]}|{
           "final_status":status,"approved_candidate_ids":accepted,"approved_profiles":profiles,"historical_state":historical,"complete":complete,
           "products":[{"candidate_id":cid,"product_scope":active[("candidate",cid)]["approved_scope"],"product_scope_id":candidates[cid]["product_scope_id"],
-           "solution_name":candidates[cid]["solution_name"],"integration":candidates[cid]["integration"],"evidence_ids":active[("candidate",cid)]["evidence_ids"]} for cid in accepted]})
+           "solution_name":candidates[cid]["solution_name"],"integration":candidates[cid]["integration"],"evidence_ids":active[("candidate",cid)]["evidence_ids"],
+           **({"scope_kind":"category"} if candidates[cid].get("scope_kind")=="category" else {})} for cid in accepted]})
     criteria=[];criteria_closed=True
     for k in snapshot["criteria"]:
         d=active.get(("criterion",k["criterion_id"]))

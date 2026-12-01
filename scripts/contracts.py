@@ -14,6 +14,8 @@ class Problem:
     message: str
 
 STATUSES={"available","planned","no_info","not_available"}
+SCOPE_KINDS={"product","category"}
+CATEGORY_PLANNING_RULE_VERSION="1.1"
 COMMON_CHECKS={"product_identified","principle_identified","source_scope_matches","source_authenticity_checked",
                "technology_or_function_explicit","pdf_requirement_met","negative_test_passed"}
 VERIFY_CHECKS={"direct_product_function_link","active_or_guided_execution","documented_result"}
@@ -133,6 +135,14 @@ def validate_contract(run:dict,research:dict,catalog:dict)->list[Problem]:
             if not isinstance(c.get(k),str) or not c[k]:err("E_SCHEMA",cid+"."+k,"Product scope required")
         enum(c,"integration",{"built_in","external","hybrid","unknown"},cid)
         enum(c,"provisional_status",STATUSES,cid,True)
+        if "scope_kind" in c:enum(c,"scope_kind",SCOPE_KINDS,cid)
+        if c.get("scope_kind")=="category":
+            if run.get("route_id")!="ethernet" or run.get("rule_version")!=CATEGORY_PLANNING_RULE_VERSION:
+                err("E_SCHEMA",cid+".scope_kind","Category planning requires Ethernet rule version "+CATEGORY_PLANNING_RULE_VERSION)
+            if c.get("provisional_status") not in (None,"planned"):
+                err("E_SCHEMA",cid+".provisional_status","Category scope permits planning or open status only")
+            if c.get("integration")!="unknown" or c.get("communication_profiles") or c.get("mode") is not None:
+                err("E_SCHEMA",cid,"Category planning cannot assert product integration, profiles or mode")
         for k in ["communication_profiles","open_gaps"]:
             if not isinstance(c.get(k),list) or any(not isinstance(v,str) for v in c[k]):err("E_SCHEMA",cid+"."+k,"String list required")
         if not isinstance(c.get("origin"),dict):err("E_SCHEMA",cid+".origin","Origin required")
@@ -161,6 +171,7 @@ def validate_contract(run:dict,research:dict,catalog:dict)->list[Problem]:
     criterion_keys={"traceability","certificate_scope","norm_reference","license_model","cost_model","in_situ","process_interruption","duration","report_type","remote_access","diagnostics_monitoring"}
     for kid,k in collections["criteria"].items():
         if k.get("candidate_id") not in candidates:err("E_REF",kid,"Unknown candidate")
+        elif candidates[k["candidate_id"]].get("scope_kind")=="category":err("E_SCHEMA",kid,"Category planning cannot assert product criteria")
         enum(k,"key",criterion_keys,kid);refs(k,"evidence_ids",evidence,kid)
         if k.get("key") in {"in_situ","process_interruption"} and k.get("value") not in {"yes","no","partial","unknown"}:
             err("E_ENUM",kid,"Invalid criterion value")
