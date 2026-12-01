@@ -59,7 +59,8 @@ class Preflight:
     if cov['technology_id']!='ethernet_apl' or status!='available':ev['supports_fields']=['status']
     cov['candidate_ids']=[cid];search['result_source_ids']=[sid]
     research['candidates'].append(candidate);research['sources'].append(source);research['evidence'].append(ev)
-    decision.update(target_id=cid,final_status=status,approved_scope=candidate['product_scope'],evidence_ids=[eid],approved_profiles=candidate['communication_profiles'])
+    decision.update(target_id=cid,final_status=status,approved_scope=candidate['product_scope'],evidence_ids=[eid],approved_profiles=candidate['communication_profiles'],
+     historical_checks={'baseline_supported':True,'historical_scope_matches':True,'historical_evidence_ids':[eid],'reason':'Synthetic same status at baseline'})
     if status=='planned':decision['checks'].update(explicit_official_plan=True,plan_scope_matches=True)
     if status=='not_available':decision['checks'].update(explicit_official_negative=True,entire_category_scope_covered=True)
    decisions.append(decision)
@@ -101,7 +102,9 @@ class Preflight:
   research['sources'].append({'source_id':'launch-source','title':'SYNTHETIC launch source','url':'https://example.invalid/launch',
    'source_type':'official_release','access_state':'retrieved','retrieved_at':'2026-10-19','publication_date':'2026-10-01','revision_date':None})
   research['evidence'].append(event);next(c for c in research['candidates'] if c['candidate_id']==cid)['evidence_ids'].append(event['evidence_id'])
-  next(d for d in reviews['decisions'] if d['target_id']==cid and d['target_type']=='candidate')['evidence_ids'].append(event['evidence_id'])
+  launch_review=next(d for d in reviews['decisions'] if d['target_id']==cid and d['target_type']=='candidate')
+  launch_review['evidence_ids'].append(event['evidence_id'])
+  launch_review['event_checks']={'event_scope_matches':True,'event_evidence_ids':[event['evidence_id']],'reason':'Synthetic exact product launch'}
   if pdf_block:
    ev=next(e for e in research['evidence'] if e['evidence_id']=='license-evidence');ev.update(pdf_required=True,pdf_visual_check='not_applicable')
   write_json_atomic(rd/'run.json',run);self.cli(rd,'init',registry=registry)
@@ -117,6 +120,12 @@ class Preflight:
   self.check(name+': release matches actual policy/criterion gate',f['content_release']==('partial' if blocked else 'approved'))
   if not blocked:
    self.check(name+': exactly one dated market event',len(changes)==1 and changes[0]['delta_type']=='new' and changes[0]['market_change']=='yes')
+   pc=changes[0]['product_changes']
+   self.check(name+': launch event tied to changed product',len(pc)==1 and pc[0]['new_candidate_id']==cid
+      and pc[0]['delta_type']=='new' and pc[0]['evidence_ids']==['launch-event'])
+   self.check(name+': history not transferred between candidates',
+      next(p for c in f['cells'] for p in c['products'] if p['candidate_id']==cid)['historical_state']=='open'
+      and all(p['historical_state']=='supported' for c in f['cells'] for p in c['products'] if p['candidate_id']!=cid))
   if policy!='self_allowed':self.check(name+': no approval from self under independent policy',all(c['final_status'] is None for c in f['cells']))
   if pdf_block:self.check(name+': PDF criterion withheld',f['criteria'][0]['value'] is None)
   self.inspect_excel(rd,language,blocked)
@@ -138,6 +147,8 @@ class Preflight:
    self.check(rd.name+': negative status red',w['Ethernet-APL Matrix']['B6'].fill.fgColor.rgb=='FFF8696B')
    self.check(rd.name+': PoE+PoDL turquoise',w['PoE-PoDL Matrix']['B5'].value=='PoE + PoDL' and w['PoE-PoDL Matrix']['B5'].fill.fgColor.rgb=='FF00B0F0')
    self.check(rd.name+': PoDL blue',w['PoE-PoDL Matrix']['C6'].value=='PoDL' and w['PoE-PoDL Matrix']['C6'].fill.fgColor.rgb=='FF5B9BD5')
+   delta=w['Change log' if language=='en' else 'Delta- und Change-Log']
+   self.check(rd.name+': product delta and evidence exported','launch-event' in str(delta['I2'].value))
   w.close()
  def real_import(self):
   rd=self.out/'real-baseline-draft';rd.mkdir();run=self.pinned_run('real-baseline-draft');run['run_kind']='baseline_audit'

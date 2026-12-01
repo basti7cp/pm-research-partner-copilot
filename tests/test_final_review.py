@@ -43,7 +43,7 @@ class FinalReviewTests(unittest.TestCase):
             import openpyxl
             w=openpyxl.load_workbook(p);self.assertEqual('FF5B9BD5',w['Delta- und Change-Log']['B2'].fill.fgColor.rgb)
     def test_unreviewed_event_not_market_new(self):
-        f,_=derive_final(self.run,self.r,self.v,self.cat);old=copy.deepcopy(f);old['cells'][0]['final_status']='planned';f['cells'][0]['historical_state']='open'
+        f,_=derive_final(self.run,self.r,self.v,self.cat);old=copy.deepcopy(f);old['cells'][0]['final_status']='planned';old['cells'][0]['products'][0].update(claim_status='planned',historical_state='supported',historical_evidence_ids=['e1']);f['cells'][0]['historical_state']='open'
         e=copy.deepcopy(f['evidence'][0]);e.update(evidence_id='unreviewed-event',temporal_basis='dated_event',event_type='availability_start',event_date='2026-10-01');f['evidence'].append(e)
         self.assertNotEqual('new',compare_final(old,f,self.run)[0][0]['delta_type'])
     def test_multiple_modes_with_unknown_solution_sort_stable(self):

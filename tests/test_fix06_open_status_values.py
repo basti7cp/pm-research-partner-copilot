@@ -259,6 +259,6 @@ class OpenStatusTests(unittest.TestCase):
             s=next(s for s in build_report_sheets(run,f,[],self.cat) if s["name"]==name)
             headers=[v[0] for v in s["rows"][0]]
             self.assertEqual(label,s["rows"][1][headers.index(header)])
-            self.assertEqual("synthetic reason",s["rows"][1][-1])
+            self.assertEqual("synthetic reason",s["rows"][1][headers.index("Blocker")])
         self.assertEqual(original,f)
         self.assertEqual(("Blocked","normal"),self.matrix(f,en=True))

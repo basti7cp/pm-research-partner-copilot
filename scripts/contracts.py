@@ -133,7 +133,9 @@ def validate_contract(run:dict,research:dict,catalog:dict)->list[Problem]:
         if c.get("coverage_id") not in coverage:err("E_REF",cid,"Unknown coverage")
         elif cid not in coverage[c["coverage_id"]].get("candidate_ids",[]):err("E_REF",cid,"Candidate absent from coverage")
         for k in ["product_scope","product_scope_id"]:
-            if not isinstance(c.get(k),str) or not c[k]:err("E_SCHEMA",cid+"."+k,"Product scope required")
+            if not isinstance(c.get(k),str) or not c[k].strip():err("E_SCHEMA",cid+"."+k,"Nonblank product scope required")
+        if c.get("mode") is not None and (not isinstance(c["mode"],str) or not c["mode"].strip()):
+            err("E_SCHEMA",cid+".mode","Mode must be nonblank text or null")
         enum(c,"integration",{"built_in","external","hybrid","unknown"},cid)
         enum(c,"provisional_status",STATUSES,cid,True)
         if "scope_kind" in c:enum(c,"scope_kind",SCOPE_KINDS,cid)
