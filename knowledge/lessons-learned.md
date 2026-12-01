@@ -84,3 +84,12 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Nutzer-Screenshot des Codespaces auf fix/FIX-05-delta-logic: Ran 172 tests in 5.501s; OK. Offline-Preflight: passed_checks=105; complete-de, complete-en, independent-review-missing, criterion-pdf-missing, real-baseline-draft. Beide Sollwerte erreicht. Nutzer bestätigt erfolgreichen Lauf und Merge.
 - Technische Regression und Offline-Preflight bestanden. Kein eigenes erneutes Ausführen, kein vollständiges Rohlog und kein lokaler Commit-Hash im Screenshot. Die kumulative Suite umfasst auch FIX-03/04; deren frühere separate Testläufe sind damit nicht rückwirkend nachgewiesen.
 - Fachliche LLM-Befolgung, Enterprise-Übertragung und reale Recherchequalität bleiben ausstehend. Kein neuer Marktcheck und keine Baseline-Promotion. Nächster Arbeitsschritt: FIX-06 – Offene Statuswerte.
+
+## FIX-06 – Offene Statuswerte (2026-12-01)
+
+- Ursache: Arbeitsmetadaten fehlten in abgeleiteten Zellen; pauschales nicht geprüft und unmarkierte positive Teilstände verdeckten Recherche-/Reviewlücken. no_info konnte vor der Blockerprüfung vergeben werden.
+- Lösung: complete und final_status getrennt von abgeleitetem work_state und dokumentierten Snapshotzuständen. no_info/not_available nur bei vollständiger Coverage; gültige available/planned-Claims bleiben im Teilstand. claim_status erhält den geprüften Einzelclaim in products, auch bei zurückgehaltenem Negativstatus.
+- Excel: neutrale offene Zustände, positive Teilstände mit Hinweis, benannte offene PoE/PoDL-Gegentechnologie, erweiterter Prüfstand, Alt-/Neu-Text. Alte fehlende Arbeitsdaten bleiben unbekannt. Keine neuen Fachstatus/Farben/Blätter; APL-Profilanzeige bis FIX-10.
+- Completion Gate nutzt dieselbe abgeleitete Arbeitsdiagnose; FIX-04 und FIX-05 bleiben maßgeblich. Offene Kriterien und Historie weiterhin separat. Keine Änderung der Baseline-Freigabe/CLI oder der Vergleichsregeln.
+- Schema 1.0/Regelstand 1.1 unverändert; additive Ergebnisfelder; nichtleerer Text für Blocker erforderlich. Keine neue Recherche, keine Baseline-Promotion, keine rückwirkende Änderung alter Artefakte. Unbelegt bleibt spätere Idee.
+- Prüfplan: docs/qa/fix-06-test-plan.md.

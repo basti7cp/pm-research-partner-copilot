@@ -56,7 +56,7 @@ reviews/round-001.json nennt run_id, snapshot_ref, snapshot_sha256, reviewer_ide
 - available benötigt offizielle Anker-Evidenz und alle erforderlichen Checks sowie mindestens 95.
 - planned benötigt zusätzlich explizite offizielle Planung.
 - not_available benötigt offiziellen Negativbeleg für den gesamten Kategoriescope.
-- no_info nach einer abgeschlossenen Suche ist keine negative Portfolioaussage.
+- no_info nach einer abgeschlossenen Suche und tatsächlichem Review ist keine negative Portfolioaussage. FIX-06: no_info und not_available nur bei vollständiger Coverage; geprüfte available/planned-Claims bei offenen Aufgaben erhalten und kennzeichnen. Blocker als nichtleere Textbegründung dokumentieren; tatsächlichen Review nach Freeze nicht durch veraltete in_review/not_started-Metadaten blockieren.
 - Bei Ethernet die Eignung und Zuordnung der dokumentierten Suchwege nach Master § 3.1 prüfen; unzureichende Suchabdeckung nicht als abgeschlossen bestätigen, Nachrecherchebedarf für eine neue Runde dokumentieren. Python validiert weiterhin Struktur, nicht semantische Suchqualität.
 - Fehlende Reviewentscheidung lässt den Endstatus offen.
 - self, independent_ai und human werden nicht durch das Programm erfunden.
@@ -73,7 +73,7 @@ Output je Runde:
 - final.json: abgeleiteter heutiger Stand und offene Historie;
 - comparison.json: Vergleich einschließlich unveränderter Einträge;
 - changes.json: ausschließlich unverändert herausgefiltert; unklare Vergleiche bleiben erhalten (FIX-05);
-- open_coverage.json, problems.json, quality_report.md;
+- open_coverage.json mit abgeleitetem work_state, Snapshotzuständen und Blocker je offener Coverage; problems.json und quality_report.md mit konsistenter Arbeitsdiagnose (FIX-06);
 - market_intelligence.xlsx mit Matrixansichten und Prüfstand;
 - manifest.json mit Input-/Outputhashes und noch offenen Exportprüfungen.
 

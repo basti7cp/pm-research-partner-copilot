@@ -149,6 +149,11 @@ class Preflight:
   self.cli(rd,'build','--round','round-001',expected=2);self.cli(rd,'build','--round','round-001','--allow-partial')
   f=read_json(rd/'output/round-001/final.json');changes=read_json(rd/'output/round-001/changes.json')['changes']
   self.check('Real baseline: 288 cells stay open',len(f['cells'])==288 and all(c['final_status'] is None for c in f['cells']))
+  opened=read_json(rd/'output/round-001/open_coverage.json')['coverage']
+  self.check('Real baseline: open coverage retains work metadata',
+             len(opened)==288 and opened==f['cells'] and all(
+             c['work_state']=='not_started' and c['research_state']=='not_started'
+             and c['review_state']=='not_started' and c['block_reason'] is None for c in opened))
   self.check('Real baseline: 288 unclear comparisons, no invented market changes',
              len(changes)==288 and len({c['coverage_id'] for c in changes})==288
              and all(c['delta_type']=='unclear' and c['change_cause']=='unresolved'
@@ -159,6 +164,11 @@ class Preflight:
   import openpyxl
   w=openpyxl.load_workbook(rd/'output/round-001/market_intelligence.xlsx',read_only=True,data_only=True)
   try:
+   review_rows=list(w['Prüfstand'].values)
+   work_col=review_rows[0].index('Bearbeitungsstand')
+   self.check('Real baseline: all open work states visible in review sheet',
+              len(review_rows)==289 and all(row[work_col]=='Nicht begonnen' for row in review_rows[1:]))
+   self.check('Real baseline: APL open status visible in matrix',w['Ethernet-APL Matrix']['B5'].value=='Nicht begonnen')
    rows=list(w['Delta- und Change-Log'].values)[1:]
    self.check('Real baseline: all unclear comparisons visible in Excel',
               len(rows)==288 and {row[0] for row in rows}=={c['coverage_id'] for c in changes}

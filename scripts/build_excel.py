@@ -6,11 +6,38 @@ DISPLAY={"new":"Neu","changed":"Geändert","removed":"Entfernt / abgekündigt","
 def _value(v):
     if v is None:return ""
     return json.dumps(v,ensure_ascii=False,sort_keys=True) if isinstance(v,(dict,list)) else str(v)
+WORK_LABELS={
+    "not_started":("Nicht begonnen","Not started"),
+    "searching":("In Recherche","Searching"),
+    "search_open":("Suchprüfung offen","Search incomplete"),
+    "review_open":("Review offen","Review open"),
+    "blocked":("Blockiert","Blocked"),
+    "completed":("Abgeschlossen","Completed"),
+    "unknown":("Bearbeitungsstand unbekannt","Work state unknown"),
+}
+
+def _work(cell):
+    if cell.get("complete") is True and cell.get("final_status") is not None:return "completed"
+    state=cell.get("work_state")
+    return state if state in WORK_LABELS and state!="completed" else "unknown"
+
+def _work_label(cell,en):
+    return WORK_LABELS[_work(cell)][int(en)]
+
+def _status(cell):
+    # Defensive display for older draft artifacts without reliable completion.
+    status=cell.get("final_status")
+    return None if status in {"no_info","not_available"} and cell.get("complete") is not True else status
+
+def _status_label(status,catalog,en):
+    labels={'available':'available','planned':'planned','no_info':'no information','not_available':'not available'} if en else catalog['statuses']
+    return labels.get(status,"")
+
 def _stand(cell,catalog,en):
     if not cell:return 'No comparison state' if en else 'kein Vergleichsstand'
-    status=cell.get('final_status')
-    labels={'available':'available','planned':'planned','no_info':'no information','not_available':'not available'} if en else catalog['statuses']
-    text=labels.get(status,'not reviewed' if en else 'nicht geprüft')
+    status=_status(cell)
+    text=_status_label(status,catalog,en) if status else _work_label(cell,en)
+    if status and _work(cell)!="completed":text+=" · "+_work_label(cell,en)
     details=cell.get('approved_profiles',[])+[
         (('Category plan: ' if en else 'Kategorieplanung: ') if p.get('scope_kind')=='category' else '')+p['product_scope']
         for p in cell.get('products',[]) if p.get('product_scope')]
@@ -38,24 +65,36 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict)->li
         for co in companies:
             row=[catalog["companies"][co]]
             for pr in principles:
-                cs=[cell(co,pr,t) for t in selected];sts=[c.get("final_status") for c in cs]
+                cs=[cell(co,pr,t) for t in selected];sts=[_status(c) for c in cs]
                 if selected==["ethernet_apl"]:
                     c=cs[0];s=sts[0]
                     if s=="available":text=" / ".join(c.get("approved_profiles",[])) or "Ethernet-APL";style="verfügbar"
-                    elif s is None:text="not reviewed" if en else "nicht geprüft";style="normal"
-                    else:text={"planned":"planned","no_info":"no information","not_available":"not available"}[s] if en else catalog["statuses"][s];style=catalog["statuses"][s]
+                    elif s is None:text=_work_label(c,en);style="normal"
+                    else:text=_status_label(s,catalog,en);style=catalog["statuses"][s]
+                    if s is not None and _work(c)!="completed":text+=" · "+_work_label(c,en)
                 else:
                     positive=[catalog["technologies"][t] for t,s in zip(selected,sts) if s=="available"]
+                    opened=any(_work(c)!="completed" for c in cs)
                     if positive:text=" + ".join(positive);style=text
-                    elif any(s is None for s in sts):text="not reviewed" if en else "nicht geprüft";style="normal"
-                    elif "planned" in sts:text="planned" if en else "in Planung";style="in Planung"
-                    elif all(s=="not_available" for s in sts):text="not available" if en else "nicht vorhanden";style="nicht vorhanden"
-                    else:text="no information" if en else "keine Infos";style="keine Infos"
+                    elif "planned" in sts:text=_status_label("planned",catalog,en);style="in Planung"
+                    elif opened:text="";style="normal"
+                    elif all(s=="not_available" for s in sts):text=_status_label("not_available",catalog,en);style="nicht vorhanden"
+                    else:text=_status_label("no_info",catalog,en);style="keine Infos"
+                    if opened:
+                        notes=[]
+                        for t,c,s in zip(selected,cs,sts):
+                            if _work(c)!="completed":
+                                label=(_status_label(s,catalog,en)+" · " if s and s not in {"available"} else "")+_work_label(c,en)
+                            elif not text or s=="planned":
+                                label=_status_label(s,catalog,en)
+                            else:continue
+                            notes.append(catalog["technologies"][t]+": "+label)
+                        text="\n".join(([text] if text else [])+notes)
                 row.append((text,style))
             rows.append(row)
         rows += [[],[("Legende","header")],["Grün: verfügbar / PoE; Gelb: Planung; Grau: keine Infos; Rot: Negativbeleg."],
-                 ["Blau: PoDL; Türkis: PoE + PoDL. Nicht geprüft ist kein endgültiger Fachstatus."],
-                 ["Offene Gegen-Technologie und Reviewdetails: siehe Prüfstand."]]
+                 ["Blau: PoDL; Türkis: PoE + PoDL. Bearbeitungshinweise sind keine Fachstatus."],
+                 ["Offene Gegen-Technologie, Bearbeitungszustand und Blocker: siehe Prüfstand."]]
         from xlsx_writer import col_name
         sheets.append({"name":name,"rows":rows,"widths":[25]+[29]*len(principles),"merges":[f"A1:{col_name(len(principles)+1)}1",f"A2:{col_name(len(principles)+1)}2"],"freeze_row":4})
     sources={s["source_id"]:s for s in final.get("sources",[])}
@@ -72,8 +111,8 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict)->li
        ["Coverage vollständig",final.get("coverage_complete")],["Fachlicher Stand",final.get("content_release")],
        ["Reviewart",final.get("review_kind")],["Offene historische Nachweise",sum(c.get("historical_state")=="open" for c in final["cells"])],
        ["Technische Exportprüfung","Separat im Manifest; keine automatische Quellenprüfung"]],[38,90]))
-    sheets.append(table_sheet("Prüfstand",["Coverage-ID","Technologie","Fachstatus","Bearbeitung vollständig","Historie","Kandidaten"],[
-       [c["coverage_id"],c["technology_id"],c.get("final_status"),c.get("complete"),c.get("historical_state"),c.get("approved_candidate_ids")] for c in final["cells"]],[40,22,24,25,20,40]))
+    sheets.append(table_sheet("Prüfstand",["Coverage-ID","Technologie","Fachstatus","Bearbeitung vollständig","Historie","Kandidaten","Bearbeitungsstand","Recherchezustand (Snapshot)","Reviewzustand (Snapshot)","Blocker"],[
+       [c["coverage_id"],c["technology_id"],_status_label(_status(c),catalog,en),c.get("complete"),c.get("historical_state"),c.get("approved_candidate_ids"),_work_label(c,en),c.get("research_state"),c.get("review_state"),c.get("block_reason")] for c in final["cells"]],[40,22,24,25,20,40,32,28,28,55]))
     if en:
         translated={'Evidenz-ID':'Evidence ID','Kandidat-ID':'Candidate ID','Quelle-ID':'Source ID','Quelle':'Source','Fundstelle':'Location','Beziehung':'Relationship','Abruf':'Retrieved','PDF-Prüfung':'PDF check',
           'Änderungsart':'Change cause','Marktänderung':'Market change','Alt':'Before','Neu':'New','Ereignisdatum':'Event date','Evidenz':'Evidence','Merkmal':'Item','Wert':'Value',
@@ -82,8 +121,9 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict)->li
           'Bearbeitung vollständig':'Review complete','Historie':'Historical evidence','Kandidaten':'Candidates','Legende':'Legend',
           'Coriolis':'Coriolis','Magnetisch-induktiv':'Electromagnetic','Schwebekörper':'Variable area','Ultraschall':'Ultrasonic','Druck':'Pressure','Füllstand':'Level','Temperatur':'Temperature',
           'Grün: verfügbar / PoE; Gelb: Planung; Grau: keine Infos; Rot: Negativbeleg.':'Green: available / PoE; yellow: planned; grey: no information; red: negative evidence.',
-          'Blau: PoDL; Türkis: PoE + PoDL. Nicht geprüft ist kein endgültiger Fachstatus.':'Blue: PoDL; cyan: PoE + PoDL. Not reviewed is not a final content status.',
-          'Offene Gegen-Technologie und Reviewdetails: siehe Prüfstand.':'See Review status for outstanding technology checks.',
+          'Blau: PoDL; Türkis: PoE + PoDL. Bearbeitungshinweise sind keine Fachstatus.':'Blue: PoDL; cyan: PoE + PoDL. Work states are not content statuses.',
+          'Offene Gegen-Technologie, Bearbeitungszustand und Blocker: siehe Prüfstand.':'See Review status for outstanding technology checks, work states and blockers.',
+          'Bearbeitungsstand':'Work state','Recherchezustand (Snapshot)':'Research state (snapshot)','Reviewzustand (Snapshot)':'Review state (snapshot)','Blocker':'Blocker',
           'Separat im Manifest; keine automatische Quellenprüfung':'Separate manifest; sources not automatically verified',
           'Keine geprüfte Claimzuordnung':'No reviewed claim relationship'}
         names={'Quellenverzeichnis':'Sources','Delta- und Change-Log':'Change log','Prüfstand':'Review status'}

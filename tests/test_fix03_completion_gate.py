@@ -154,6 +154,9 @@ class CompletionGateTests(unittest.TestCase):
     def test_missing_snapshot_context_does_not_invent_blockers(self):
         self.research["coverage"][0].update(research_state="blocked", block_reason="synthetic")
         f, problems = derive_final(self.run, self.research, self.review, self.catalog)
+        # Legacy final without additive FIX-06 metadata.
+        for key in ("work_state","research_state","review_state","block_reason"):
+            f["cells"][0].pop(key,None)
         s = "\n".join(render_completion(f, problems))
         self.assertIn("Completion Gate: INCOMPLETE", s)
         self.assertIn("Arbeitszustand unbekannt: 1", s)

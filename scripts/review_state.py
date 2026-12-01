@@ -110,6 +110,19 @@ def validate_reviews(run:dict,snapshot:dict,receipt:dict,reviews:dict,catalog:di
         seen.add(key)
     return problems
 
+def derive_work_state(cov:dict,complete:bool,searched:bool)->str:
+    """Derived coverage progress, not an additional content status."""
+    if complete:return "completed"
+    reason=cov.get("block_reason")
+    if "blocked" in (cov.get("research_state"),cov.get("review_state")) and isinstance(reason,str) and reason.strip():
+        return "blocked"
+    state=cov.get("research_state")
+    if state=="not_started":return "not_started"
+    if state=="searching":return "searching"
+    if state=="searched":return "review_open" if searched else "search_open"
+    return "unknown"
+
+
 def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,list[Problem]]:
     problems=validate_reviews(run,snapshot,{"research_sha256":reviews.get("snapshot_sha256")},reviews,catalog)
     active={(d["target_type"],d["target_id"]):d for d in _active(reviews)} if not any(p.code.startswith("E_") for p in problems) else {}
@@ -178,16 +191,20 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
             elif d and d["outcome"]=="rejected" and d.get("final_status") in {None,"no_info"}:pass
             else:closed=False
         searched=cov["research_state"]=="searched" and good_search
+        # A later valid review can close a frozen in_review/not_started marker.
+        # An explicit block remains open until a corrected new round.
+        if cov.get("review_state")=="blocked" or not searched:closed=False
         if "available" in statuses:status="available"
         elif "planned" in statuses:status="planned"
         elif "not_available" in statuses:status="not_available"
         elif ids and searched and closed and policy_ok:status="no_info"
         else:
             d=active.get(("coverage",cov["coverage_id"]))
-            status="no_info" if not ids and searched and d and d["outcome"]=="approved" and policy_ok else None
-        if cov.get("review_state")=="blocked" or not searched:closed=False
+            status="no_info" if not ids and searched and closed and d and d["outcome"]=="approved" and policy_ok else None
+        if status=="not_available" and not closed:status=None
         complete=searched and closed and status is not None
-        if not complete:problems.append(Problem("W_COVERAGE_OPEN",cov["coverage_id"],"Search/review incomplete"))
+        work_state=derive_work_state(cov,complete,searched)
+        if not complete:problems.append(Problem("W_COVERAGE_OPEN",cov["coverage_id"],"Search/review incomplete: "+work_state))
         historical="not_applicable" if not accepted else "supported"
         for cid in accepted:
             d=active[("candidate",cid)]
@@ -199,8 +216,10 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
             for v in active[('candidate',cid)].get('approved_profiles',[])})
         cells.append({k:cov[k] for k in ["coverage_id","company_id","principle_id","technology_id"]}|{
           "final_status":status,"approved_candidate_ids":accepted,"approved_profiles":profiles,"historical_state":historical,"complete":complete,
+          "research_state":cov["research_state"],"review_state":cov["review_state"],"block_reason":cov.get("block_reason"),"work_state":work_state,
           "products":[{"candidate_id":cid,"product_scope":active[("candidate",cid)]["approved_scope"],"product_scope_id":candidates[cid]["product_scope_id"],
            "solution_name":candidates[cid]["solution_name"],"integration":candidates[cid]["integration"],"evidence_ids":active[("candidate",cid)]["evidence_ids"],
+           "claim_status":active[("candidate",cid)]["final_status"],
            **({"scope_kind":"category"} if candidates[cid].get("scope_kind")=="category" else {})} for cid in accepted]})
     criteria=[];criteria_closed=True
     for k in snapshot["criteria"]:
