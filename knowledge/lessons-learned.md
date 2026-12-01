@@ -44,3 +44,9 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Verbindliche Fortsetzung bearbeitbarer Aufgaben; zulässige Unterbrechung konkret begründen, Entwürfe weiterhin möglich. Keine erzwungene Endlosschleife, kein automatisches Orchestrieren in FIX-03.
 - FIX-04/06/09 und DEV-02/03/04/05 bleiben getrennt. Datenvertrag, Matrixstatus und technische Regelversion 1.1 bleiben strukturell unverändert. Neue Instruktionshashes für neue Läufe.
 - Prüfplan: `docs/qa/fix-03-test-plan.md`. Keine neue Herstellerrecherche.
+
+### Abnahmestand FIX-03 – 2026-12-01
+
+- Nutzer meldet erfolgreichen Offline-Preflight; Merge in main über PR #3 (db6618df3d5965163e21338cd5c2e7ee8f0f0ee8) verifiziert.
+- 131 Unit-Tests und 103 Preflight-Prüfungen sind Sollwerte. Kein separater Unit-Testnachweis oder Preflight-Rohlog vorgelegt; keine eigene erneute Testausführung. Details: `docs/qa/fix-03-test-plan.md`.
+- FIX-03 integriert; verbleibenden Testnachweis nachtragen. Fortsetzung mit FIX-04. Keine neue Recherche und keine fachliche Marktfreigabe.

@@ -14,4 +14,13 @@ Soll: 131 Unit-Tests (117 Bestand + 14 neu), 103 bestehende Offline-Preflight-Pr
 
 ## Grenzen
 
-Das Gate nutzt bestehendes coverage_complete; keine automatische externe Blockerprüfung oder LLM-Steuerung. BLOCKED bedeutet ausschließlich dokumentierte Blocker aller offenen Coverage-Zellen ohne zusätzliche Kriterien-/Reviewpolicy-Warnung, nicht nachgewiesene Unmöglichkeit. Exit 2 auch bei BLOCKED. Historische Beleglücken, fehlgeschlagene Suchversuche und Matrixstatus bleiben Gegenstand separater FIXs. Keine neue Baseline-Promotion. Tatsächliche Befolgung der Fortsetzungsregeln in Phase 3 testen. Neue Instruktionshashes gelten für neue Läufe. Technische Abnahme und Merge noch ausstehend.
+Das Gate nutzt bestehendes coverage_complete; keine automatische externe Blockerprüfung oder LLM-Steuerung. BLOCKED bedeutet ausschließlich dokumentierte Blocker aller offenen Coverage-Zellen ohne zusätzliche Kriterien-/Reviewpolicy-Warnung, nicht nachgewiesene Unmöglichkeit. Exit 2 auch bei BLOCKED. Historische Beleglücken, fehlgeschlagene Suchversuche und Matrixstatus bleiben Gegenstand separater FIXs. Keine neue Baseline-Promotion. Tatsächliche Befolgung der Fortsetzungsregeln in Phase 3 testen. Neue Instruktionshashes gelten für neue Läufe. Preflight laut Nutzer erfolgreich; Merge verifiziert; gesonderter Unit-Testnachweis noch offen.
+
+## Abnahmestand 2026-12-01
+
+- Implementierungscommit: 260015f7d3e8e0a0bc7c379968f3e19f1d9421bc.
+- Merge PR #3 in main: db6618df3d5965163e21338cd5c2e7ee8f0f0ee8; Elterncommit und Merge-Metadaten verifiziert.
+- Offline-Preflight: laut Nutzer erfolgreich. Kein Rohlog/Screenshot und keine separat bestätigte Anzahl im aktuellen Nachweis; 103/103 bleibt der Sollwert.
+- Unit-Tests: 131 Soll (117 Bestand + 14 neu). Ergebnis nicht gesondert vom Nutzer bestätigt; kein eigener erneuter Testlauf.
+- Fachliche LLM-Verhaltensprüfung in Phase 3 ausstehend. Enterprise-Übertragung und dortige Prüfung ausstehend.
+- Implementiert und integriert; technische Vollabnahme erst mit gesondertem Unit-Testnachweis dokumentierbar. Nächster Arbeitsschritt FIX-04.
