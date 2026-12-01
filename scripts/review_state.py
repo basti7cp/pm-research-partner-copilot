@@ -1,6 +1,7 @@
 """Review records are assertions by identified reviewers, not automatic fact discovery."""
 import copy
 from contracts import Problem, COMMON_CHECKS, VERIFY_CHECKS, validate_contract,valid_time,valid_date,STATUSES
+from source_weighting import validate_assessments,assess_decision
 
 def _active(reviews):
     rows=reviews.get("decisions",[])
@@ -91,9 +92,17 @@ def validate_reviews(run:dict,snapshot:dict,receipt:dict,reviews:dict,catalog:di
         if not d.get("reason") or not valid_time(d.get("reviewed_at")):err("E_SCHEMA",str(did),"Reason and review time required")
         if not isinstance(d.get("evidence_ids"),list):err("E_REF",str(did),"Evidence list required");continue
         owner=target.get("candidate_id") if kind=="criterion" and target else d.get("target_id")
+        if run.get("route_id")=="ethernet" and kind in ("candidate","criterion") and (
+                any(not isinstance(eid,str) or not eid.strip() for eid in d["evidence_ids"])
+                or len(d["evidence_ids"])!=len(set(d["evidence_ids"]))):
+            err("E_SCHEMA",str(did),"Review evidence IDs must be unique nonblank strings");continue
         for eid in d["evidence_ids"]:
             if eid not in evidence or (kind!="coverage" and evidence[eid]["candidate_id"]!=owner):
                 err("E_REF",str(did),"Evidence missing or belongs to another candidate")
+        if run.get("route_id")=="ethernet" and kind in ("candidate","criterion") and target is not None:
+            owner_candidate=targets["candidate"].get(owner)
+            if owner_candidate is not None:
+                problems+=validate_assessments(d,owner_candidate,evidence)
         if kind=="candidate" and target is not None:
             # Explicit, candidate-bound evidence subsets. Missing old metadata stays open.
             for field,ids_key,bool_keys in (
@@ -158,6 +167,20 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
     policy=run["review_policy"];kind=reviews.get("review_kind")
     policy_ok=policy=="self_allowed" or (policy=="human_required" and kind=="human") or (policy=="independent_required" and kind in {"independent_ai","human"})
     if not policy_ok:problems.append(Problem("W_REVIEW_POLICY","reviews","Required reviewer independence not met"))
+    ethernet=run["route_id"]=="ethernet"
+    gates={}
+    def gate(d,owner,criterion=None):
+        key=d["decision_id"]
+        if key not in gates:
+            required={e["evidence_id"] for e in evidence.values() if e["candidate_id"]==owner
+                      and e["relationship"]=="contradicts" and (criterion is None or criterion in e.get("supports_fields",[]))}
+            gates[key]=assess_decision(d,evidence,sources,required)
+        return gates[key]
+    def released_profiles(c,d):
+        if ethernet:return gate(d,c["candidate_id"])["profiles"]
+        if any(evidence[eid]["relationship"] in {"anchor","support"} and "communication_profiles" in evidence[eid].get("supports_fields",[])
+               for eid in d["evidence_ids"]):return sorted(set(d.get("approved_profiles") or []))
+        return []
     def evidence_ready(e):
         s=sources[e["source_id"]]
         if s["access_state"]!="retrieved" or not s["source_type"].startswith("official_"):return False
@@ -188,6 +211,16 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
         if status not in {"available","planned","not_available"}:return False
         if any(checks.get(k) is not True for k in required):return False
         if not isinstance(d.get("confidence"),(int,float)) or isinstance(d["confidence"],bool) or d["confidence"]<95:return False
+        if ethernet:
+            g=gate(d,c["candidate_id"])
+            if not g["anchors"]:
+                problems.append(Problem("W_STATUS_ANCHOR_OPEN",c["candidate_id"],"No eligible decisive official status anchor"))
+            for gap in g["gaps"]:problems.append(Problem("W_EVIDENCE_OPEN",c["candidate_id"],gap))
+            ok=bool(g["anchors"] and not g["gaps"])
+            if ok and status=="available":
+                missing=set(d.get("approved_profiles") or [])-set(g["profiles"])
+                if missing:problems.append(Problem("W_PROFILE_EVIDENCE_OPEN",c["candidate_id"],"No eligible exact profile evidence: "+", ".join(sorted(missing))))
+            return ok
         ev=[evidence[eid] for eid in d.get("evidence_ids",[]) if eid in evidence]
         anchors=[e for e in ev if e["relationship"]=="anchor"]
         if not anchors or not d.get("approved_scope"):return False
@@ -206,7 +239,9 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
                    and evidence[eid]["candidate_id"]==c["candidate_id"]
                    and evidence[eid]["relationship"] in {"anchor","support"}
                    and field in evidence[eid].get("supports_fields",[])
-                   and evidence_ready(evidence[eid]) for eid in ids):return []
+                   and (eid in gate(d,c["candidate_id"])["decisive"]
+                        and field in gate(d,c["candidate_id"])["decisive"][eid]["approved_fields"]
+                        if ethernet else evidence_ready(evidence[eid])) for eid in ids):return []
         return sorted(ids)
 
     def history(c,d):
@@ -286,39 +321,77 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
                 problems.append(Problem("W_HISTORICAL_CLAIM_OPEN",cid,"Historical baseline not established for "+cov["coverage_id"]))
         if historical=="open":problems.append(Problem("W_HISTORICAL_OPEN",cov["coverage_id"],"Historical baseline not established"))
         profiles=sorted({v for cid in accepted if active[("candidate",cid)]["final_status"]=="available"
-            and any(evidence[eid]['relationship'] in {'anchor','support'} and 'communication_profiles' in evidence[eid].get('supports_fields',[]) for eid in active[('candidate',cid)]['evidence_ids'])
-            for v in active[('candidate',cid)].get('approved_profiles',[])})
+                         for v in released_profiles(candidates[cid],active[("candidate",cid)])})
         cells.append({k:cov[k] for k in ["coverage_id","company_id","principle_id","technology_id"]}|{
           "final_status":status,"approved_candidate_ids":accepted,"approved_profiles":profiles,"historical_state":historical,"complete":complete,
           "research_state":cov["research_state"],"review_state":cov["review_state"],"block_reason":cov.get("block_reason"),"work_state":work_state,
           "products":[{"candidate_id":cid,"product_scope":active[("candidate",cid)]["approved_scope"],"product_scope_id":candidates[cid]["product_scope_id"],
-           "solution_name":candidates[cid]["solution_name"],"integration":candidates[cid]["integration"],"evidence_ids":active[("candidate",cid)]["evidence_ids"],
+           "solution_name":candidates[cid]["solution_name"],"integration":candidates[cid]["integration"],
+           "evidence_ids":sorted(gate(active[("candidate",cid)],cid)["decisive"]) if ethernet else active[("candidate",cid)]["evidence_ids"],
+           **({"review_evidence_ids":active[("candidate",cid)]["evidence_ids"],
+               "context_evidence_ids":gate(active[("candidate",cid)],cid)["context"],
+               "resolved_conflict_ids":gate(active[("candidate",cid)],cid)["resolved"],
+               "status_anchor_ids":gate(active[("candidate",cid)],cid)["anchors"],
+               "review_confidence":active[("candidate",cid)]["confidence"]} if ethernet else {}),
            "claim_status":active[("candidate",cid)]["final_status"],
            "mode":candidates[cid].get("mode"),
-           "approved_profiles":sorted(set(active[("candidate",cid)].get("approved_profiles") or []))
-             if active[("candidate",cid)]["final_status"]=="available" and
-             any(evidence[eid]["relationship"] in {"anchor","support"} and "communication_profiles" in evidence[eid].get("supports_fields",[])
-                 for eid in active[("candidate",cid)]["evidence_ids"]) else [],
+           "approved_profiles":released_profiles(candidates[cid],active[("candidate",cid)])
+             if active[("candidate",cid)]["final_status"]=="available" else [],
            "historical_state":"supported" if claim_history[cid] else "open",
            "historical_evidence_ids":claim_history[cid],
            "event_evidence_ids":claim_events[cid],
            **({"negative_scope":active[("candidate",cid)].get("negative_scope","category")} if active[("candidate",cid)]["final_status"]=="not_available" else {}),
            **({"scope_kind":"category"} if candidates[cid].get("scope_kind")=="category" else {})} for cid in accepted]})
-    criteria=[];criteria_closed=True
+    criteria=[];criteria_closed=True;released_criteria=set()
     for k in snapshot["criteria"]:
         d=active.get(("criterion",k["criterion_id"]))
         contradictions={e['evidence_id'] for e in evidence.values() if e['candidate_id']==k['candidate_id']
             and e['relationship']=='contradicts' and k['key'] in e.get('supports_fields',[])}
         resolved=set(d.get('resolved_contradiction_ids',[])) & set(d.get('evidence_ids',[])) if d else set()
-        ok=bool(d and d["outcome"]=="approved" and policy_ok and d.get("confidence",0) is not None and d.get("confidence",0)>=95
-            and d.get('checks',{}).get('criterion_value_supported') is True and d.get("evidence_ids")
-            and contradictions.issubset(resolved)
-            and any(evidence[eid]['relationship'] in {'anchor','support'} and k['key'] in evidence[eid].get('supports_fields',[]) for eid in d['evidence_ids'])
-            and all(evidence_ready(evidence[eid]) for eid in d['evidence_ids']))
+        common_ok=bool(d and d["outcome"]=="approved" and policy_ok and d.get("confidence",0) is not None and d.get("confidence",0)>=95
+            and d.get('checks',{}).get('criterion_value_supported') is True and d.get("evidence_ids"))
+        if ethernet and common_ok:
+            g=gate(d,k["candidate_id"],k["key"])
+            ok=not g["gaps"] and any(k["key"] in a["approved_fields"] for a in g["decisive"].values())
+            for gap in g["gaps"]:problems.append(Problem("W_EVIDENCE_OPEN",k["criterion_id"],gap))
+        else:
+            ok=bool(common_ok and not ethernet and contradictions.issubset(resolved)
+                and any(evidence[eid]['relationship'] in {'anchor','support'} and k['key'] in evidence[eid].get('supports_fields',[]) for eid in d['evidence_ids'])
+                and all(evidence_ready(evidence[eid]) for eid in d['evidence_ids']))
+        if ok:released_criteria.add(k["criterion_id"])
         if not d or d["outcome"]=="open" or (d['outcome']=='approved' and not ok):criteria_closed=False;problems.append(Problem("W_CRITERION_OPEN",k["criterion_id"],"Criterion review incomplete"))
         criteria.append({**copy.deepcopy(k),"value":k["value"] if ok else None,"review_outcome":d["outcome"] if d else "open"})
     error=any(p.code.startswith("E_") for p in problems);complete=all(c["complete"] for c in cells) and criteria_closed and policy_ok and not error
+    audit=[]
+    if ethernet and not error:
+        released={p["candidate_id"]:p for c in cells for p in c["products"]}
+        for (target_type,target_id),d in active.items():
+            if target_type not in {"candidate","criterion"}:continue
+            product=released.get(target_id) if target_type=="candidate" else None
+            criterion=next((k for k in criteria if k["criterion_id"]==target_id),None) if target_type=="criterion" else None
+            g=gates.get(d["decision_id"],{})
+            target_released=product is not None or target_id in released_criteria and target_type=="criterion"
+            assessments={a["evidence_id"]:a for a in d.get("evidence_assessments",[])}
+            for eid in d["evidence_ids"]:
+                a=assessments.get(eid,{})
+                effective=[]
+                if target_released and eid in g.get("decisive",{}):
+                    if product:
+                        if "status" in a["approved_fields"]:effective.append("status")
+                        if set(a.get("approved_profiles",[])) & set(product["approved_profiles"]):effective.append("communication_profiles")
+                        if eid in product["event_evidence_ids"]:effective.append("event_date")
+                    elif criterion and criterion["key"] in a["approved_fields"]:effective.append(criterion["key"])
+                audit.append({"decision_id":d["decision_id"],"target_type":target_type,"target_id":target_id,
+                    "evidence_id":eid,"usage":a.get("usage","unassessed"),
+                    "requested_fields":a.get("approved_fields",[]),"effective_fields":effective,
+                    "effective_profiles":sorted(set(a.get("approved_profiles",[])) & set(product["approved_profiles"])) if product and "communication_profiles" in effective else [],
+                    "reason":a.get("reason"),"scope_matches":a.get("scope_matches"),"authenticity_checked":a.get("authenticity_checked"),
+                    "direct_claim":a.get("direct_claim"),"review_confidence":d.get("confidence"),"review_outcome":d["outcome"],
+                    "target_released":target_released,"conflict_resolved":eid in g.get("resolved",[]) and target_released,
+                    "resolution":copy.deepcopy(g.get("resolutions",{}).get(eid)) if eid in g.get("resolved",[]) and target_released else None})
+
     return {"schema_version":"1.0","run_id":run["run_id"],"route_id":run["route_id"],"scope":run["scope"],"cells":cells,"criteria":criteria,
+       **({"evidence_review":audit} if ethernet else {}),
        "candidates":copy.deepcopy(snapshot["candidates"]),"sources":copy.deepcopy(snapshot["sources"]),"evidence":copy.deepcopy(snapshot["evidence"]),
        "search_failure_summary":{"search_count":len(searches),"failed_search_count":sum(s["outcome"]=="failed" for s in searches.values()),
                                  "coverage_pairs":failure_pairs},

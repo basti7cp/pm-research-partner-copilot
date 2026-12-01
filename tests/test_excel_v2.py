@@ -1,7 +1,7 @@
 import copy,tempfile,unittest
 from pathlib import Path
 from helpers import *
-from review_state import derive_final
+from helpers import derive_fixture_final as derive_final
 from xlsx_writer import write_xlsx
 try:
     from build_excel import build_report_sheets

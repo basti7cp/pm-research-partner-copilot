@@ -4,7 +4,7 @@ import argparse,copy,hashlib,json,subprocess,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 sys.path[:0]=[str(ROOT/'scripts'),str(ROOT/'tests')]
-from helpers import run_fixture,approved_case
+from helpers import run_fixture,approved_case,synthetic_review_with_assessments
 from import_legacy import initial_research
 from review_state import derive_final
 from storage import read_json,write_json_atomic,sha256_file
@@ -87,7 +87,7 @@ class Preflight:
   old_anchor.update(claim_scope='SYNTHETIC explicit roadmap at baseline',paraphrase='SYNTHETIC planned device at baseline')
   old_d=next(d for d in old_v['decisions'] if d['target_id']==cid and d['target_type']=='candidate')
   old_d.update(final_status='planned',approved_profiles=[]);old_d['checks'].update(explicit_official_plan=True,plan_scope_matches=True)
-  baseline,problems=derive_final(old_run,old_r,old_v,self.catalog)
+  baseline,problems=derive_final(old_run,old_r,synthetic_review_with_assessments(old_run,old_r,old_v),self.catalog)
   self.check(name+': synthetic normalized baseline complete',baseline['coverage_complete'] and not any(p.code.startswith('E_') for p in problems))
   normalized=rd/'synthetic-normalized.json';write_json_atomic(normalized,baseline)
   registry=rd/'synthetic-registry.json';write_json_atomic(registry,{'schema_version':'1.0','baselines':[{
@@ -105,12 +105,19 @@ class Preflight:
   launch_review=next(d for d in reviews['decisions'] if d['target_id']==cid and d['target_type']=='candidate')
   launch_review['evidence_ids'].append(event['evidence_id'])
   launch_review['event_checks']={'event_scope_matches':True,'event_evidence_ids':[event['evidence_id']],'reason':'Synthetic exact product launch'}
+  secondary=copy.deepcopy(current_anchor)
+  secondary.update(evidence_id='context-article',source_id='context-source',relationship='support',supports_fields=['background'])
+  research['sources'].append({'source_id':'context-source','title':'SYNTHETIC secondary context','url':'https://example.invalid/context',
+   'source_type':'third_party','access_state':'retrieved','retrieved_at':'2026-10-19','publication_date':None,'revision_date':None})
+  research['evidence'].append(secondary)
+  next(c for c in research['candidates'] if c['candidate_id']==cid)['evidence_ids'].append('context-article')
+  launch_review['evidence_ids'].append('context-article')
   if pdf_block:
    ev=next(e for e in research['evidence'] if e['evidence_id']=='license-evidence');ev.update(pdf_required=True,pdf_visual_check='not_applicable')
   write_json_atomic(rd/'run.json',run);self.cli(rd,'init',registry=registry)
   write_json_atomic(rd/'research.json',research,overwrite=True);self.cli(rd,'freeze','--round','round-001',registry=registry)
   receipt=read_json(rd/'snapshots/round-001.receipt.json');reviews.update(snapshot_sha256=receipt['research_sha256'])
-  write_json_atomic(rd/'reviews/round-001.json',reviews)
+  write_json_atomic(rd/'reviews/round-001.json',synthetic_review_with_assessments(run,research,reviews))
   self.cli(rd,'validate','--round','round-001',registry=registry)
   blocked=policy!='self_allowed' or pdf_block
   if blocked:self.cli(rd,'build','--round','round-001',registry=registry,expected=2)
@@ -126,6 +133,11 @@ class Preflight:
    self.check(name+': history not transferred between candidates',
       next(p for c in f['cells'] for p in c['products'] if p['candidate_id']==cid)['historical_state']=='open'
       and all(p['historical_state']=='supported' for c in f['cells'] for p in c['products'] if p['candidate_id']!=cid))
+   claim=next(p for c in f['cells'] for p in c['products'] if p['candidate_id']==cid)
+   self.check(name+': secondary context retained without approval','context-article' in claim['context_evidence_ids']
+     and 'context-article' not in claim['evidence_ids'] and bool(claim['status_anchor_ids']))
+   audit=next(a for a in f['evidence_review'] if a['evidence_id']=='context-article')
+   self.check(name+': context never has effective fields',audit['usage']=='context' and audit['effective_fields']==[] and audit['target_released'])
   if policy!='self_allowed':self.check(name+': no approval from self under independent policy',all(c['final_status'] is None for c in f['cells']))
   if pdf_block:self.check(name+': PDF criterion withheld',f['criteria'][0]['value'] is None)
   self.inspect_excel(rd,language,blocked)
@@ -149,6 +161,10 @@ class Preflight:
    self.check(rd.name+': PoDL blue',w['PoE-PoDL Matrix']['C6'].value=='PoDL' and w['PoE-PoDL Matrix']['C6'].fill.fgColor.rgb=='FF5B9BD5')
    delta=w['Change log' if language=='en' else 'Delta- und Change-Log']
    self.check(rd.name+': product delta and evidence exported','launch-event' in str(delta['I2'].value))
+   rows=list(source.values);headers=rows[0]
+   usage=headers.index('Usage' if language=='en' else 'Verwendung')
+   typ=headers.index('Source type' if language=='en' else 'Quellenart')
+   self.check(rd.name+': source use and type exported',any(row[0]=='context-article' and row[usage]=='context' and row[typ]=='third_party' for row in rows[1:]))
   w.close()
  def real_import(self):
   rd=self.out/'real-baseline-draft';rd.mkdir();run=self.pinned_run('real-baseline-draft');run['run_kind']='baseline_audit'

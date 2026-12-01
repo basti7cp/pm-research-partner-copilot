@@ -101,13 +101,26 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict)->li
     historical_ids={eid for c in final["cells"] for p in c.get("products",[])
                     for eid in p.get("historical_evidence_ids",[]) if p.get("historical_state")=="supported"}
     event_ids={eid for c in final["cells"] for p in c.get("products",[]) for eid in p.get("event_evidence_ids",[])}
+    audit={}
+    for row in final.get("evidence_review",[]):audit.setdefault(row["evidence_id"],[]).append(row)
     erows=[]
     for e in final.get("evidence",[]):
-        s=sources[e["source_id"]];erows.append([e["evidence_id"],e["candidate_id"],s["source_id"],s["title"],s.get("url"),e["locator"],e["claim_scope"],e["relationship"],s.get("revision_date"),s.get("retrieved_at"),e["pdf_visual_check"],"yes" if e["evidence_id"] in historical_ids else "",
-            "yes" if e["evidence_id"] in event_ids else ""])
+        s=sources[e["source_id"]];rows=audit.get(e["evidence_id"],[])
+        if not rows:rows=[{}]
+        for a in rows:
+            resolution=a.get("resolution") or {}
+            erows.append([e["evidence_id"],e["candidate_id"],s["source_id"],s["title"],s.get("url"),e["locator"],e["claim_scope"],e["relationship"],s.get("revision_date"),s.get("retrieved_at"),e["pdf_visual_check"],
+                s["source_type"],s["access_state"],a.get("decision_id"),a.get("target_type"),a.get("target_id"),a.get("usage","unassessed"),
+                a.get("requested_fields",[]),a.get("effective_fields",[]),a.get("effective_profiles",[]),a.get("review_confidence"),a.get("target_released"),
+                a.get("scope_matches"),a.get("authenticity_checked"),a.get("direct_claim"),a.get("reason"),
+                ("resolved" if a.get("conflict_resolved") else "open") if e["relationship"]=="contradicts" else "",
+                resolution.get("resolution_evidence_ids",[]),resolution.get("reason"),
+                "yes" if e["evidence_id"] in historical_ids and a.get("target_type")=="candidate" and a.get("target_released") else "",
+                "yes" if e["evidence_id"] in event_ids and a.get("target_type")=="candidate" and a.get("target_released") else ""])
     for s in sources.values():
-        if not any(e["source_id"]==s["source_id"] for e in final.get("evidence",[])):erows.append(["","",s["source_id"],s["title"],s.get("url"),"Keine geprüfte Claimzuordnung","","",s.get("revision_date"),s.get("retrieved_at"),"","",""])
-    sheets.append(table_sheet("Quellenverzeichnis",["Evidenz-ID","Kandidat-ID","Quelle-ID","Quelle","Link","Fundstelle","Claim","Beziehung","Revision","Abruf","PDF-Prüfung","Historisch freigegeben","Ereignis freigegeben"],erows,[18,20,20,45,60,30,45,18,16,16,18,24,24]))
+        if not any(e["source_id"]==s["source_id"] for e in final.get("evidence",[])):
+            erows.append(["","",s["source_id"],s["title"],s.get("url"),"Keine geprüfte Claimzuordnung","","",s.get("revision_date"),s.get("retrieved_at"),"",s["source_type"],s["access_state"]]+[""]*18)
+    sheets.append(table_sheet("Quellenverzeichnis",["Evidenz-ID","Kandidat-ID","Quelle-ID","Quelle","Link","Fundstelle","Claim","Beziehung","Revision","Abruf","PDF-Prüfung","Quellenart","Zugriff","Review-ID","Zielart","Ziel-ID","Verwendung","Beantragte Felder","Freigegebene Felder","Freigegebene Profile","Review-Sicherheit","Zielfreigabe","Scope bestätigt","Herkunft geprüft","Direkter Claim","Bewertungsgrund","Widerspruch","Auflösungsbelege","Auflösungsgrund","Historisch freigegeben","Ereignis freigegeben"],erows,[18,20,20,45,60,30,45,18,16,16,18,24,20,20,18,20,18,32,32,32,20,20,20,20,20,50,20,32,50,24,24]))
     drows=[[x.get("coverage_id"),(DISPLAY[x["delta_type"]],DISPLAY[x["delta_type"]]),x.get("change_cause"),x.get("market_change"),_stand(x.get("old_value"),catalog,en),_stand(x.get("new_value"),catalog,en),x.get("event_date"),x.get("evidence_ids"),"\n".join(
         p["product_scope"]+" ["+p["product_scope_id"]+"] · "+p["delta_type"]+" · "+p["market_change"]+
         (" · "+", ".join(sorted({ev["event_date"] for ev in p["events"]})) if p["events"] else "")+
@@ -135,6 +148,10 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict)->li
           'Blau: PoDL; Türkis: PoE + PoDL. Bearbeitungshinweise sind keine Fachstatus.':'Blue: PoDL; cyan: PoE + PoDL. Work states are not content statuses.',
           'Offene Gegen-Technologie, Bearbeitungszustand und Blocker: siehe Prüfstand.':'See Review status for outstanding technology checks, work states and blockers.',
           'Bearbeitungsstand':'Work state','Recherchezustand (Snapshot)':'Research state (snapshot)','Reviewzustand (Snapshot)':'Review state (snapshot)','Blocker':'Blocker','Historisch freigegeben':'Historical approval','Ereignis freigegeben':'Event approval',
+          'Quellenart':'Source type','Zugriff':'Access state','Review-ID':'Review ID','Zielart':'Target type','Ziel-ID':'Target ID',
+          'Verwendung':'Usage','Beantragte Felder':'Requested fields','Freigegebene Felder':'Released fields','Freigegebene Profile':'Released profiles',
+          'Review-Sicherheit':'Review confidence','Zielfreigabe':'Target released','Scope bestätigt':'Scope confirmed','Herkunft geprüft':'Authenticity checked',
+          'Direkter Claim':'Direct claim','Bewertungsgrund':'Assessment reason','Widerspruch':'Conflict','Auflösungsbelege':'Resolution evidence','Auflösungsgrund':'Resolution reason',
           'Produktänderungen':'Product changes','Historisch offene Kandidaten':'Open historical claims','Historisch belegte Kandidaten':'Supported historical claims',
           'Separat im Manifest; keine automatische Quellenprüfung':'Separate manifest; sources not automatically verified',
           'Keine geprüfte Claimzuordnung':'No reviewed claim relationship'}

@@ -1,6 +1,6 @@
 import copy,unittest
 from helpers import *
-from review_state import derive_final
+from helpers import derive_fixture_final as derive_final
 try:
     from compare_matrices import compare_final
 except ImportError:compare_final=None

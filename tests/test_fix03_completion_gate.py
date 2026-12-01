@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from helpers import approved_case, catalog_fixture, empty_research
 from contracts import Problem
-from review_state import derive_final
+from helpers import derive_fixture_final as derive_final
 from quality_report import render_completion
 from storage import read_json, write_json_atomic, sha256_file
 
@@ -51,7 +51,8 @@ class CompletionGateTests(unittest.TestCase):
         if with_review:
             receipt = read_json(self.rd / "snapshots/round-001.receipt.json")
             self.review["snapshot_sha256"] = receipt["research_sha256"]
-            write_json_atomic(self.rd / "reviews/round-001.json", self.review)
+            from helpers import synthetic_review_with_assessments
+            write_json_atomic(self.rd / "reviews/round-001.json", synthetic_review_with_assessments(self.run,self.research,self.review))
 
     def validate(self, expected, strict=True):
         return self.cmd("validate", "--round", "round-001",

@@ -3,7 +3,8 @@ import copy
 import unittest
 from helpers import approved_case, catalog_fixture, empty_research
 from contracts import validate_contract
-from review_state import derive_final, validate_reviews
+from review_state import validate_reviews
+from helpers import derive_fixture_final as derive_final
 from quality_report import render_quality
 
 

@@ -2,7 +2,7 @@
 import copy
 import unittest
 from helpers import approved_case,catalog_fixture
-from review_state import derive_final
+from helpers import derive_fixture_final as derive_final
 from compare_matrices import compare_final
 from build_excel import build_report_sheets
 from quality_report import render_quality
@@ -127,8 +127,15 @@ class HistoricalClaimTests(unittest.TestCase):
         self.assertEqual("open",self.product(self.final())["historical_state"])
 
     def test_old_non_status_evidence_not_historical(self):
+        # FIX-08 requires a separate actual status anchor for current approval.
+        current=copy.deepcopy(self.r["evidence"][0])
+        current.update(evidence_id="current-status",supports_fields=["status"],temporal_basis="current_only")
+        self.r["evidence"].append(current);self.candidate("c1")["evidence_ids"].append("current-status")
+        self.decision("c1")["evidence_ids"].append("current-status")
         self.r["evidence"][0]["supports_fields"]=["communication_profiles"]
-        self.assertEqual("open",self.product(self.final())["historical_state"])
+        f=self.final()
+        self.assertEqual("available",f["cells"][0]["final_status"])
+        self.assertEqual("open",self.product(f)["historical_state"])
 
     def test_current_only_not_historical(self):
         self.r["evidence"][0]["temporal_basis"]="current_only"

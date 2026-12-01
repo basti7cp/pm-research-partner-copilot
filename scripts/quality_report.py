@@ -99,6 +99,15 @@ def render_quality(run:dict,final:dict|None,problems:list[Problem],*,snapshot:di
                   "Historische Freigabe ist getrennt von der aktuellen Fachfreigabe.",""]
         for cid,pid,scope in historical_open:lines.append(f"- {cid} | {pid} | {scope}")
         lines.append("")
+    if final is not None and "evidence_review" in final and not any(p.code.startswith("E_") for p in problems):
+        audit=final["evidence_review"]
+        lines += ["## Evidenzgewichtung (FIX-08)","",
+                  "Sicherheitslevel sind dokumentierte Reviewerurteile, keine statistischen Wahrscheinlichkeiten.",
+                  f"Entscheidende Evidenzbewertungen: {sum(a['usage']=='decisive' for a in audit)}",
+                  f"Bewertungen mit freigegebenen Feldern: {sum(bool(a['effective_fields']) for a in audit)}",
+                  f"Kontextbewertungen: {sum(a['usage']=='context' for a in audit)}",
+                  f"Nicht bewertete Reviewreferenzen: {sum(a['usage']=='unassessed' for a in audit)}",
+                  f"Nicht freigegebene Konfliktauflösungen: {sum(a['usage']=='conflict' and not a['conflict_resolved'] for a in audit)}",""]
     lines += ["## Befunde",""]
     lines += [f"- {p.code} · {p.path}: {p.message}" for p in problems] or ["Keine technischen Befunde; dies ersetzt keine fachliche Quellenprüfung."]
     return "\n".join(lines)+"\n"

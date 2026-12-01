@@ -51,3 +51,43 @@ def approved_case(technology_id="ethernet_apl"):
        "reason":"Synthetic fixture","open_gaps":[],"reviewed_at":"2026-10-19","supersedes_decision_id":None}]}
     return run,research,review
 
+
+def synthetic_review_with_assessments(run,research,reviews):
+    """Adapt only old synthetic test fixtures to FIX-08.
+    This is not a review algorithm, and never imported by production code.
+    Explicitly authored groups are preserved. No missing reference is repaired.
+    """
+    result=copy.deepcopy(reviews)
+    if run.get("route_id")!="ethernet":return result
+    evidence={e["evidence_id"]:e for e in research["evidence"]}
+    criteria={k["criterion_id"]:k for k in research["criteria"]}
+    for d in result.get("decisions",[]):
+        if d.get("target_type") not in {"candidate","criterion"} or d.get("outcome")!="approved" or "evidence_assessments" in d:continue
+        rows=[];criterion=criteria.get(d["target_id"]) if d["target_type"]=="criterion" else None
+        for eid in d.get("evidence_ids",[]):
+            e=evidence.get(eid)
+            if not e:continue
+            fields=list(e["supports_fields"])
+            if criterion is not None:fields=[f for f in fields if f==criterion["key"]]
+            else:fields=[f for f in fields if f in {"status","communication_profiles","event_date"}]
+            if d.get("final_status") not in {"available","planned","not_available"}:fields=[f for f in fields if f!="status"]
+            usage="conflict" if e["relationship"]=="contradicts" else ("decisive" if fields else "context")
+            if usage!="decisive":fields=[]
+            rows.append({"evidence_id":eid,"usage":usage,"approved_fields":fields,
+                "status_supported":d.get("final_status") if "status" in fields else None,
+                "approved_profiles":list(d.get("approved_profiles") or []) if "communication_profiles" in fields else [],
+                "scope_matches":True,"authenticity_checked":True,"direct_claim":usage=="decisive",
+                "reason":"Synthetic fixture assertion, not a real source review"})
+        d["evidence_assessments"]=rows
+        decisive=[a["evidence_id"] for a in rows if a["usage"]=="decisive"]
+        if decisive:
+            d["contradiction_resolutions"]=[{"contradiction_id":eid,"resolution_evidence_ids":decisive,
+                "reason":"Synthetic explicit resolution from existing fixture"} for eid in d.get("resolved_contradiction_ids",[])
+                if any(a["evidence_id"]==eid and a["usage"]=="conflict" for a in rows)]
+    return result
+
+
+def derive_fixture_final(run,research,reviews,catalog):
+    """Execute real production gates on explicit synthetic fixture assertions."""
+    from review_state import derive_final
+    return derive_final(run,research,synthetic_review_with_assessments(run,research,reviews),catalog)

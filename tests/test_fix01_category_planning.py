@@ -3,7 +3,7 @@ import copy
 import unittest
 from helpers import approved_case, catalog_fixture
 from contracts import validate_contract
-from review_state import derive_final
+from helpers import derive_fixture_final as derive_final
 from build_excel import build_report_sheets, _stand
 from compare_matrices import compare_final
 

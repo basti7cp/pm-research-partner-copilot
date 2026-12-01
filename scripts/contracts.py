@@ -162,6 +162,8 @@ def validate_contract(run:dict,research:dict,catalog:dict)->list[Problem]:
     for eid,e in evidence.items():
         if e.get("source_id") not in sources or e.get("candidate_id") not in candidates:err("E_REF",eid,"Unknown source or candidate")
         enum(e,"relationship",{"anchor","support","contradicts"},eid)
+        if run.get("route_id")=="ethernet" and "pdf_required" in e and type(e["pdf_required"]) is not bool:
+            err("E_SCHEMA",eid+".pdf_required","Explicit PDF requirement must be boolean")
         enum(e,"temporal_basis",{"current_only","dated_document","dated_event"},eid)
         enum(e,"pdf_visual_check",{"passed","failed","not_done","not_applicable"},eid)
         if not e.get("locator") or not e.get("claim_scope"):err("E_SCHEMA",eid,"Claim scope and locator required")
