@@ -111,3 +111,11 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Produktbezogener Ethernet-Negativclaim ausdrücklich negative_scope=product mit direktem offiziellen Statusanker und allen gemeinsamen Checks; keine negative Kategorieaggregation. Bestehende Kategorie-Negativanforderungen bleiben bestehen. FIX-05/06 weiterhin maßgeblich; kein neues Completion Gate.
 - Excel-Quellenverzeichnis, Prüfstand, Change-Log erweitert; keine neuen Sheets/Fachstatus. Schema 1.0/Regelstand 1.1 bleiben strukturell kompatibel. Alte Artefakte nicht verändern; neue Instruktionshashes für neue Läufe. Historische Datums-/Quellenbewertung vertieft in FIX-08/09; keine neue Marktprüfung oder Baseline-Promotion.
 - Prüfplan: docs/qa/fix-07-test-plan.md.
+
+### Abnahmestand FIX-07 – 2026-12-01
+
+- Implementierung 46268d0d735d8820110c012708e07f578b4e5163; Korrekturcommit 2f62846b16ca9c8da376a449fb7179892e6c79fe; Merge PR #7 in main ebd877d3c97913b294622c0637a7407005db8e26. Merge-Metadaten und Elterncommit verifiziert.
+- Erster Testlauf: 229 Tests, 1 Failure und 11 Errors; sichtbare Importfehler wegen fehlendem openpyxl, historische FIX-01-Fixture nicht aktualisiert. Korrektur ausschließlich synthetische Fixture (explizite historische Freigabe und zusätzliche Assertions), keine Abschwächung produktiver Checks. Installation und git pull.
+- Erneuter Nutzer-Screenshot: Ran 229 tests in 5.504s, OK. Erster erneuter Preflight-Abbruch: FileExistsError, da data/runs/fix07-preflight bereits existierte; unveränderte Schutzfunktion gegen Überschreiben. Neuer Ausgabepfad fix07-preflight-002 empfohlen. Nutzer meldet anschließend 114 passed checks. Sollwerte erreicht; kein eigener erneuter Testlauf, kein vollständiges Rohlog/Commit-Hash im Screenshot, kein Screenshot des erfolgreichen Preflights.
+- Lessons Learned: vor Wiederholung stets neuen Ausgabepfad wählen; bei verschärften Reviewpflichten auch alte synthetische Fixtures prüfen; Abhängigkeiten installieren. Automatische Installation bleibt auf später verschoben.
+- Technische Abnahme gemäß Nutzerbelegen bestanden. Keine neue Herstellerrecherche, keine Baseline-Promotion, keine fachliche Marktfreigabe. Enterprise-Übertragung und reale LLM-Erprobung bleiben ausstehend. Nächster Arbeitsschritt FIX-08 – Quellengewichtung.
