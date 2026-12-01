@@ -1,6 +1,6 @@
 """Review records are assertions by identified reviewers, not automatic fact discovery."""
 import copy
-from contracts import Problem, COMMON_CHECKS, VERIFY_CHECKS, validate_contract,valid_time,STATUSES
+from contracts import Problem, COMMON_CHECKS, VERIFY_CHECKS, validate_contract,valid_time,valid_date,STATUSES
 
 def _active(reviews):
     rows=reviews.get("decisions",[])
@@ -94,6 +94,32 @@ def validate_reviews(run:dict,snapshot:dict,receipt:dict,reviews:dict,catalog:di
         for eid in d["evidence_ids"]:
             if eid not in evidence or (kind!="coverage" and evidence[eid]["candidate_id"]!=owner):
                 err("E_REF",str(did),"Evidence missing or belongs to another candidate")
+        if kind=="candidate" and target is not None:
+            # Explicit, candidate-bound evidence subsets. Missing old metadata stays open.
+            for field,ids_key,bool_keys in (
+                ("historical_checks","historical_evidence_ids",("baseline_supported","historical_scope_matches")),
+                ("event_checks","event_evidence_ids",("event_scope_matches",))):
+                group=d.get(field,{})
+                if not isinstance(group,dict):
+                    err("E_SCHEMA",str(did),field+" must be an object");continue
+                for flag in bool_keys:
+                    if flag in group and group[flag] is not None and type(group[flag]) is not bool:
+                        err("E_SCHEMA",str(did),field+"."+flag+" must be true/false/null")
+                ids=group.get(ids_key,[])
+                if not isinstance(ids,list) or any(not isinstance(eid,str) or not eid for eid in ids):
+                    err("E_SCHEMA",str(did),field+" evidence must be a string list");continue
+                if len(ids)!=len(set(ids)):
+                    err("E_SCHEMA",str(did),field+" duplicate evidence IDs")
+                for eid in ids:
+                    if eid not in evidence or evidence[eid]["candidate_id"]!=d["target_id"]:
+                        err("E_REF",str(did),field+" evidence missing or belongs to another candidate")
+                if "reason" in group and (not isinstance(group["reason"],str) or not group["reason"].strip()):
+                    err("E_SCHEMA",str(did),field+" reason must be nonblank text")
+            if "negative_scope" in d:
+                if d["negative_scope"] not in ("product","category") or d.get("final_status")!="not_available":
+                    err("E_REVIEW_TARGET",str(did),"negative_scope only for a negative candidate decision")
+                elif d["negative_scope"]=="product" and (run.get("route_id")!="ethernet" or target.get("scope_kind")=="category"):
+                    err("E_REVIEW_TARGET",str(did),"Product negative scope only for Ethernet product claims")
     for did,d in decisions.items():
         seen={did};prev=d.get("supersedes_decision_id")
         while prev is not None:
@@ -151,17 +177,58 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
             if "product_identified" not in checks or checks["product_identified"] not in (None,False):return False
             if d.get("approved_scope")!=c["product_scope"] or d.get("approved_profiles"):return False
             required.discard("product_identified")
-        if status=="not_available":required|={"explicit_official_negative","entire_category_scope_covered"}
+        # A product-specific discontinuation must never become a category negative.
+        product_negative=status=="not_available" and d.get("negative_scope")=="product"
+        if status=="not_available":
+            required.add("explicit_official_negative")
+            if product_negative:
+                if run["route_id"]!="ethernet" or category_plan or checks.get("entire_category_scope_covered") is True:return False
+            else:required.add("entire_category_scope_covered")
+        if run["route_id"]=="ethernet" and d.get("approved_scope")!=c["product_scope"]:return False
         if status not in {"available","planned","not_available"}:return False
         if any(checks.get(k) is not True for k in required):return False
         if not isinstance(d.get("confidence"),(int,float)) or isinstance(d["confidence"],bool) or d["confidence"]<95:return False
         ev=[evidence[eid] for eid in d.get("evidence_ids",[]) if eid in evidence]
         anchors=[e for e in ev if e["relationship"]=="anchor"]
         if not anchors or not d.get("approved_scope"):return False
-        if category_plan and not any("status" in e.get("supports_fields",[]) for e in anchors):return False
+        if (category_plan or product_negative) and not any("status" in e.get("supports_fields",[]) for e in anchors):return False
         contradictions={e['evidence_id'] for e in evidence.values() if e['candidate_id']==c['candidate_id'] and e['relationship']=='contradicts'}
         if not contradictions.issubset(set(d.get('resolved_contradiction_ids',[])) & set(d.get('evidence_ids',[]))):return False
         return all(evidence_ready(e) for e in ev)
+    def explicit_subset(c,d,group,ids_key,flags,field):
+        g=d.get(group,{})
+        ids=g.get(ids_key,[])
+        reason=g.get("reason")
+        if (not ids or not all(g.get(k) is True for k in flags)
+            or not isinstance(reason,str) or not reason.strip()
+            or d.get("approved_scope")!=c["product_scope"]):return []
+        if not all(eid in d["evidence_ids"] and eid in c["evidence_ids"] and eid in evidence
+                   and evidence[eid]["candidate_id"]==c["candidate_id"]
+                   and evidence[eid]["relationship"] in {"anchor","support"}
+                   and field in evidence[eid].get("supports_fields",[])
+                   and evidence_ready(evidence[eid]) for eid in ids):return []
+        return sorted(ids)
+
+    def history(c,d):
+        ids=explicit_subset(c,d,"historical_checks","historical_evidence_ids",
+                            ("baseline_supported","historical_scope_matches"),"status")
+        def dated(e):
+            src=sources[e["source_id"]]
+            date=e.get("valid_from") or (e.get("event_date") if e["temporal_basis"]=="dated_event" else None) or src.get("revision_date") or src.get("publication_date")
+            return (e["temporal_basis"]!="current_only" and valid_date(date)
+                    and date<=run["baseline_as_of"]
+                    and (e.get("valid_to") is None or e["valid_to"]>=run["baseline_as_of"]))
+        # Review confirms the exact same status/scope at the baseline, not only document age.
+        return ids if ids and all(dated(evidence[eid]) for eid in ids) else []
+
+    def events(c,d):
+        ids=explicit_subset(c,d,"event_checks","event_evidence_ids",
+                            ("event_scope_matches",),"event_date")
+        event_type={"available":"availability_start","not_available":"discontinuation"}.get(d["final_status"])
+        return ids if event_type and all(evidence[eid]["temporal_basis"]=="dated_event"
+                   and evidence[eid].get("event_type")==event_type
+                   and valid_date(evidence[eid].get("event_date")) for eid in ids) else []
+
     # Only a valid, policy-compliant review can resolve a failure for one exact coverage.
     resolutions={(r["coverage_id"],r["failed_search_id"]):r
                  for r in reviews.get("search_failure_resolutions",[])} if policy_ok and not any(p.code.startswith("E_") for p in problems) else {}
@@ -187,7 +254,10 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
         good_search=valid_links and bool(nonfailed) and all((cid,q) in resolutions for q in failed)
         for cid in ids:
             c=candidates[cid];d=active.get(("candidate",cid))
-            if claim_ok(c,d):accepted.append(cid);statuses.append(d["final_status"])
+            if claim_ok(c,d):
+                accepted.append(cid)
+                if not (d["final_status"]=="not_available" and d.get("negative_scope")=="product"):
+                    statuses.append(d["final_status"])
             elif d and d["outcome"]=="rejected" and d.get("final_status") in {None,"no_info"}:pass
             else:closed=False
         searched=cov["research_state"]=="searched" and good_search
@@ -206,10 +276,14 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
         work_state=derive_work_state(cov,complete,searched)
         if not complete:problems.append(Problem("W_COVERAGE_OPEN",cov["coverage_id"],"Search/review incomplete: "+work_state))
         historical="not_applicable" if not accepted else "supported"
+        claim_history={};claim_events={}
         for cid in accepted:
-            d=active[("candidate",cid)]
-            dated=any((evidence[eid].get("valid_from") or sources[evidence[eid]["source_id"]].get("revision_date") or sources[evidence[eid]["source_id"]].get("publication_date") or "9999")<=run["baseline_as_of"] for eid in d["evidence_ids"])
-            if d.get("historical_checks",{}).get("baseline_supported") is not True or not dated:historical="open"
+            d=active[("candidate",cid)];c=candidates[cid]
+            claim_history[cid]=history(c,d)
+            claim_events[cid]=events(c,d)
+            if not claim_history[cid]:
+                historical="open"
+                problems.append(Problem("W_HISTORICAL_CLAIM_OPEN",cid,"Historical baseline not established for "+cov["coverage_id"]))
         if historical=="open":problems.append(Problem("W_HISTORICAL_OPEN",cov["coverage_id"],"Historical baseline not established"))
         profiles=sorted({v for cid in accepted if active[("candidate",cid)]["final_status"]=="available"
             and any(evidence[eid]['relationship'] in {'anchor','support'} and 'communication_profiles' in evidence[eid].get('supports_fields',[]) for eid in active[('candidate',cid)]['evidence_ids'])
@@ -220,6 +294,15 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
           "products":[{"candidate_id":cid,"product_scope":active[("candidate",cid)]["approved_scope"],"product_scope_id":candidates[cid]["product_scope_id"],
            "solution_name":candidates[cid]["solution_name"],"integration":candidates[cid]["integration"],"evidence_ids":active[("candidate",cid)]["evidence_ids"],
            "claim_status":active[("candidate",cid)]["final_status"],
+           "mode":candidates[cid].get("mode"),
+           "approved_profiles":sorted(set(active[("candidate",cid)].get("approved_profiles") or []))
+             if active[("candidate",cid)]["final_status"]=="available" and
+             any(evidence[eid]["relationship"] in {"anchor","support"} and "communication_profiles" in evidence[eid].get("supports_fields",[])
+                 for eid in active[("candidate",cid)]["evidence_ids"]) else [],
+           "historical_state":"supported" if claim_history[cid] else "open",
+           "historical_evidence_ids":claim_history[cid],
+           "event_evidence_ids":claim_events[cid],
+           **({"negative_scope":active[("candidate",cid)].get("negative_scope","category")} if active[("candidate",cid)]["final_status"]=="not_available" else {}),
            **({"scope_kind":"category"} if candidates[cid].get("scope_kind")=="category" else {})} for cid in accepted]})
     criteria=[];criteria_closed=True
     for k in snapshot["criteria"]:

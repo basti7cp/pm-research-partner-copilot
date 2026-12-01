@@ -29,6 +29,9 @@ class Fix01CategoryPlanningTests(unittest.TestCase):
             paraphrase='SYNTHETIC explicit category roadmap, no model', relationship='anchor')
         decision = review['decisions'][0]
         decision.update(final_status='planned', approved_scope=scope, approved_profiles=[])
+        decision['historical_checks'] = {'baseline_supported': True,
+            'historical_scope_matches': True, 'historical_evidence_ids': ['e1'],
+            'reason': 'Synthetic exact category plan at baseline'}
         decision['checks'].update(product_identified=None, explicit_official_plan=True, plan_scope_matches=True)
         return run, research, review
 
@@ -50,6 +53,8 @@ class Fix01CategoryPlanningTests(unittest.TestCase):
         self.assertTrue(final['coverage_complete'])
         self.assertEqual(case, before)
         self.assertEqual('category', final['cells'][0]['products'][0]['scope_kind'])
+        self.assertEqual('supported', final['cells'][0]['products'][0]['historical_state'])
+        self.assertEqual(['e1'], final['cells'][0]['products'][0]['historical_evidence_ids'])
         self.assertEqual([], final['cells'][0]['approved_profiles'])
 
     def test_category_temperature(self):

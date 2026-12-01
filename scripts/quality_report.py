@@ -91,6 +91,14 @@ def render_quality(run:dict,final:dict|None,problems:list[Problem],*,snapshot:di
             lines.append(f"- {pair['coverage_id']} | {pair['failed_search_id']} | {detail}"+
                          (f" | Fehler: {pair['failure_reason']}" if pair["failure_reason"] else ""))
         lines.append("")
+    if final is not None and not any(p.code.startswith("E_") for p in problems):
+        historical_open=[(c["coverage_id"],p.get("candidate_id"),p.get("product_scope"))
+                         for c in final["cells"] for p in c.get("products",[]) if p.get("historical_state")!="supported"]
+        lines += ["## Historische Einzelclaims (FIX-07)","",
+                  f"Historisch offene Einzelclaims: {len(historical_open)}",
+                  "Historische Freigabe ist getrennt von der aktuellen Fachfreigabe.",""]
+        for cid,pid,scope in historical_open:lines.append(f"- {cid} | {pid} | {scope}")
+        lines.append("")
     lines += ["## Befunde",""]
     lines += [f"- {p.code} · {p.path}: {p.message}" for p in problems] or ["Keine technischen Befunde; dies ersetzt keine fachliche Quellenprüfung."]
     return "\n".join(lines)+"\n"

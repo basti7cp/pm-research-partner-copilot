@@ -102,3 +102,12 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Technische Abnahme gemäß Nutzerrückmeldung bestanden; keine fachliche Marktfreigabe. Enterprise-Übertragung und tatsächliche LLM-Befolgung in Phase 3 bleiben ausstehend.
 - Künftige Optimierung: automatische Python-Abhängigkeitsinstallation im Codespace (requirements.txt und Dev Container); vom Nutzer ausdrücklich auf später verschoben, nicht Teil der laufenden FIX-/DEV-/TEST-Planung.
 - Nächster Arbeitsschritt: FIX-07 – Historische Sammelclaims.
+
+## FIX-07 – Historische Sammelclaims (2026-12-01)
+
+- Ursache: historische Prüfung nur als Coverage-Sammelstatus; pauschales baseline_supported und irgendein altes Dokument genügten; Ereignisse wurden gesammelt und der erste Treffer auf Coverage angewandt. claim_status fehlte im Geschäftsvergleich.
+- Lösung: explizite historische und Ereignis-Reviewteilmengen je Kandidat, genaue Scope-Abgrenzung und separate historische Produktfelder; alte fehlende Metadaten bleiben offen. Historische Restaufgaben mit Candidate-ID; aktuelle Belegfreigabe bleibt getrennt.
+- Produktvergleich über stabile product_scope_id/scope_kind/mode. Keine Zuordnung per laufabhängiger Candidate-ID oder automatische Trennzeichen-Aufspaltung. Mehrdeutige Identität bleibt unklar. product_changes erhält alle bestätigten Einzelereignisse, nicht nur den ersten Treffer; zusätzliche Produkteinführung ist Coverage changed, nicht erstmals verfügbar. Fehlende Zeile ist keine Abkündigung.
+- Produktbezogener Ethernet-Negativclaim ausdrücklich negative_scope=product mit direktem offiziellen Statusanker und allen gemeinsamen Checks; keine negative Kategorieaggregation. Bestehende Kategorie-Negativanforderungen bleiben bestehen. FIX-05/06 weiterhin maßgeblich; kein neues Completion Gate.
+- Excel-Quellenverzeichnis, Prüfstand, Change-Log erweitert; keine neuen Sheets/Fachstatus. Schema 1.0/Regelstand 1.1 bleiben strukturell kompatibel. Alte Artefakte nicht verändern; neue Instruktionshashes für neue Läufe. Historische Datums-/Quellenbewertung vertieft in FIX-08/09; keine neue Marktprüfung oder Baseline-Promotion.
+- Prüfplan: docs/qa/fix-07-test-plan.md.
