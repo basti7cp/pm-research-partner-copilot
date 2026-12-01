@@ -93,3 +93,12 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Completion Gate nutzt dieselbe abgeleitete Arbeitsdiagnose; FIX-04 und FIX-05 bleiben maßgeblich. Offene Kriterien und Historie weiterhin separat. Keine Änderung der Baseline-Freigabe/CLI oder der Vergleichsregeln.
 - Schema 1.0/Regelstand 1.1 unverändert; additive Ergebnisfelder; nichtleerer Text für Blocker erforderlich. Keine neue Recherche, keine Baseline-Promotion, keine rückwirkende Änderung alter Artefakte. Unbelegt bleibt spätere Idee.
 - Prüfplan: docs/qa/fix-06-test-plan.md.
+
+### Abnahmestand FIX-06 – 2026-12-01
+
+- Implementierungscommit: 924b955ce2d031ebc6bf61701385d0b96d111ca0.
+- Merge PR #6 in main: 2d798bd49461b4135af240d5867cb0f67ffabb6e; Merge-Metadaten und Elterncommit verifiziert.
+- Nutzer meldet 108 passed checks im Offline-Preflight und bestätigt alle 197 Unit-Tests als OK. Sollwerte laut Nutzerrückmeldung erreicht; kein eigener erneuter Testlauf, kein Rohlog oder Screenshot für diesen Lauf.
+- Technische Abnahme gemäß Nutzerrückmeldung bestanden; keine fachliche Marktfreigabe. Enterprise-Übertragung und tatsächliche LLM-Befolgung in Phase 3 bleiben ausstehend.
+- Künftige Optimierung: automatische Python-Abhängigkeitsinstallation im Codespace (requirements.txt und Dev Container); vom Nutzer ausdrücklich auf später verschoben, nicht Teil der laufenden FIX-/DEV-/TEST-Planung.
+- Nächster Arbeitsschritt: FIX-07 – Historische Sammelclaims.

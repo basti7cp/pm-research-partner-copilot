@@ -18,3 +18,12 @@ Soll: 197 Unit-Tests (172 Bestand + 25 neu), 108 Offline-Preflight-Prüfungen (1
 - Abgeleiteter Arbeitszustand zeigt dokumentierte und geprüfte Runde, keine automatische Beurteilung tatsächlicher Quellenzugänglichkeit. Ein expliziter Blocker braucht nichtleeren Text und muss bei tatsächlicher Auflösung in einer neuen Runde korrigiert werden. Stale in_review/not_started allein blockiert kein gültiges späteres Review.
 - Offene positive Claims bleiben erhalten und markiert. Offene negative oder no_info-Coverage erhält keinen abschließenden Fachstatus. Historische und Kriterienlücken bleiben separat. Alte fehlende Arbeitsdaten nicht erfinden; alte Artefakte nicht überschreiben.
 - Unbelegt, generelle APL-Zelldarstellung (FIX-10), Management Summary (FIX-11), Drucklayout (FIX-12) und automatische Workflow-Orchestrierung bleiben getrennt. Keine Baseline-Promotion, keine fachliche Marktfreigabe. Tatsächliche LLM-Befolgung und reale Recherchequalität in Phase 3 prüfen.
+
+### Abnahmestand FIX-06 – 2026-12-01
+
+- Implementierungscommit: 924b955ce2d031ebc6bf61701385d0b96d111ca0.
+- Merge PR #6 in main: 2d798bd49461b4135af240d5867cb0f67ffabb6e; Merge-Metadaten und Elterncommit verifiziert.
+- Nutzer meldet 108 passed checks im Offline-Preflight und bestätigt alle 197 Unit-Tests als OK. Sollwerte laut Nutzerrückmeldung erreicht; kein eigener erneuter Testlauf, kein Rohlog oder Screenshot für diesen Lauf.
+- Technische Abnahme gemäß Nutzerrückmeldung bestanden; keine fachliche Marktfreigabe. Enterprise-Übertragung und tatsächliche LLM-Befolgung in Phase 3 bleiben ausstehend.
+- Künftige Optimierung: automatische Python-Abhängigkeitsinstallation im Codespace (requirements.txt und Dev Container); vom Nutzer ausdrücklich auf später verschoben, nicht Teil der laufenden FIX-/DEV-/TEST-Planung.
+- Nächster Arbeitsschritt: FIX-07 – Historische Sammelclaims.
