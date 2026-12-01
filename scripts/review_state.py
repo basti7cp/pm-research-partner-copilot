@@ -7,8 +7,56 @@ def _active(reviews):
     replaced={d.get("supersedes_decision_id") for d in rows}
     return [d for d in rows if d.get("decision_id") not in replaced]
 
+def validate_search_failure_resolutions(snapshot:dict,reviews:dict)->list[Problem]:
+    """Validate snapshot-bound reviewer assertions; never infer equivalence."""
+    rows=reviews.get("search_failure_resolutions",[])
+    if not isinstance(rows,list):
+        return [Problem("E_SCHEMA","search_failure_resolutions","List required")]
+    if rows and reviews.get("not_started"):
+        return [Problem("E_REVIEW_TARGET","search_failure_resolutions","Unstarted review cannot resolve failures")]
+    coverage={c["coverage_id"]:c for c in snapshot["coverage"]}
+    searches={s["search_id"]:s for s in snapshot["searches"]}
+    problems=[];seen=set()
+    for i,row in enumerate(rows):
+        path=f"search_failure_resolutions[{i}]"
+        def err(code,msg):problems.append(Problem(code,path,msg))
+        if not isinstance(row,dict):
+            err("E_SCHEMA","Object required");continue
+        cid,qid=row.get("coverage_id"),row.get("failed_search_id")
+        if not all(isinstance(v,str) and v for v in (cid,qid)):
+            err("E_SCHEMA","Coverage and failed search IDs required");continue
+        key=(cid,qid)
+        if key in seen:err("E_REVIEW_CONFLICT","Duplicate failure resolution for coverage/search pair")
+        seen.add(key)
+        cov=coverage.get(cid);failed=searches.get(qid)
+        if not cov or not failed:
+            err("E_REF","Unknown coverage or failed search")
+        elif failed["outcome"]!="failed" or cid not in failed["coverage_ids"] or qid not in cov["search_ids"]:
+            err("E_REVIEW_TARGET","Target must be a failed search linked to this coverage")
+        alternatives=row.get("alternative_search_ids")
+        if not isinstance(alternatives,list) or not alternatives or any(not isinstance(a,str) or not a for a in alternatives):
+            err("E_SCHEMA","Nonempty alternative search ID list required")
+        elif len(set(alternatives))!=len(alternatives):
+            err("E_SCHEMA","Duplicate alternative search ID")
+        else:
+            for aid in alternatives:
+                alt=searches.get(aid)
+                if alt is None:
+                    err("E_REF","Unknown alternative search: "+aid)
+                elif aid==qid or alt["outcome"] not in {"relevant_found","no_sufficient_evidence"}:
+                    err("E_REVIEW_TARGET","Alternative must be a nonfailed search: "+aid)
+                elif not cov or cid not in alt["coverage_ids"] or aid not in cov["search_ids"]:
+                    err("E_REF","Alternative outside coverage: "+aid)
+        reason=row.get("reason")
+        if not isinstance(reason,str) or not reason.strip() or not valid_time(row.get("reviewed_at")):
+            err("E_SCHEMA","Nonblank reason and valid review time required")
+    return problems
+
+
 def validate_reviews(run:dict,snapshot:dict,receipt:dict,reviews:dict,catalog:dict)->list[Problem]:
     problems=validate_contract(run,snapshot,catalog)
+    if problems:return problems
+    problems+=validate_search_failure_resolutions(snapshot,reviews)
     def err(code,path,msg):problems.append(Problem(code,path,msg))
     if reviews.get("snapshot_sha256")!=receipt.get("research_sha256"):err("E_SNAPSHOT_HASH","reviews","Review not bound to snapshot")
     if reviews.get("schema_version")!="1.0" or reviews.get("run_id")!=run.get("run_id"):err("E_SCHEMA","reviews","Review run/version mismatch")
@@ -101,10 +149,29 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
         contradictions={e['evidence_id'] for e in evidence.values() if e['candidate_id']==c['candidate_id'] and e['relationship']=='contradicts'}
         if not contradictions.issubset(set(d.get('resolved_contradiction_ids',[])) & set(d.get('evidence_ids',[]))):return False
         return all(evidence_ready(e) for e in ev)
+    # Only a valid, policy-compliant review can resolve a failure for one exact coverage.
+    resolutions={(r["coverage_id"],r["failed_search_id"]):r
+                 for r in reviews.get("search_failure_resolutions",[])} if policy_ok and not any(p.code.startswith("E_") for p in problems) else {}
+    failure_pairs=[]
     cells=[]
     for cov in snapshot["coverage"]:
         ids=cov["candidate_ids"];accepted=[];closed=True;statuses=[]
-        good_search=bool(cov["search_ids"]) and all(q in searches and cov["coverage_id"] in searches[q].get("coverage_ids",[]) and searches[q]["outcome"]!="failed" for q in cov["search_ids"])
+        cid=cov["coverage_id"]
+        linked=set(cov["search_ids"])
+        valid_links=all(q in searches and cid in searches[q]["coverage_ids"] for q in linked)
+        nonfailed={q for q in linked if q in searches and cid in searches[q]["coverage_ids"]
+                   and searches[q]["outcome"] in {"relevant_found","no_sufficient_evidence"}}
+        # Include forward links too: dropping a reverse link must not hide a failure.
+        failed={q for q,s in searches.items() if s["outcome"]=="failed" and (q in linked or cid in s["coverage_ids"])}
+        for q in sorted(failed):
+            resolution=resolutions.get((cid,q))
+            failure_pairs.append({"coverage_id":cid,"failed_search_id":q,
+                                  "resolved":resolution is not None,
+                                  "resolution":copy.deepcopy(resolution),
+                                  "failure_reason":searches[q].get("failure_reason")})
+            if resolution is None:
+                problems.append(Problem("W_SEARCH_FAILURE_OPEN",cid,"Unresolved failed search: "+q))
+        good_search=valid_links and bool(nonfailed) and all((cid,q) in resolutions for q in failed)
         for cid in ids:
             c=candidates[cid];d=active.get(("candidate",cid))
             if claim_ok(c,d):accepted.append(cid);statuses.append(d["final_status"])
@@ -151,6 +218,8 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
     error=any(p.code.startswith("E_") for p in problems);complete=all(c["complete"] for c in cells) and criteria_closed and policy_ok and not error
     return {"schema_version":"1.0","run_id":run["run_id"],"route_id":run["route_id"],"scope":run["scope"],"cells":cells,"criteria":criteria,
        "candidates":copy.deepcopy(snapshot["candidates"]),"sources":copy.deepcopy(snapshot["sources"]),"evidence":copy.deepcopy(snapshot["evidence"]),
+       "search_failure_summary":{"search_count":len(searches),"failed_search_count":sum(s["outcome"]=="failed" for s in searches.values()),
+                                 "coverage_pairs":failure_pairs},
        "coverage_complete":complete,"technical_validation":"failed" if error else "passed","content_release":"approved" if complete else "partial",
        "review_kind":kind,"reviewer_identity":reviews.get("reviewer_identity")},problems
 

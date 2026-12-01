@@ -50,3 +50,11 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Nutzer meldet erfolgreichen Offline-Preflight; Merge in main über PR #3 (db6618df3d5965163e21338cd5c2e7ee8f0f0ee8) verifiziert.
 - 131 Unit-Tests und 103 Preflight-Prüfungen sind Sollwerte. Kein separater Unit-Testnachweis oder Preflight-Rohlog vorgelegt; keine eigene erneute Testausführung. Details: `docs/qa/fix-03-test-plan.md`.
 - FIX-03 integriert; verbleibenden Testnachweis nachtragen. Fortsetzung mit FIX-04. Keine neue Recherche und keine fachliche Marktfreigabe.
+
+## FIX-04 – Fehlgeschlagene Suchversuche (2026-12-01)
+
+- Ursache: all() verlangte jeden Suchversuch als nicht fehlgeschlagen, auch bei fachlich geeigneter Alternativsuche. Bloßes any() würde offene Lücken verdecken.
+- Lösung: optionales failure_reason, snapshotgebundene search_failure_resolutions pro Coverage-/Fehlversuchspaar, gültige nicht fehlgeschlagene Alternative-IDs und Begründung. Policy und übrige Freigabegates unverändert. Fehlversuch bleibt erhalten; Rückverweise werden technisch geprüft. Alte konsistente Datensätze ohne Zusatzfelder bleiben gültig.
+- Suchbedingung: gültige Zuordnung, mindestens ein nicht fehlgeschlagener Suchweg, alle betroffenen Fehlversuche je Coverage aufgelöst. Offene Suchfehler und Auflösungszahlen im Prüfbericht; FIX-03 nutzt weiterhin coverage_complete. Python prüft Struktur, nicht fachliche Gleichwertigkeit.
+- Regelstand 1.1/Schema 1.0 bleiben unverändert, Verifikationsroute nutzt gemeinsame technische Logik, keine neue Fachregel oder Exportfunktion. Keine echte Recherche, keine automatische Wiederholung (DEV). Alte Artefakte unverändert; zur Reproduktion ursprünglichen Commit verwenden.
+- Technische Prüfungen und Grenzen: docs/qa/fix-04-test-plan.md.

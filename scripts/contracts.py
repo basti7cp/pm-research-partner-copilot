@@ -168,6 +168,25 @@ def validate_contract(run:dict,research:dict,catalog:dict)->list[Problem]:
         refs(q,"coverage_ids",coverage,qid);refs(q,"result_source_ids",sources,qid)
         enum(q,"outcome",{"relevant_found","no_sufficient_evidence","failed"},qid)
         if not valid_time(q.get("executed_at")) or not (q.get("query") or q.get("path")):err("E_SCHEMA",qid,"Executed search needs query/path and date")
+        # FIX-04: failed attempts must remain visible to every affected coverage.
+        if "failure_reason" in q and (q["outcome"]!="failed" or not isinstance(q["failure_reason"],str) or not q["failure_reason"].strip()):
+            err("E_SCHEMA",qid+".failure_reason","Nonblank reason only for failed search")
+        if q["outcome"]=="failed":
+            if not q["coverage_ids"]:
+                err("E_REF",qid,"Failed search requires affected coverage")
+            for cid in q["coverage_ids"]:
+                if cid in coverage and qid not in coverage[cid]["search_ids"]:
+                    err("E_REF",qid,"Failed search missing reciprocal coverage link: "+cid)
+    for cid,c in coverage.items():
+        for qid in c["search_ids"]:
+            q=collections["searches"].get(qid)
+            if q and q["outcome"]=="failed" and cid not in q["coverage_ids"]:
+                err("E_REF",cid,"Failed search belongs to another coverage: "+qid)
+    for cid,c in candidates.items():
+        for qid in c["search_ids"]:
+            q=collections["searches"].get(qid)
+            if q and q["outcome"]=="failed" and c["coverage_id"] not in q["coverage_ids"]:
+                err("E_REF",cid,"Failed search belongs to another coverage: "+qid)
     criterion_keys={"traceability","certificate_scope","norm_reference","license_model","cost_model","in_situ","process_interruption","duration","report_type","remote_access","diagnostics_monitoring"}
     for kid,k in collections["criteria"].items():
         if k.get("candidate_id") not in candidates:err("E_REF",kid,"Unknown candidate")
