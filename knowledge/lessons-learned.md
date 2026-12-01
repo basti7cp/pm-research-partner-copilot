@@ -58,3 +58,11 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Suchbedingung: gültige Zuordnung, mindestens ein nicht fehlgeschlagener Suchweg, alle betroffenen Fehlversuche je Coverage aufgelöst. Offene Suchfehler und Auflösungszahlen im Prüfbericht; FIX-03 nutzt weiterhin coverage_complete. Python prüft Struktur, nicht fachliche Gleichwertigkeit.
 - Regelstand 1.1/Schema 1.0 bleiben unverändert, Verifikationsroute nutzt gemeinsame technische Logik, keine neue Fachregel oder Exportfunktion. Keine echte Recherche, keine automatische Wiederholung (DEV). Alte Artefakte unverändert; zur Reproduktion ursprünglichen Commit verwenden.
 - Technische Prüfungen und Grenzen: docs/qa/fix-04-test-plan.md.
+
+### Abnahmestand FIX-04 – 2026-12-01
+
+- Implementierungscommit: 002f6555f7f0100822c6bcc7e757fc326aab6230.
+- Merge in main über PR #4 (d3bd75a26a93dccb49210e9de9ebb4c6b3cce6b6) anhand Merge-Metadaten und Elterncommit verifiziert.
+- Offline-Preflight laut Nutzer erfolgreich; 103 Prüfungen sind der Sollwert, kein Rohlog oder gesonderter Ist-Zähler vorgelegt.
+- 154 Unit-Tests (131 Bestand + 23 neu) sind der Sollwert; gesonderter Ist-Nachweis nicht vorgelegt. Keine eigene erneute Testausführung. FIX-04 integriert, technische Vollabnahme erst mit gesondertem Unit-Testnachweis dokumentierbar.
+- Keine neue Marktprüfung oder Baseline-Promotion. Tatsächliche LLM-Befolgung, Enterprise-Übertragung und dortige Prüfung ausstehend. Nächster Arbeitsschritt: FIX-05 – Delta-Logik (Unklar ≠ Unverändert).
