@@ -78,6 +78,8 @@ class HistoricalClaimTests(unittest.TestCase):
         return next(p for p in f["cells"][0]["products"] if p["candidate_id"]==cid)
 
     def delta(self,b,a):
+        # These synthetic comparisons represent explicitly dated baseline/current snapshots.
+        b=copy.deepcopy(b);b["current_as_of"]=self.run["baseline_as_of"]
         rows,p=compare_final(b,a,self.run)
         self.assertEqual(1,len(rows))
         self.assertFalse(any(x.code.startswith("E_") for x in p))
@@ -142,8 +144,11 @@ class HistoricalClaimTests(unittest.TestCase):
         self.assertEqual("open",self.product(self.final())["historical_state"])
 
     def test_expired_evidence_not_historical(self):
+        # An expired historic source cannot establish current availability either.
         self.r["evidence"][0]["valid_to"]="2026-06-28"
-        self.assertEqual("open",self.product(self.final())["historical_state"])
+        f=self.final()
+        self.assertIsNone(f["cells"][0]["final_status"])
+        self.assertEqual("open",f["historical_claims"][0]["historical_state"])
 
     def test_family_with_explicit_exact_scope(self):
         scope="SYNTHETIC Family A/B; all documented variants"
@@ -281,7 +286,8 @@ class HistoricalClaimTests(unittest.TestCase):
         old["cells"][0]["final_status"]="planned"
         self.add_event("c1")
         r,_=self.delta(old,self.final())
-        self.assertEqual("unclear",r["delta_type"])
+        # A dated and approved old state no longer needs its own earlier history.
+        self.assertEqual("new",r["delta_type"])
 
     def test_old_missing_claim_status_multiple_products_unclear(self):
         self.add_product("c2");old=self.final();new=copy.deepcopy(old)
@@ -322,7 +328,7 @@ class HistoricalClaimTests(unittest.TestCase):
             ("en","Sources","Review status","Change log")):
             run=copy.deepcopy(self.run);run["language"]=language
             sheets={s["name"]:s for s in build_report_sheets(run,new,[r],self.cat)}
-            self.assertIn("event-c2",str(sheets[delta]["rows"][1][-1]))
+            self.assertIn("event-c2",str(sheets[delta]["rows"][1][8]))
             self.assertIn("c2",str(sheets[review]["rows"][1][-2]))
             self.assertIn("e1",str(sheets[review]["rows"][1][-1]))
             self.assertTrue(any(row[0]=="event-c2" and row[-1]=="yes" for row in sheets[source]["rows"][1:]))

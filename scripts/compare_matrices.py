@@ -1,6 +1,7 @@
 """Conservative coverage comparison with exact, reviewed product changes."""
 import json
 from contracts import Problem,valid_date
+from temporal_validation import event_interval,evaluate_event_interval,historical_supported
 
 def _scope_keys(state):
     from itertools import product
@@ -50,7 +51,7 @@ def _criteria(state,cell):
 def _historically_supported(p):
     return bool(p and p.get("historical_state")=="supported" and p.get("historical_evidence_ids"))
 
-def _event_rows(state,cell,p,kind,run):
+def _legacy_event_rows(state,cell,p,kind,run):
     """Only explicitly reviewed event IDs on the exact changed product."""
     if not p or p.get("candidate_id") not in cell.get("approved_candidate_ids",[]):return []
     requested=set(p.get("event_evidence_ids",[]))
@@ -70,6 +71,23 @@ def _event_rows(state,cell,p,kind,run):
     return sorted(({"evidence_id":e["evidence_id"],"candidate_id":e["candidate_id"],
                     "event_type":kind,"event_date":date} for e in matches),key=lambda e:e["evidence_id"])
 
+def _event_rows(state,cell,p,kind,run):
+    if run.get("route_id")!="ethernet":return _legacy_event_rows(state,cell,p,kind,run)
+    if not p or p.get("candidate_id") not in cell.get("approved_candidate_ids",[]):return []
+    requested=set(p.get("event_evidence_ids",[]))
+    if not requested or not requested.issubset(p.get("evidence_ids",[])):return []
+    matches=[e for e in state.get("evidence",[]) if e.get("evidence_id") in requested
+             and e.get("candidate_id")==p["candidate_id"] and e.get("relationship") in {"anchor","support"}
+             and "event_date" in e.get("supports_fields",[]) and e.get("temporal_basis")=="dated_event" and e.get("event_type")==kind]
+    if {e["evidence_id"] for e in matches}!=requested:return []
+    intervals=[evaluate_event_interval(e,run["baseline_as_of"],run["current_as_of"]) for e in matches]
+    if not all(intervals):return []
+    lo=max(x[0] for x in intervals);hi=min(x[1] for x in intervals)
+    if lo>hi:return []
+    return sorted(({"evidence_id":e["evidence_id"],"candidate_id":e["candidate_id"],"event_type":kind,
+                    "event_date":e.get("event_date"),"event_date_from":i[0],"event_date_to":i[1]}
+                   for e,i in zip(matches,intervals)),key=lambda e:e["evidence_id"])
+
 def _product_changes(old,new,b,a,run):
     before,amb_old=_index(old,b);after,amb_new=_index(new,a)
     if amb_old or amb_new:
@@ -84,19 +102,22 @@ def _product_changes(old,new,b,a,run):
         events=[]
         same_scope=not (p and q and p["product_scope"]!=q["product_scope"])
         # A matched old claim needs its own historical support, not another product's.
-        old_supported=p is None or _historically_supported(p)
+        ethernet=run.get("route_id")=="ethernet"
+        target=run["baseline_as_of"]
+        old_supported=(old.get("current_as_of")==target and old.get("content_release")=="approved" and old.get("technical_validation")=="passed" and old.get("coverage_complete") is True) if ethernet else p is None or _historically_supported(p)
+        same_historical=historical_supported(q,target,new_status) if ethernet else _historically_supported(q)
         if same_scope and q:
             kind="availability_start" if old_status!="available" and new_status=="available" else (
                 "discontinuation" if old_status=="available" and new_status=="not_available" else None)
             candidate_events=_event_rows(new,a,q,kind,run) if kind else []
             # An in-window first launch/discontinuation cannot simultaneously prove
             # the same exact status already held at baseline. Leave conflict open.
-            conflict=bool(candidate_events and _historically_supported(q))
+            conflict=bool(candidate_events and (same_historical or (ethernet and p and historical_supported(q,target) and not historical_supported(q,target,old_status))))
             if candidate_events and old_supported and not conflict:
                 events=candidate_events
                 delta,cause,market=("new" if kind=="availability_start" else "removed"),"market_event","yes"
             # Same status but altered profiles/integration is not a proven historical correction.
-            if not events and not conflict and not candidate_events and _historically_supported(q) and old_status!=new_status:
+            if not events and not conflict and not candidate_events and same_historical and old_status!=new_status and (not ethernet or p is None):
                 delta,cause,market="changed","baseline_correction","no"
         rows.append({"product_scope_id":key[0],"scope_kind":key[1],"mode":key[2],
                      "product_scope":(q or p)["product_scope"],"old_candidate_id":p.get("candidate_id") if p else None,
@@ -117,13 +138,16 @@ def compare_final(old:dict,new:dict,run:dict)->tuple[list[dict],list[Problem]]:
     for key in sorted(set(before)|set(after)):
         b=before.get(key);a=after.get(key)
         delta,cause,market="unchanged","source_change","no"
-        event=None;ev=[];product_changes=[]
+        event=None;ev=[];product_changes=[];intervals=[]
         if (key in old_keys)!=(key in new_keys):
             delta,cause="changed","scope_change"
         elif b is None or a is None:continue
         elif (b.get("final_status") is None or a.get("final_status") is None
               or b.get("complete") is not True or a.get("complete") is not True):
             delta,cause,market="unclear","unresolved","unknown"
+        elif run.get("route_id")=="ethernet" and (old.get("current_as_of")!=run["baseline_as_of"] or new.get("current_as_of")!=run["current_as_of"]):
+            delta,cause,market="unclear","unresolved","unknown"
+            problems.append(Problem("W_BASELINE_DATE_OPEN",key,"Comparison dates not bound to requested cutoffs"))
         else:
             product_changes,ambiguous=_product_changes(old,new,b,a,run)
             confirmed=[p for p in product_changes if p["market_change"]=="yes"]
@@ -140,6 +164,7 @@ def compare_final(old:dict,new:dict,run:dict)->tuple[list[dict],list[Problem]]:
                 events=[e for p in confirmed for e in p["events"]]
                 dates={e["event_date"] for e in events}
                 event=next(iter(dates)) if len(dates)==1 else None
+                intervals=[{"product_scope_id":p["product_scope_id"],"events":p["events"]} for p in confirmed]
                 ev=sorted({e["evidence_id"] for e in events})
                 # Coverage new/removed is stronger than an individual event.
                 # Old no_info does not prove first category availability.
@@ -172,7 +197,7 @@ def compare_final(old:dict,new:dict,run:dict)->tuple[list[dict],list[Problem]]:
             problems.append(Problem("W_DELTA_UNCLEAR",key,"Insufficient comparable reviewed states or temporal evidence"))
         changes.append({"coverage_id":key,"candidate_ids":a.get("approved_candidate_ids",[]) if a else [],
            "old_value":b,"new_value":a,"delta_type":delta,"change_cause":cause,"market_change":market,
-           "evidence_ids":ev,"event_date":event,"product_changes":product_changes})
+           "evidence_ids":ev,"event_date":event,"product_changes":product_changes,"event_intervals":intervals})
     return changes,problems
 
 def compare(old_rows,new_rows,project):

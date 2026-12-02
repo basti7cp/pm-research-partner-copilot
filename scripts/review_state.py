@@ -2,13 +2,14 @@
 import copy
 from contracts import Problem, COMMON_CHECKS, VERIFY_CHECKS, validate_contract,valid_time,valid_date,STATUSES
 from source_weighting import validate_assessments,assess_decision
+from temporal_validation import purposes,actual_event_supported,event_interval,classify_temporal_gap
 
 def _active(reviews):
     rows=reviews.get("decisions",[])
     replaced={d.get("supersedes_decision_id") for d in rows}
     return [d for d in rows if d.get("decision_id") not in replaced]
 
-def validate_search_failure_resolutions(snapshot:dict,reviews:dict)->list[Problem]:
+def validate_search_failure_resolutions(snapshot:dict,reviews:dict,ethernet=False)->list[Problem]:
     """Validate snapshot-bound reviewer assertions; never infer equivalence."""
     rows=reviews.get("search_failure_resolutions",[])
     if not isinstance(rows,list):
@@ -48,6 +49,12 @@ def validate_search_failure_resolutions(snapshot:dict,reviews:dict)->list[Proble
                     err("E_REVIEW_TARGET","Alternative must be a nonfailed search: "+aid)
                 elif not cov or cid not in alt["coverage_ids"] or aid not in cov["search_ids"]:
                     err("E_REF","Alternative outside coverage: "+aid)
+        if ethernet and failed and isinstance(alternatives,list) and all(isinstance(a,str) and a in searches for a in alternatives):
+            # Alternatives must collectively address every original search purpose and historical candidate.
+            for purpose in purposes(failed):
+                suitable=[searches[a] for a in alternatives if purpose in purposes(searches[a]) and (purpose!="historical_status" or searches[a].get("target_as_of")==failed.get("target_as_of"))]
+                if not suitable or (purpose=="historical_status" and not set(failed.get("candidate_ids",[])).issubset({c for q in suitable for c in q.get("candidate_ids",[])})):
+                    err("E_REVIEW_TARGET","Alternative does not cover original search purpose/target")
         reason=row.get("reason")
         if not isinstance(reason,str) or not reason.strip() or not valid_time(row.get("reviewed_at")):
             err("E_SCHEMA","Nonblank reason and valid review time required")
@@ -57,7 +64,7 @@ def validate_search_failure_resolutions(snapshot:dict,reviews:dict)->list[Proble
 def validate_reviews(run:dict,snapshot:dict,receipt:dict,reviews:dict,catalog:dict)->list[Problem]:
     problems=validate_contract(run,snapshot,catalog)
     if problems:return problems
-    problems+=validate_search_failure_resolutions(snapshot,reviews)
+    problems+=validate_search_failure_resolutions(snapshot,reviews,run.get('route_id')=='ethernet')
     def err(code,path,msg):problems.append(Problem(code,path,msg))
     if reviews.get("snapshot_sha256")!=receipt.get("research_sha256"):err("E_SNAPSHOT_HASH","reviews","Review not bound to snapshot")
     if reviews.get("schema_version")!="1.0" or reviews.get("run_id")!=run.get("run_id"):err("E_SCHEMA","reviews","Review run/version mismatch")
@@ -69,6 +76,7 @@ def validate_reviews(run:dict,snapshot:dict,receipt:dict,reviews:dict,catalog:di
     if reviews.get('not_started') and rows:err('E_SCHEMA','reviews','Unstarted review cannot contain decisions')
     targets={kind:{x[field]:x for x in snapshot[name]} for kind,name,field in [
        ("candidate","candidates","candidate_id"),("criterion","criteria","criterion_id"),("coverage","coverage","coverage_id")]}
+    if run.get("route_id")=="ethernet":targets["historical_candidate"]=targets["candidate"]
     evidence={x["evidence_id"]:x for x in snapshot["evidence"]}
     decisions={}
     for d in rows:
@@ -78,6 +86,13 @@ def validate_reviews(run:dict,snapshot:dict,receipt:dict,reviews:dict,catalog:di
         decisions[did]=d
         kind=d.get("target_type");target=targets.get(kind,{}).get(d.get("target_id"))
         if target is None:err("E_REVIEW_TARGET",str(did),"Unknown target")
+        if kind=="historical_candidate":
+            if d.get("as_of")!=run.get("baseline_as_of") or d.get("approved_profiles"):
+                err("E_TEMPORAL",str(did),"Historical review requires exact baseline date and no current profiles")
+            if d.get("final_status")=="no_info":err("E_REVIEW_TARGET",str(did),"Historical lack of evidence remains open, not a product status")
+            if isinstance(d.get("evidence_assessments"),list) and any(isinstance(a,dict) and isinstance(a.get("approved_fields"),list) and set(a["approved_fields"])-{"status"} for a in d["evidence_assessments"]):err("E_REVIEW_TARGET",str(did),"Historical decision releases status only")
+        if kind=='candidate' and target is not None and target.get("historical_only") is True and run.get("route_id")=="ethernet":
+            err("E_REVIEW_TARGET",str(did),"Historical-only candidate cannot have current decision")
         if kind=='candidate' and target is not None and d.get('approved_profiles') is not None:
             profiles=d['approved_profiles']
             if not isinstance(profiles,list) or any(not isinstance(v,str) or v not in target.get('communication_profiles',[]) for v in profiles):
@@ -92,18 +107,18 @@ def validate_reviews(run:dict,snapshot:dict,receipt:dict,reviews:dict,catalog:di
         if not d.get("reason") or not valid_time(d.get("reviewed_at")):err("E_SCHEMA",str(did),"Reason and review time required")
         if not isinstance(d.get("evidence_ids"),list):err("E_REF",str(did),"Evidence list required");continue
         owner=target.get("candidate_id") if kind=="criterion" and target else d.get("target_id")
-        if run.get("route_id")=="ethernet" and kind in ("candidate","criterion") and (
+        if run.get("route_id")=="ethernet" and kind in ("candidate","criterion","historical_candidate") and (
                 any(not isinstance(eid,str) or not eid.strip() for eid in d["evidence_ids"])
                 or len(d["evidence_ids"])!=len(set(d["evidence_ids"]))):
             err("E_SCHEMA",str(did),"Review evidence IDs must be unique nonblank strings");continue
         for eid in d["evidence_ids"]:
             if eid not in evidence or (kind!="coverage" and evidence[eid]["candidate_id"]!=owner):
                 err("E_REF",str(did),"Evidence missing or belongs to another candidate")
-        if run.get("route_id")=="ethernet" and kind in ("candidate","criterion") and target is not None:
+        if run.get("route_id")=="ethernet" and kind in ("candidate","criterion","historical_candidate") and target is not None:
             owner_candidate=targets["candidate"].get(owner)
             if owner_candidate is not None:
                 problems+=validate_assessments(d,owner_candidate,evidence)
-        if kind=="candidate" and target is not None:
+        if kind in {"candidate","historical_candidate"} and target is not None:
             # Explicit, candidate-bound evidence subsets. Missing old metadata stays open.
             for field,ids_key,bool_keys in (
                 ("historical_checks","historical_evidence_ids",("baseline_supported","historical_scope_matches")),
@@ -122,6 +137,9 @@ def validate_reviews(run:dict,snapshot:dict,receipt:dict,reviews:dict,catalog:di
                 for eid in ids:
                     if eid not in evidence or evidence[eid]["candidate_id"]!=d["target_id"]:
                         err("E_REF",str(did),field+" evidence missing or belongs to another candidate")
+                if field=="event_checks" and run.get("route_id")=="ethernet":
+                    if "occurred" in group and type(group["occurred"]) is not bool:err("E_TEMPORAL",str(did),"Event occurrence must be boolean")
+                    if "as_of" in group and group["as_of"]!=run.get("current_as_of"):err("E_TEMPORAL",str(did),"Wrong event review date")
                 if "reason" in group and (not isinstance(group["reason"],str) or not group["reason"].strip()):
                     err("E_SCHEMA",str(did),field+" reason must be nonblank text")
             if "negative_scope" in d:
@@ -174,7 +192,8 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
         if key not in gates:
             required={e["evidence_id"] for e in evidence.values() if e["candidate_id"]==owner
                       and e["relationship"]=="contradicts" and (criterion is None or criterion in e.get("supports_fields",[]))}
-            gates[key]=assess_decision(d,evidence,sources,required)
+            historic=d["target_type"]=="historical_candidate"
+            gates[key]=assess_decision(d,evidence,sources,required,as_of=run["baseline_as_of"] if historic else run["current_as_of"],historical=historic)
         return gates[key]
     def released_profiles(c,d):
         if ethernet:return gate(d,c["candidate_id"])["profiles"]
@@ -244,7 +263,7 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
                         if ethernet else evidence_ready(evidence[eid])) for eid in ids):return []
         return sorted(ids)
 
-    def history(c,d):
+    def legacy_history(c,d):
         ids=explicit_subset(c,d,"historical_checks","historical_evidence_ids",
                             ("baseline_supported","historical_scope_matches"),"status")
         def dated(e):
@@ -253,24 +272,43 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
             return (e["temporal_basis"]!="current_only" and valid_date(date)
                     and date<=run["baseline_as_of"]
                     and (e.get("valid_to") is None or e["valid_to"]>=run["baseline_as_of"]))
-        # Review confirms the exact same status/scope at the baseline, not only document age.
+        # Legacy verification route only; Ethernet uses independent dated review below.
         return ids if ids and all(dated(evidence[eid]) for eid in ids) else []
 
     def events(c,d):
         ids=explicit_subset(c,d,"event_checks","event_evidence_ids",
                             ("event_scope_matches",),"event_date")
         event_type={"available":"availability_start","not_available":"discontinuation"}.get(d["final_status"])
+        if ethernet and (d.get("event_checks",{}).get("occurred") is not True or d.get("event_checks",{}).get("as_of")!=run["current_as_of"]):return []
         return ids if event_type and all(evidence[eid]["temporal_basis"]=="dated_event"
                    and evidence[eid].get("event_type")==event_type
-                   and valid_date(evidence[eid].get("event_date")) for eid in ids) else []
+                   and (actual_event_supported(evidence[eid],sources[evidence[eid]["source_id"]],run["current_as_of"]) if ethernet else valid_date(evidence[eid].get("event_date"))) for eid in ids) else []
 
     # Only a valid, policy-compliant review can resolve a failure for one exact coverage.
     resolutions={(r["coverage_id"],r["failed_search_id"]):r
                  for r in reviews.get("search_failure_resolutions",[])} if policy_ok and not any(p.code.startswith("E_") for p in problems) else {}
+    historical_claims=[];historical_tasks=[];historical_index={}
+    if ethernet and not any(p.code.startswith("E_") for p in problems):
+        for cid,c in candidates.items():
+            d=active.get(("historical_candidate",cid))
+            ok=claim_ok(c,d) if d else False
+            state,reason,failed=classify_temporal_gap(c,searches,resolutions,d if policy_ok else None,ok,run["baseline_as_of"])
+            if failed or c.get("historical_work",{}).get("research_state")=="blocked":
+                ok=False
+                state,reason=("blocked",c["historical_work"]["block_reason"]) if c.get("historical_work",{}).get("research_state")=="blocked" else ("search_open","Unresolved historical searches: "+", ".join(sorted(failed)))
+            if not ok and state=="completed" and not (d and d.get("outcome")=="rejected"):state,reason="search_open","Historical search/closure incomplete"
+            if not ok and d and d.get("outcome")=="approved" and state=="review_open":
+                gaps=gates.get(d["decision_id"],{}).get("gaps",[])
+                if gaps:reason+=": "+", ".join(gaps)
+            ids=sorted(eid for eid,a in gate(d,cid)["decisive"].items() if "status" in a["approved_fields"]) if ok else []
+            h={"candidate_id":cid,"coverage_id":c["coverage_id"],"product_scope_id":c["product_scope_id"],"product_scope":c["product_scope"],"scope_kind":c.get("scope_kind","product"),"mode":c.get("mode"),"as_of":run["baseline_as_of"],"status":d["final_status"] if ok else None,"historical_state":"supported" if ok else "open","evidence_ids":ids,"work_state":state,"gap_reason":reason,"failed_search_ids":failed,"temporal_methods":sorted({gate(d,cid)["decisive"][eid]["temporal_check"]["method"] for eid in ids}) if ok else []}
+            historical_index[cid]=h;historical_claims.append(h)
+            if ok and h["status"]=="not_available":h["negative_scope"]=d.get("negative_scope","category")
+            if not ok:historical_tasks.append(copy.deepcopy(h))
     failure_pairs=[]
     cells=[]
     for cov in snapshot["coverage"]:
-        ids=cov["candidate_ids"];accepted=[];closed=True;statuses=[]
+        ids=[cid for cid in cov["candidate_ids"] if not (ethernet and candidates[cid].get("historical_only") is True)];accepted=[];closed=True;statuses=[]
         cid=cov["coverage_id"]
         linked=set(cov["search_ids"])
         valid_links=all(q in searches and cid in searches[q]["coverage_ids"] for q in linked)
@@ -283,10 +321,12 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
             failure_pairs.append({"coverage_id":cid,"failed_search_id":q,
                                   "resolved":resolution is not None,
                                   "resolution":copy.deepcopy(resolution),
-                                  "failure_reason":searches[q].get("failure_reason")})
+                                  "failure_reason":searches[q].get("failure_reason"),"search_purposes":sorted(purposes(searches[q])) if ethernet else ["current_status"]})
             if resolution is None:
                 problems.append(Problem("W_SEARCH_FAILURE_OPEN",cid,"Unresolved failed search: "+q))
-        good_search=valid_links and bool(nonfailed) and all((cid,q) in resolutions for q in failed)
+        current_nonfailed={q for q in nonfailed if not ethernet or "current_status" in purposes(searches[q])}
+        current_failed={q for q in failed if not ethernet or "current_status" in purposes(searches[q])}
+        good_search=valid_links and bool(current_nonfailed) and all((cid,q) in resolutions for q in current_failed)
         for cid in ids:
             c=candidates[cid];d=active.get(("candidate",cid))
             if claim_ok(c,d):
@@ -314,8 +354,14 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
         claim_history={};claim_events={}
         for cid in accepted:
             d=active[("candidate",cid)];c=candidates[cid]
-            claim_history[cid]=history(c,d)
+            claim_history[cid]=historical_index[cid]["evidence_ids"] if ethernet else legacy_history(c,d)
             claim_events[cid]=events(c,d)
+            if ethernet and d.get("event_checks",{}).get("event_evidence_ids") and not claim_events[cid]:
+                problems.append(Problem("W_EVENT_TEMPORAL_OPEN",cid,"Requested event evidence not released: check occurrence, source date, event type and time bounds"))
+            if ethernet and any(q["outcome"]=="failed" and "market_event" in purposes(q) and cov["coverage_id"] in q["coverage_ids"]
+                and (not q.get("candidate_ids") or cid in q["candidate_ids"]) and (cov["coverage_id"],q["search_id"]) not in resolutions for q in searches.values()):
+                claim_events[cid]=[]
+                problems.append(Problem("W_EVENT_SEARCH_OPEN",cid,"Unresolved event search; no event release"))
             if not claim_history[cid]:
                 historical="open"
                 problems.append(Problem("W_HISTORICAL_CLAIM_OPEN",cid,"Historical baseline not established for "+cov["coverage_id"]))
@@ -339,6 +385,7 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
              if active[("candidate",cid)]["final_status"]=="available" else [],
            "historical_state":"supported" if claim_history[cid] else "open",
            "historical_evidence_ids":claim_history[cid],
+           **({"historical_claim":historical_index[cid],"current_as_of":run["current_as_of"]} if ethernet else {}),
            "event_evidence_ids":claim_events[cid],
            **({"negative_scope":active[("candidate",cid)].get("negative_scope","category")} if active[("candidate",cid)]["final_status"]=="not_available" else {}),
            **({"scope_kind":"category"} if candidates[cid].get("scope_kind")=="category" else {})} for cid in accepted]})
@@ -366,11 +413,12 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
     if ethernet and not error:
         released={p["candidate_id"]:p for c in cells for p in c["products"]}
         for (target_type,target_id),d in active.items():
-            if target_type not in {"candidate","criterion"}:continue
+            if target_type not in {"candidate","criterion","historical_candidate"}:continue
             product=released.get(target_id) if target_type=="candidate" else None
             criterion=next((k for k in criteria if k["criterion_id"]==target_id),None) if target_type=="criterion" else None
             g=gates.get(d["decision_id"],{})
-            target_released=product is not None or target_id in released_criteria and target_type=="criterion"
+            historic=historical_index.get(target_id) if target_type=="historical_candidate" else None
+            target_released=product is not None or target_id in released_criteria and target_type=="criterion" or bool(historic and historic["historical_state"]=="supported")
             assessments={a["evidence_id"]:a for a in d.get("evidence_assessments",[])}
             for eid in d["evidence_ids"]:
                 a=assessments.get(eid,{})
@@ -381,17 +429,19 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
                         if set(a.get("approved_profiles",[])) & set(product["approved_profiles"]):effective.append("communication_profiles")
                         if eid in product["event_evidence_ids"]:effective.append("event_date")
                     elif criterion and criterion["key"] in a["approved_fields"]:effective.append(criterion["key"])
+                    elif historic and eid in historic["evidence_ids"]:effective.append("status")
                 audit.append({"decision_id":d["decision_id"],"target_type":target_type,"target_id":target_id,
                     "evidence_id":eid,"usage":a.get("usage","unassessed"),
                     "requested_fields":a.get("approved_fields",[]),"effective_fields":effective,
                     "effective_profiles":sorted(set(a.get("approved_profiles",[])) & set(product["approved_profiles"])) if product and "communication_profiles" in effective else [],
                     "reason":a.get("reason"),"scope_matches":a.get("scope_matches"),"authenticity_checked":a.get("authenticity_checked"),
                     "direct_claim":a.get("direct_claim"),"review_confidence":d.get("confidence"),"review_outcome":d["outcome"],
+                    "as_of":run["baseline_as_of"] if historic else run["current_as_of"],"temporal_check":a.get("temporal_check"),
                     "target_released":target_released,"conflict_resolved":eid in g.get("resolved",[]) and target_released,
                     "resolution":copy.deepcopy(g.get("resolutions",{}).get(eid)) if eid in g.get("resolved",[]) and target_released else None})
 
     return {"schema_version":"1.0","run_id":run["run_id"],"route_id":run["route_id"],"scope":run["scope"],"cells":cells,"criteria":criteria,
-       **({"evidence_review":audit} if ethernet else {}),
+       **({"evidence_review":audit,"historical_claims":historical_claims,"historical_tasks":historical_tasks,"baseline_id":run["baseline_id"],"baseline_as_of":run["baseline_as_of"],"current_as_of":run["current_as_of"]} if ethernet else {}),
        "candidates":copy.deepcopy(snapshot["candidates"]),"sources":copy.deepcopy(snapshot["sources"]),"evidence":copy.deepcopy(snapshot["evidence"]),
        "search_failure_summary":{"search_count":len(searches),"failed_search_count":sum(s["outcome"]=="failed" for s in searches.values()),
                                  "coverage_pairs":failure_pairs},

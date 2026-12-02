@@ -1,5 +1,6 @@
 """FIX-08: explicit Ethernet evidence-use gates; reviewer assertions, not source truth."""
 from contracts import Problem
+from temporal_validation import validate_temporal_fields,evaluate_status_at_date
 
 USAGES={"decisive","context","conflict"}
 OFFICIAL={"official_product","official_manual","official_release","official_certificate","official_roadmap"}
@@ -56,6 +57,7 @@ def validate_assessments(d,candidate,evidence):
         for key in ("scope_matches","authenticity_checked","direct_claim"):
             if key not in a or (a[key] is not None and type(a[key]) is not bool):
                 err("E_SCHEMA","Assessment "+key+" must be true/false/null: "+eid)
+        problems+=validate_temporal_fields(a,eid)
         if not isinstance(a.get("reason"),str) or not a["reason"].strip():
             err("E_SCHEMA","Nonblank assessment reason required: "+eid)
     resolutions=d.get("contradiction_resolutions",[])
@@ -98,7 +100,7 @@ def source_eligible(source_type,field,status):
     return True
 
 
-def assess_decision(d,evidence,sources,required_conflicts):
+def assess_decision(d,evidence,sources,required_conflicts,as_of=None,historical=False):
     """Evaluate declared use per reviewed evidence, not number of sources.
     The caller still enforces target, outcome, review policy and common checks.
     """
@@ -120,7 +122,8 @@ def assess_decision(d,evidence,sources,required_conflicts):
                and all(a.get(k) is True for k in ("scope_matches","authenticity_checked","direct_claim"))
                and source_access_ok(src,e)
                and all(source_eligible(src["source_type"],f,status) for f in fields)
-               and ("status" not in fields or a.get("status_supported")==status))
+               and ("status" not in fields or a.get("status_supported")==status)
+               and (as_of is None or not set(fields)-{"event_date"} or evaluate_status_at_date(e,src,a,as_of,status,historical)))
         if valid:decisive[eid]=a
         else:gaps.append("ineligible_decisive:"+eid)
     resolutions={r["contradiction_id"]:r for r in d.get("contradiction_resolutions",[])}

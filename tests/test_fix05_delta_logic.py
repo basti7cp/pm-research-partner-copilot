@@ -18,6 +18,7 @@ class DeltaLogicTests(unittest.TestCase):
             "historical_evidence_ids":["e1"],"reason":"Synthetic same status at baseline"}
         self.new,_=derive_final(self.run,research,reviews,self.catalog)
         self.old=copy.deepcopy(self.new)
+        self.old["current_as_of"]=self.run["baseline_as_of"]
         self.b=self.old["cells"][0]
         self.a=self.new["cells"][0]
 
@@ -42,7 +43,7 @@ class DeltaLogicTests(unittest.TestCase):
     def event(self,kind="availability_start"):
         self.new["evidence"][0].update(temporal_basis="dated_event",event_type=kind,
                                       event_date="2026-10-01",supports_fields=["status","event_date"])
-        self.a["products"][0].update(historical_state="open",historical_evidence_ids=[],event_evidence_ids=["e1"])
+        self.a["products"][0].update(historical_state="open",historical_claim=None,historical_evidence_ids=[],event_evidence_ids=["e1"])
         self.a["historical_state"]="open"
         if kind=="availability_start":
             self.b["products"][0].update(claim_status="planned",approved_profiles=[])

@@ -79,7 +79,7 @@ class Preflight:
   original=rd/'synthetic-original.csv';original.write_text('SYNTHETIC BASELINE,NOT MANUFACTURER DATA\n')
   run['baseline_sha256']=sha256_file(original)
   research,reviews,cid=self.fixture(run)
-  old_run=copy.deepcopy(run);old_run['review_policy']='self_allowed'
+  old_run=copy.deepcopy(run);old_run['review_policy']='self_allowed';old_run['current_as_of']=run['baseline_as_of']
   old_r=copy.deepcopy(research);old_v=copy.deepcopy(reviews)
   old_c=next(c for c in old_r['candidates'] if c['candidate_id']==cid);old_c.update(provisional_status='planned',communication_profiles=[])
   next(c for c in old_r['coverage'] if c['coverage_id']==old_c['coverage_id'])['provisional_status']='planned'
@@ -134,6 +134,8 @@ class Preflight:
       next(p for c in f['cells'] for p in c['products'] if p['candidate_id']==cid)['historical_state']=='open'
       and all(p['historical_state']=='supported' for c in f['cells'] for p in c['products'] if p['candidate_id']!=cid))
    claim=next(p for c in f['cells'] for p in c['products'] if p['candidate_id']==cid)
+   self.check(name+': final cutoffs bound to run',f['baseline_as_of']==run['baseline_as_of'] and f['current_as_of']==run['current_as_of'] and baseline['current_as_of']==run['baseline_as_of'])
+   self.check(name+': historical tasks independent from current release',any(t['candidate_id']==cid and t['as_of']==run['baseline_as_of'] for t in f['historical_tasks']) and f['coverage_complete'])
    self.check(name+': secondary context retained without approval','context-article' in claim['context_evidence_ids']
      and 'context-article' not in claim['evidence_ids'] and bool(claim['status_anchor_ids']))
    audit=next(a for a in f['evidence_review'] if a['evidence_id']=='context-article')
@@ -159,17 +161,51 @@ class Preflight:
    self.check(rd.name+': negative status red',w['Ethernet-APL Matrix']['B6'].fill.fgColor.rgb=='FFF8696B')
    self.check(rd.name+': PoE+PoDL turquoise',w['PoE-PoDL Matrix']['B5'].value=='PoE + PoDL' and w['PoE-PoDL Matrix']['B5'].fill.fgColor.rgb=='FF00B0F0')
    self.check(rd.name+': PoDL blue',w['PoE-PoDL Matrix']['C6'].value=='PoDL' and w['PoE-PoDL Matrix']['C6'].fill.fgColor.rgb=='FF5B9BD5')
+   review=w['Review status' if language=='en' else 'Prüfstand'];rr=list(review.values)
+   headers=rr[0];by_id={row[0]:dict(zip(headers,row)) for row in rr[1:]}
+   final=read_json(out/'final.json')
+   self.check(rd.name+': review coverage IDs and filter',len(headers)==17 and len(by_id)==len(rr)-1==len(final['cells']) and set(by_id)=={c['coverage_id'] for c in final['cells']} and review.auto_filter.ref.endswith(str(len(rr))))
+   status_header='Content status' if language=='en' else 'Fachstatus'
+   profile_header='Approved communication profiles' if language=='en' else 'Freigegebene Kommunikationsprofile'
+   status_labels={'available':'available','planned':'planned','no_info':'no information','not_available':'not available'} if language=='en' else self.catalog['statuses']
+   self.check(rd.name+': review status and profiles match JSON',all(
+     by_id[c['coverage_id']][status_header]==status_labels.get(c['final_status'],'') and
+     (by_id[c['coverage_id']][profile_header] or '')==' / '.join(sorted(set(c['approved_profiles']))) for c in final['cells']))
+   mapping_header='Product-specific profile mapping' if language=='en' else 'Produktbezogene Profilzuordnung'
+   self.check(rd.name+': product profile and evidence mapping',all(
+     {p['candidate_id']:(p['claim_status'],p['approved_profiles'],p['evidence_ids']) for p in json.loads(by_id[c['coverage_id']][mapping_header])}
+     =={p['candidate_id']:(p['claim_status'],sorted(set(p['approved_profiles'])),sorted(set(p['evidence_ids']))) for p in c['products']} for c in final['cells']))
+   audit=final['evidence_review']
+   self.check(rd.name+': exact current profile evidence mapping',all(
+     m['profile_evidence_ids']=={profile:sorted({a['evidence_id'] for a in audit if
+       a['target_type']=='candidate' and a['target_id']==m['candidate_id'] and a['target_released'] is True
+       and a['usage']=='decisive' and 'communication_profiles' in a['effective_fields']
+       and profile in a['effective_profiles'] and a['evidence_id'] in m['evidence_ids']})
+       for profile in m['approved_profiles']}
+     for c in final['cells'] for m in json.loads(by_id[c['coverage_id']][mapping_header])))
+   apl=w['Ethernet-APL Matrix'];scope=final['scope']
+   colors={'available':'FF70AD47','planned':'FFFFD966','no_info':'FFBFBFBF','not_available':'FFF8696B'}
+   self.check(rd.name+': all APL positions match JSON text and color',all(
+     apl.cell(5+scope['company_ids'].index(c['company_id']),2+scope['principle_ids'].index(c['principle_id'])).value==
+       ((' / '.join(sorted(set(c['approved_profiles']))) or 'Ethernet-APL') if c['final_status']=='available' else status_labels[c['final_status']])
+     and apl.cell(5+scope['company_ids'].index(c['company_id']),2+scope['principle_ids'].index(c['principle_id'])).fill.fgColor.rgb==colors[c['final_status']]
+     for c in final['cells'] if c['technology_id']=='ethernet_apl'))
+   apl_labels=[row[0] for row in apl.values]
+   power_labels=[row[0] for row in w['PoE-PoDL Matrix'].values]
+   self.check(rd.name+': matrix-specific legends', 'PoE + PoDL' not in apl_labels and 'PoE + PoDL' in power_labels and
+     ('available' if language=='en' else 'verfügbar') in apl_labels)
    delta=w['Change log' if language=='en' else 'Delta- und Change-Log']
    self.check(rd.name+': product delta and evidence exported','launch-event' in str(delta['I2'].value))
    rows=list(source.values);headers=rows[0]
    usage=headers.index('Usage' if language=='en' else 'Verwendung')
    typ=headers.index('Source type' if language=='en' else 'Quellenart')
+   self.check(rd.name+': temporal export fields present',('Review cutoff' if language=='en' else 'Review-Stichtag') in headers and ('Temporal basis' if language=='en' else 'Zeitliche Belegart') in headers)
    self.check(rd.name+': source use and type exported',any(row[0]=='context-article' and row[usage]=='context' and row[typ]=='third_party' for row in rows[1:]))
   w.close()
  def real_import(self):
   rd=self.out/'real-baseline-draft';rd.mkdir();run=self.pinned_run('real-baseline-draft');run['run_kind']='baseline_audit'
   run['run_id']='real-baseline-draft';run['scope']={'company_ids':list(self.catalog['companies']),'principle_ids':list(self.catalog['principles']),'technology_ids':['ethernet_apl','poe','podl']}
-  b=read_json(ROOT/'config/baselines.json')['baselines'][0];run.update(baseline_id=b['baseline_id'],baseline_as_of=b['as_of'],baseline_sha256=b['original_sha256'])
+  b=read_json(ROOT/'config/baselines.json')['baselines'][0];run.update(baseline_id=b['baseline_id'],baseline_as_of=b['as_of'],current_as_of=b['as_of'],baseline_sha256=b['original_sha256'])
   original=ROOT/b['original_path'];before=original.read_bytes();write_json_atomic(rd/'run.json',run)
   self.cli(rd,'init');self.cli(rd,'import-legacy','--input',str(original),'--format','baseline01')
   self.cli(rd,'freeze','--round','round-001');self.cli(rd,'validate','--round','round-001')
@@ -196,11 +232,19 @@ class Preflight:
    self.check('Real baseline: all open work states visible in review sheet',
               len(review_rows)==289 and all(row[work_col]=='Nicht begonnen' for row in review_rows[1:]))
    self.check('Real baseline: APL open status visible in matrix',w['Ethernet-APL Matrix']['B5'].value=='Nicht begonnen')
+   self.check('Real baseline: all APL cells display open work, no positive status',all(
+       row[col]=='Nicht begonnen' for row in list(w['Ethernet-APL Matrix'].values)[4:16] for col in range(1,9)))
+   self.check('Real baseline: 17 review columns and unique coverage rows',len(review_rows[0])==17 and len({row[0] for row in review_rows[1:]})==288)
+   self.check('Real baseline: open status and profiles remain empty',all(not row[review_rows[0].index('Fachstatus')] and not row[review_rows[0].index('Freigegebene Kommunikationsprofile')] and json.loads(row[review_rows[0].index('Produktbezogene Profilzuordnung')])==[] for row in review_rows[1:]))
    rows=list(w['Delta- und Change-Log'].values)[1:]
    self.check('Real baseline: all unclear comparisons visible in Excel',
               len(rows)==288 and {row[0] for row in rows}=={c['coverage_id'] for c in changes}
               and all(row[1]=='Unklar' and row[3]=='unknown' for row in rows))
   finally:w.close()
+  reconstruction=read_json(rd/'output/round-001/baseline_reconstruction.json')
+  self.check('Real baseline: reconstruction remains unapproved draft',reconstruction['approval_state']=='draft_not_promoted' and not reconstruction['coverage_complete'])
+  self.check('Real baseline: original rows and cutoff preserved',reconstruction['as_of']==b['as_of'] and reconstruction['original_sha256']==b['original_sha256'] and len(reconstruction['rows'])==len(read_json(rd/'import_report.json')['rows']))
+  self.check('Real baseline: no historic status invented',all(c['status'] is None for c in reconstruction['coverage']))
   self.check('Real baseline original byte-preserved',before==original.read_bytes())
   self.cases['real-baseline-draft']={'synthetic':False,'content_release':'partial','coverage':288,'workbook_sha256':sha256_file(rd/'output/round-001/market_intelligence.xlsx')}
  def run(self):

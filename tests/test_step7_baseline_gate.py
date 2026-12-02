@@ -12,10 +12,11 @@ class Step7BaselineGateTests(unittest.TestCase):
     def setUp(self):
         self.run,research,reviews=approved_case()
         self.catalog=catalog_fixture()
-        self.state,_=derive_final(self.run,research,reviews,self.catalog)
+        prior=copy.deepcopy(self.run);prior["current_as_of"]=self.run["baseline_as_of"]
+        self.state,_=derive_final(prior,research,reviews,self.catalog)
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.path=Path(self.temp.name)/'normalized.json'
-        self.baseline={'approval_state':'approved','normalized_path':str(self.path)}
+        self.baseline={'approval_state':'approved','normalized_path':str(self.path),'as_of':self.run['baseline_as_of']}
 
     def load(self):
         write_json_atomic(self.path,self.state,overwrite=True)
@@ -48,3 +49,30 @@ class Step7BaselineGateTests(unittest.TestCase):
     def test_baseline_null_cell_cannot_claim_approval(self):
         self.state['cells'][0]['final_status']=None
         with self.assertRaisesRegex(ValueError,'E_BASELINE_APPROVAL'):self.load()
+
+    def test_normalized_wrong_cutoff_rejected(self):
+        self.state["current_as_of"]="2026-06-28"
+        with self.assertRaisesRegex(ValueError,"E_BASELINE_DATE"):self.load()
+
+    def test_legacy_missing_cutoff_needs_proof(self):
+        self.state.pop("current_as_of")
+        with self.assertRaisesRegex(ValueError,"E_BASELINE_DATE"):self.load()
+
+    def test_legacy_cutoff_bound_to_run_and_manifest(self):
+        self.state.pop("current_as_of")
+        prior=copy.deepcopy(self.run);prior["current_as_of"]=self.run["baseline_as_of"]
+        rp=self.path.parent/"prior-run.json";mp=self.path.parent/"prior-manifest.json"
+        write_json_atomic(rp,prior)
+        write_json_atomic(self.path,self.state,overwrite=True)
+        write_json_atomic(mp,{"run_id":prior["run_id"],"run_hash":sha256_file(rp),
+                              "output_hashes":{"final.json":sha256_file(self.path)}})
+        self.baseline.update(normalized_run_ref={"path":str(rp),"sha256":sha256_file(rp)},
+                             normalized_manifest_ref={"path":str(mp),"sha256":sha256_file(mp)})
+        result=self.load()
+        self.assertEqual(self.run["baseline_as_of"],result["current_as_of"])
+        from storage import read_json
+        self.assertNotIn("current_as_of",read_json(self.path))
+        write_json_atomic(mp,{"run_id":prior["run_id"],"run_hash":sha256_file(rp),
+                              "output_hashes":{"final.json":"0"*64}},overwrite=True)
+        self.baseline["normalized_manifest_ref"]["sha256"]=sha256_file(mp)
+        with self.assertRaisesRegex(ValueError,"E_BASELINE_DATE"):self.load()
