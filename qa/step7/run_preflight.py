@@ -153,8 +153,18 @@ class Preflight:
   w=openpyxl.load_workbook(out/'market_intelligence.xlsx',read_only=False,data_only=True)
   self.check(rd.name+': six sheets readable',len(w.sheetnames)==6)
   self.check(rd.name+': synthetic title', 'SYNTHETIC' in w.worksheets[0]['A1'].value)
-  source=w['Sources' if language=='en' else 'Quellenverzeichnis'];self.check(rd.name+': source filter/panes',bool(source.auto_filter.ref) and source.freeze_panes=='A2')
+  source=w['Sources' if language=='en' else 'Quellenverzeichnis'];self.check(rd.name+': source filter/panes',bool(source.auto_filter.ref) and source.freeze_panes=='D2')
   self.check(rd.name+': technical acceptance remains separate',manifest['export_release']=='pending_independent_and_visual_checks')
+  self.check(rd.name+': full print areas and landscape',all(s.print_area and s.page_setup.orientation=='landscape' for s in w.worksheets))
+  matrices=[w['Ethernet-APL Matrix'],w['PoE-PoDL Matrix']]
+  self.check(rd.name+': matrix fit width and data-only filters',all(s.sheet_properties.pageSetUpPr.fitToPage and s.page_setup.fitToWidth==1 and s.page_setup.fitToHeight==0 and s.freeze_panes=='B5' and s.auto_filter.ref.startswith('A4:') and int(''.join(c for c in s.auto_filter.ref.split(':')[1] if c.isdigit()))<s.max_row for s in matrices))
+  self.check(rd.name+': printed rows and repeated identifiers',all(s.print_title_rows=='$1:$4' and s.print_title_cols=='$A:$A' for s in matrices) and source.print_title_rows=='$1:$1' and source.print_title_cols=='$A:$C')
+  details=[source,w['Change log' if language=='en' else 'Delta- und Change-Log'],w['Review status' if language=='en' else 'Prüfstand']]
+  self.check(rd.name+': detail scale filters and panes',all(s.page_setup.paperSize==8 and s.page_setup.scale==100 and not s.sheet_properties.pageSetUpPr.fitToPage and s.auto_filter.ref for s in details) and [s.freeze_panes for s in details]==['D2','C2','C2'])
+  self.check(rd.name+': draft or approved footer and no visual release',all(('DRAFT' if language=='en' else 'ENTWURF') in s.oddFooter.left.text if blocked else ('CONTENT APPROVED' if language=='en' else 'FACHLICH FREIGEGEBEN') in s.oddFooter.left.text for s in w.worksheets) and manifest['visual_excel_validation']=='not_run' and manifest['print_layout_version']=='1.0')
+  summary_sheet=w['Management Summary']
+  self.check(rd.name+': summary print width and sections',summary_sheet.page_setup.paperSize==9 and summary_sheet.page_setup.fitToWidth==1 and summary_sheet.page_setup.fitToHeight==0 and summary_sheet.freeze_panes=='A3' and summary_sheet.print_title_rows=='$1:$2' and len(summary_sheet.row_breaks.brk)==4)
+  self.check(rd.name+': layout warnings recorded without visual approval',manifest['layout_warning_count']==sum(p['code']=='W_LAYOUT_OVERFLOW' for p in read_json(out/'problems.json')['problems']) and manifest['visual_excel_validation']=='not_run')
   metrics=read_json(out/'report_metrics.json');final=read_json(out/'final.json');comparison=read_json(out/'comparison.json')['changes']
   summary=list(w['Management Summary'].values);delta=w['Change log' if language=='en' else 'Delta- und Change-Log'];dr=list(delta.values)
   index={k:i for i,k in enumerate(dr[0])};cid='Coverage ID' if language=='en' else 'Coverage-ID'
@@ -235,13 +245,20 @@ class Preflight:
   comparison=read_json(rd/'output/round-001/comparison.json')['changes']
   self.check('Real baseline: unclear comparisons retained in both JSON exports',comparison==changes)
   import openpyxl
-  w=openpyxl.load_workbook(rd/'output/round-001/market_intelligence.xlsx',read_only=True,data_only=True)
+  w=openpyxl.load_workbook(rd/'output/round-001/market_intelligence.xlsx',read_only=False,data_only=True)
   try:
    review_rows=list(w['Prüfstand'].values)
    work_col=review_rows[0].index('Bearbeitungsstand')
    self.check('Real baseline: all open work states visible in review sheet',
               len(review_rows)==289 and all(row[work_col]=='Nicht begonnen' for row in review_rows[1:]))
    self.check('Real baseline: APL open status visible in matrix',w['Ethernet-APL Matrix']['B5'].value=='Nicht begonnen')
+   apl=w['Ethernet-APL Matrix']
+   self.check('Real baseline: A3 full matrix filter and print area',
+              apl.page_setup.paperSize==8 and apl.auto_filter.ref=='A4:I16'
+              and ('$I$'+str(apl.max_row)) in str(apl.print_area) and apl.freeze_panes=='B5')
+   self.check('Real baseline: print draft and detail header repeats',
+              all('ENTWURF' in s.oddFooter.left.text for s in w.worksheets)
+              and w['Prüfstand'].print_title_cols=='$A:$B' and w['Delta- und Change-Log'].print_title_cols=='$A:$D')
    self.check('Real baseline: all APL cells display open work, no positive status',all(
        row[col]=='Nicht begonnen' for row in list(w['Ethernet-APL Matrix'].values)[4:16] for col in range(1,9)))
    self.check('Real baseline: 17 review columns and unique coverage rows',len(review_rows[0])==17 and len({row[0] for row in review_rows[1:]})==288)

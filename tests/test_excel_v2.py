@@ -31,7 +31,7 @@ class ExcelTests(unittest.TestCase):
     def test_independent_open(self):
         w,p=self.load(self.sheets());self.assertIn('Prüfstand',w.sheetnames)
     def test_filters_freeze_and_source_ids(self):
-        w,p=self.load(self.sheets());s=w['Quellenverzeichnis'];self.assertEqual('A2',s.freeze_panes);self.assertTrue(s.auto_filter.ref)
+        w,p=self.load(self.sheets());s=w['Quellenverzeichnis'];self.assertEqual('D2',s.freeze_panes);self.assertTrue(s.auto_filter.ref)
         self.assertIn('e1',str(list(s.values)));self.assertIn('c1',str(list(s.values)))
     def test_xml_chars(self):
         self.f['sources'][0]['title']='ä & <title>';w,p=self.load(self.sheets());self.assertIn('ä & <title>',str(list(w['Quellenverzeichnis'].values)))
