@@ -100,6 +100,7 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict)->li
     sources={s["source_id"]:s for s in final.get("sources",[])}
     historical_ids={eid for c in final["cells"] for p in c.get("products",[])
                     for eid in p.get("historical_evidence_ids",[]) if p.get("historical_state")=="supported"}
+    historical_ids.update(eid for p in final.get("historical_claims",[]) if p["historical_state"]=="supported" for eid in p["evidence_ids"])
     event_ids={eid for c in final["cells"] for p in c.get("products",[]) for eid in p.get("event_evidence_ids",[])}
     audit={}
     for row in final.get("evidence_review",[]):audit.setdefault(row["evidence_id"],[]).append(row)
@@ -115,27 +116,33 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict)->li
                 a.get("scope_matches"),a.get("authenticity_checked"),a.get("direct_claim"),a.get("reason"),
                 ("resolved" if a.get("conflict_resolved") else "open") if e["relationship"]=="contradicts" else "",
                 resolution.get("resolution_evidence_ids",[]),resolution.get("reason"),
-                "yes" if e["evidence_id"] in historical_ids and a.get("target_type")=="candidate" and a.get("target_released") else "",
+                s.get("publication_date"),e.get("temporal_basis"),e.get("valid_from"),e.get("valid_to"),e.get("event_date"),e.get("event_date_from"),e.get("event_date_to"),
+                a.get("as_of"),(a.get("temporal_check") or {}).get("method"),(a.get("temporal_check") or {}).get("reason"),
+                "yes" if e["evidence_id"] in historical_ids and a.get("target_type")=="historical_candidate" and a.get("target_released") else "",
                 "yes" if e["evidence_id"] in event_ids and a.get("target_type")=="candidate" and a.get("target_released") else ""])
     for s in sources.values():
         if not any(e["source_id"]==s["source_id"] for e in final.get("evidence",[])):
-            erows.append(["","",s["source_id"],s["title"],s.get("url"),"Keine geprüfte Claimzuordnung","","",s.get("revision_date"),s.get("retrieved_at"),"",s["source_type"],s["access_state"]]+[""]*18)
-    sheets.append(table_sheet("Quellenverzeichnis",["Evidenz-ID","Kandidat-ID","Quelle-ID","Quelle","Link","Fundstelle","Claim","Beziehung","Revision","Abruf","PDF-Prüfung","Quellenart","Zugriff","Review-ID","Zielart","Ziel-ID","Verwendung","Beantragte Felder","Freigegebene Felder","Freigegebene Profile","Review-Sicherheit","Zielfreigabe","Scope bestätigt","Herkunft geprüft","Direkter Claim","Bewertungsgrund","Widerspruch","Auflösungsbelege","Auflösungsgrund","Historisch freigegeben","Ereignis freigegeben"],erows,[18,20,20,45,60,30,45,18,16,16,18,24,20,20,18,20,18,32,32,32,20,20,20,20,20,50,20,32,50,24,24]))
+            erows.append(["","",s["source_id"],s["title"],s.get("url"),"Keine geprüfte Claimzuordnung","","",s.get("revision_date"),s.get("retrieved_at"),"",s["source_type"],s["access_state"]]+[""]*16+[s.get("publication_date")]+[""]*11)
+    sheets.append(table_sheet("Quellenverzeichnis",["Evidenz-ID","Kandidat-ID","Quelle-ID","Quelle","Link","Fundstelle","Claim","Beziehung","Revision","Abruf","PDF-Prüfung","Quellenart","Zugriff","Review-ID","Zielart","Ziel-ID","Verwendung","Beantragte Felder","Freigegebene Felder","Freigegebene Profile","Review-Sicherheit","Zielfreigabe","Scope bestätigt","Herkunft geprüft","Direkter Claim","Bewertungsgrund","Widerspruch","Auflösungsbelege","Auflösungsgrund","Veröffentlichung","Zeitliche Belegart","Gültig ab","Gültig bis","Belegtes Ereignisdatum","Ereignis frühestens","Ereignis spätestens","Review-Stichtag","Zeitliche Methode","Zeitliche Begründung","Historisch freigegeben","Ereignis freigegeben"],erows,[18,20,20,45,60,30,45,18,16,16,18,24,20,20,18,20,18,32,32,32,20,20,20,20,20,50,20,32,50,18,22,18,18,22,22,22,20,32,50,24,24]))
     drows=[[x.get("coverage_id"),(DISPLAY[x["delta_type"]],DISPLAY[x["delta_type"]]),x.get("change_cause"),x.get("market_change"),_stand(x.get("old_value"),catalog,en),_stand(x.get("new_value"),catalog,en),x.get("event_date"),x.get("evidence_ids"),"\n".join(
         p["product_scope"]+" ["+p["product_scope_id"]+"] · "+p["delta_type"]+" · "+p["market_change"]+
-        (" · "+", ".join(sorted({ev["event_date"] for ev in p["events"]})) if p["events"] else "")+
+        (" · "+", ".join(sorted({ev.get("event_date") or str(ev.get("event_date_from"))+" / "+str(ev.get("event_date_to")) for ev in p["events"]})) if p["events"] else "")+
         (" · "+", ".join(p["evidence_ids"]) if p["evidence_ids"] else "")
         for p in x.get("product_changes",[]))] for x in changes if x["delta_type"]!="unchanged"]
-    sheets.append(table_sheet("Delta- und Change-Log",["Coverage-ID","Delta","Änderungsart","Marktänderung","Alt","Neu","Ereignisdatum","Evidenz","Produktänderungen"],drows,[35,20,24,20,55,55,18,30,65]))
+    for row,x in zip(drows,(x for x in changes if x["delta_type"]!="unchanged")):
+        row.extend([x.get("event_intervals",[]),run["baseline_as_of"],run["current_as_of"]])
+    sheets.append(table_sheet("Delta- und Change-Log",["Coverage-ID","Delta","Änderungsart","Marktänderung","Alt","Neu","Ereignisdatum","Evidenz","Produktänderungen","Ereignisintervalle","Baseline-Stichtag","Aktueller Stichtag"],drows,[35,20,24,20,55,55,18,30,65,65,20,20]))
     sheets.append(table_sheet("Management Summary",["Merkmal","Wert"],[
        ["Kennzeichnung",label],["Baseline",run["baseline_id"]],["Zeitraum",run["baseline_as_of"]+" / "+run["current_as_of"]],
        ["Coverage vollständig",final.get("coverage_complete")],["Fachlicher Stand",final.get("content_release")],
        ["Reviewart",final.get("review_kind")],["Offene historische Nachweise",sum(c.get("historical_state")=="open" for c in final["cells"])],
        ["Technische Exportprüfung","Separat im Manifest; keine automatische Quellenprüfung"]],[38,90]))
+    history_by_coverage={}
+    for p in final.get("historical_claims",[]):history_by_coverage.setdefault(p["coverage_id"],[]).append(p)
     sheets.append(table_sheet("Prüfstand",["Coverage-ID","Technologie","Fachstatus","Bearbeitung vollständig","Historie","Kandidaten","Bearbeitungsstand","Recherchezustand (Snapshot)","Reviewzustand (Snapshot)","Blocker","Historisch offene Kandidaten","Historisch belegte Kandidaten"],[
        [c["coverage_id"],c["technology_id"],_status_label(_status(c),catalog,en),c.get("complete"),c.get("historical_state"),c.get("approved_candidate_ids"),_work_label(c,en),c.get("research_state"),c.get("review_state"),c.get("block_reason"),
-        "\n".join(p.get("candidate_id","")+" · "+p.get("product_scope","") for p in c.get("products",[]) if p.get("historical_state")!="supported"),
-        "\n".join(p.get("candidate_id","")+" · "+p.get("product_scope","")+" · "+", ".join(p.get("historical_evidence_ids",[])) for p in c.get("products",[]) if p.get("historical_state")=="supported")]
+        "\n".join(p["candidate_id"]+" · "+p["product_scope"]+" · "+p["as_of"]+" · "+p["work_state"]+" · "+p["gap_reason"] for p in history_by_coverage.get(c["coverage_id"],[]) if p["historical_state"]!="supported"),
+        "\n".join(p["candidate_id"]+" · "+p["product_scope"]+" · "+p["as_of"]+" · "+str(p["status"])+" · "+", ".join(p["evidence_ids"]) for p in history_by_coverage.get(c["coverage_id"],[]) if p["historical_state"]=="supported")]
         for c in final["cells"]],[40,22,24,25,20,40,32,28,28,55,55,60]))
     if en:
         translated={'Evidenz-ID':'Evidence ID','Kandidat-ID':'Candidate ID','Quelle-ID':'Source ID','Quelle':'Source','Fundstelle':'Location','Beziehung':'Relationship','Abruf':'Retrieved','PDF-Prüfung':'PDF check',
@@ -152,6 +159,7 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict)->li
           'Verwendung':'Usage','Beantragte Felder':'Requested fields','Freigegebene Felder':'Released fields','Freigegebene Profile':'Released profiles',
           'Review-Sicherheit':'Review confidence','Zielfreigabe':'Target released','Scope bestätigt':'Scope confirmed','Herkunft geprüft':'Authenticity checked',
           'Direkter Claim':'Direct claim','Bewertungsgrund':'Assessment reason','Widerspruch':'Conflict','Auflösungsbelege':'Resolution evidence','Auflösungsgrund':'Resolution reason',
+          'Veröffentlichung':'Publication date','Zeitliche Belegart':'Temporal basis','Gültig ab':'Valid from','Gültig bis':'Valid to','Belegtes Ereignisdatum':'Supported event date','Ereignis frühestens':'Earliest event date','Ereignis spätestens':'Latest event date','Review-Stichtag':'Review cutoff','Zeitliche Methode':'Temporal method','Zeitliche Begründung':'Temporal reason','Ereignisintervalle':'Event intervals','Baseline-Stichtag':'Baseline cutoff','Aktueller Stichtag':'Current cutoff',
           'Produktänderungen':'Product changes','Historisch offene Kandidaten':'Open historical claims','Historisch belegte Kandidaten':'Supported historical claims',
           'Separat im Manifest; keine automatische Quellenprüfung':'Separate manifest; sources not automatically verified',
           'Keine geprüfte Claimzuordnung':'No reviewed claim relationship'}

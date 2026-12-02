@@ -148,6 +148,15 @@ def validate_contract(run:dict,research:dict,catalog:dict)->list[Problem]:
                 err("E_SCHEMA",cid,"Category planning cannot assert product integration, profiles or mode")
         for k in ["communication_profiles","open_gaps"]:
             if not isinstance(c.get(k),list) or any(not isinstance(v,str) for v in c[k]):err("E_SCHEMA",cid+"."+k,"String list required")
+        if run.get("route_id")=="ethernet":
+            if "historical_only" in c and type(c["historical_only"]) is not bool:err("E_SCHEMA",cid,"historical_only must be boolean")
+            if c.get("historical_only") is True and c.get("provisional_status") is not None:err("E_TEMPORAL",cid,"Historical-only candidate cannot assert a current provisional status")
+            if "historical_work" in c:
+                w=c["historical_work"]
+                if not isinstance(w,dict) or w.get("research_state") not in ("not_started","searching","searched","blocked"):
+                    err("E_TEMPORAL",cid,"Invalid historical work state")
+                elif w["research_state"]=="blocked" and (not isinstance(w.get("block_reason"),str) or not w["block_reason"].strip()):
+                    err("E_TEMPORAL",cid,"Historical block requires reason")
         if not isinstance(c.get("origin"),dict):err("E_SCHEMA",cid+".origin","Origin required")
         refs(c,"evidence_ids",evidence,cid);refs(c,"search_ids",collections["searches"],cid)
         for eid in c.get("evidence_ids",[]):
@@ -169,8 +178,26 @@ def validate_contract(run:dict,research:dict,catalog:dict)->list[Problem]:
         if not e.get("locator") or not e.get("claim_scope"):err("E_SCHEMA",eid,"Claim scope and locator required")
         for k in ["valid_from","valid_to","event_date"]:
             if e.get(k) is not None and not valid_date(e[k]):err("E_SCHEMA",eid+"."+k,"ISO date required")
+        if run.get("route_id")=="ethernet":
+            from temporal_validation import validate_evidence_dates
+            errors.extend(validate_evidence_dates(e))
     for qid,q in collections["searches"].items():
         refs(q,"coverage_ids",coverage,qid);refs(q,"result_source_ids",sources,qid)
+        if run.get("route_id")=="ethernet":
+            from temporal_validation import PURPOSES
+            ps=q.get("search_purposes",["current_status"])
+            if not isinstance(ps,list) or not ps or any(not isinstance(v,str) or v not in PURPOSES for v in ps) or len(ps)!=len(set(ps)):
+                err("E_TEMPORAL",qid,"Invalid search purposes")
+            elif "historical_status" in ps and q.get("target_as_of")!=run.get("baseline_as_of"):
+                err("E_TEMPORAL",qid,"Historical search requires baseline target date")
+            elif q.get("target_as_of") is not None and not valid_date(q["target_as_of"]):
+                err("E_TEMPORAL",qid,"Invalid target date")
+            if "candidate_ids" in q:
+                refs(q,"candidate_ids",candidates,qid)
+                if isinstance(q["candidate_ids"],list):
+                    for cid in q["candidate_ids"]:
+                        if isinstance(cid,str) and cid in candidates and (candidates[cid]["coverage_id"] not in q["coverage_ids"] or qid not in candidates[cid]["search_ids"]):
+                            err("E_REF",qid,"Historical search candidate link must be reciprocal")
         enum(q,"outcome",{"relevant_found","no_sufficient_evidence","failed"},qid)
         if not valid_time(q.get("executed_at")) or not (q.get("query") or q.get("path")):err("E_SCHEMA",qid,"Executed search needs query/path and date")
         # FIX-04: failed attempts must remain visible to every affected coverage.

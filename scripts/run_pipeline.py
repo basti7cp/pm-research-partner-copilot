@@ -11,7 +11,7 @@ from datetime import datetime,timezone
 from pathlib import Path
 from contracts import Problem,load_catalog,validate_contract,expected_keys,STATUSES
 from storage import read_json,write_json_atomic,sha256_file
-from import_legacy import initial_research,import_legacy_csv,import_baseline01_xlsx
+from import_legacy import initial_research,import_legacy_csv,import_baseline01_xlsx,reconstruction_draft
 from snapshots import freeze_round,verify_round,round_paths
 from review_state import validate_reviews,derive_final
 from compare_matrices import compare_final
@@ -89,6 +89,25 @@ def baseline_state(baseline,run,catalog):
         keys={c["coverage_id"] for c in cells}
         if len(keys)!=len(cells) or keys!={"|".join(k) for k in expected_keys({"scope":scope},catalog)}:
             raise ValueError("E_BASELINE_APPROVAL: normalized baseline coverage incomplete")
+        if run["route_id"]=="ethernet":
+            target=run["baseline_as_of"]
+            if baseline.get("as_of")!=target:raise ValueError("E_BASELINE_DATE: registry cutoff mismatch")
+            if "current_as_of" not in state:
+                # Legacy compatibility only through immutable run + manifest linkage.
+                def pinned(name):
+                    ref=baseline.get(name)
+                    if not isinstance(ref,dict) or not ref.get("path") or not ref.get("sha256"):
+                        raise ValueError("E_BASELINE_DATE: legacy baseline requires pinned run and manifest")
+                    path=_root_path(ref["path"])
+                    if sha256_file(path)!=ref["sha256"]:raise ValueError("E_ORIGINAL_HASH: legacy baseline proof changed")
+                    return read_json(path),ref["sha256"]
+                prior,run_hash=pinned("normalized_run_ref");manifest,_=pinned("normalized_manifest_ref")
+                if (prior.get("current_as_of")!=target or prior.get("route_id")!=run["route_id"] or prior.get("run_id")!=state.get("run_id")
+                    or manifest.get("run_id")!=prior.get("run_id") or manifest.get("run_hash")!=run_hash
+                    or manifest.get("output_hashes",{}).get("final.json")!=baseline["normalized_sha256"]):
+                    raise ValueError("E_BASELINE_DATE: legacy proof does not bind final state to cutoff")
+                state={**state,"current_as_of":target,"baseline_as_of":prior.get("baseline_as_of")}
+            if state.get("current_as_of")!=target:raise ValueError("E_BASELINE_DATE: normalized baseline cutoff mismatch")
         return state
     r=initial_research(run,catalog)
     return {"schema_version":"1.0","scope":run["scope"],"cells":[{k:c[k] for k in ["coverage_id","company_id","principle_id","technology_id"]}|{
@@ -145,6 +164,11 @@ def execute(args):
         for name,value in [("final.json",final),("comparison.json",{"changes":changes}),("changes.json",{"changes":[x for x in changes if x["delta_type"]!="unchanged"]}),
           ("open_coverage.json",{"coverage":[c for c in final["cells"] if not c["complete"]]}),("problems.json",{"problems":[asdict(p) for p in problems]})]:
             write_json_atomic(temp/name,value)
+        if run["run_kind"]=="baseline_audit" and run["current_as_of"]==run["baseline_as_of"]:
+            original=_root_path(baseline["original_path"])
+            importer=import_baseline01_xlsx if original.suffix.lower()==".xlsx" else import_legacy_csv
+            _,original_report=importer(original,run,catalog)
+            write_json_atomic(temp/"baseline_reconstruction.json",reconstruction_draft(run,final,original_report))
         (temp/"quality_report.md").write_text(render_quality(run,final,problems,snapshot=snapshot),encoding="utf-8")
         write_xlsx(temp/"market_intelligence.xlsx",build_report_sheets(run,final,changes,catalog))
         from zipfile import ZipFile

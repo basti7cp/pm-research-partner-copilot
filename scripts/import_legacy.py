@@ -78,3 +78,31 @@ def import_baseline01_xlsx(path:Path,run:dict,catalog:dict)->tuple[dict,dict]:
     rows=[{k:row[i] if i<len(row) else "" for i,k in enumerate(headers)} for row in table[1:] if any(row)]
     return _import(rows,Path(path),run,catalog)
 
+
+def reconstruction_draft(run,final,report):
+    """Trace historical audit to original rows; never promote a baseline."""
+    if run["run_kind"]!="baseline_audit" or run["current_as_of"]!=run["baseline_as_of"]:
+        raise ValueError("E_BASELINE_DATE: reconstruction requires same-cutoff baseline audit")
+    if report["input_sha256"]!=run["baseline_sha256"] or report["baseline_id"]!=run["baseline_id"]:
+        raise ValueError("E_ORIGINAL_HASH: reconstruction original differs")
+    cells={c["coverage_id"]:c for c in final["cells"]}
+    products={p["candidate_id"]:p for c in final["cells"] for p in c.get("products",[])}
+    rows=[];linked=set()
+    for old in report["rows"]:
+        matching=[c for c in final.get("candidates",[]) if c.get("origin",{}).get("source_row")==old["source_row"]
+                  and c["origin"].get("input_sha256")==report["input_sha256"]
+                  and c["origin"].get("baseline_id")==run["baseline_id"]]
+        claims=[]
+        for c in matching:
+            cid=c["candidate_id"];p=products.get(cid);linked.add(cid)
+            claims.append({"candidate_id":cid,"coverage_id":c["coverage_id"],"product_scope":c["product_scope"],
+                "status":p.get("claim_status") if p else None,"evidence_ids":p.get("evidence_ids",[]) if p else [],
+                "coverage_complete":cells[c["coverage_id"]]["complete"]})
+        rows.append({"source_row":old["source_row"],"original":old["legacy_payload"],"mapping_state":old["mapping_state"],
+            "reviewed_claims":claims,"review_state":"requires_reconciliation" if claims else "unresolved"})
+    return {"schema_version":"1.0","baseline_id":run["baseline_id"],"original_sha256":report["input_sha256"],
+            "as_of":run["baseline_as_of"],"run_id":run["run_id"],"approval_state":"draft_not_promoted",
+            "rows":rows,"unlinked_reviewed_claims":[p for cid,p in products.items() if cid not in linked],
+            "coverage_complete":final["coverage_complete"],
+            "coverage":[{"coverage_id":c["coverage_id"],"status":c["final_status"],"complete":c["complete"]} for c in final["cells"]],
+            "note":"Original assertions are unreviewed. Row reconciliation and separate explicit baseline registration/approval required; this is not a market delta."}

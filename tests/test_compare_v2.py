@@ -6,10 +6,10 @@ try:
 except ImportError:compare_final=None
 class CompareTests(unittest.TestCase):
     def setUp(self):
-        self.assertTrue(callable(compare_final),'structured comparison missing');self.run,r,v=approved_case();v['decisions'][0]['historical_checks']={'baseline_supported':True,'historical_scope_matches':True,'historical_evidence_ids':['e1'],'reason':'Synthetic same status at baseline'};self.new,_=derive_final(self.run,r,v,catalog_fixture());self.old=copy.deepcopy(self.new)
+        self.assertTrue(callable(compare_final),'structured comparison missing');self.run,r,v=approved_case();v['decisions'][0]['historical_checks']={'baseline_supported':True,'historical_scope_matches':True,'historical_evidence_ids':['e1'],'reason':'Synthetic same status at baseline'};self.new,_=derive_final(self.run,r,v,catalog_fixture());self.old=copy.deepcopy(self.new);self.old['current_as_of']=self.run['baseline_as_of']
     def event(self,d):
         self.old['cells'][0]['final_status']='planned';self.old['cells'][0]['products'][0].update(claim_status='planned',approved_profiles=[]);self.new['cells'][0]['historical_state']='open'
-        self.new['cells'][0]['products'][0].update(historical_state='open',historical_evidence_ids=[],event_evidence_ids=['e1'])
+        self.new['cells'][0]['products'][0].update(historical_state='open',historical_claim=None,historical_evidence_ids=[],event_evidence_ids=['e1'])
         self.new['evidence'][0].update(temporal_basis='dated_event',event_type='availability_start',event_date=d,supports_fields=['status','event_date'])
         return compare_final(self.old,self.new,self.run)[0][0]
     def test_1999_not_new(self):self.assertNotEqual('new',self.event('1999-01-01')['delta_type'])
@@ -34,7 +34,7 @@ class CompareTests(unittest.TestCase):
         self.new['sources'][0]['url']='https://example.invalid/new';row=compare_final(self.old,self.new,self.run)[0][0]
         self.assertEqual('source_change',row['change_cause']);self.assertEqual('no',row['market_change'])
     def test_explicit_discontinuation(self):
-        self.new['cells'][0]['final_status']='not_available';self.new['cells'][0]['products'][0].update(claim_status='not_available',historical_state='open',historical_evidence_ids=[],event_evidence_ids=['e1'],negative_scope='category',approved_profiles=[])
+        self.new['cells'][0]['final_status']='not_available';self.new['cells'][0]['products'][0].update(claim_status='not_available',historical_state='open',historical_claim=None,historical_evidence_ids=[],event_evidence_ids=['e1'],negative_scope='category',approved_profiles=[])
         self.new['evidence'][0].update(temporal_basis='dated_event',event_type='discontinuation',event_date='2026-10-01',supports_fields=['status','event_date'])
         self.assertEqual('removed',compare_final(self.old,self.new,self.run)[0][0]['delta_type'])
     def test_partial_time_interval(self):self.assertNotEqual('new',self.event('2026')['delta_type'])

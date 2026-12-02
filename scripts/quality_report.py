@@ -108,6 +108,15 @@ def render_quality(run:dict,final:dict|None,problems:list[Problem],*,snapshot:di
                   f"Kontextbewertungen: {sum(a['usage']=='context' for a in audit)}",
                   f"Nicht bewertete Reviewreferenzen: {sum(a['usage']=='unassessed' for a in audit)}",
                   f"Nicht freigegebene Konfliktauflösungen: {sum(a['usage']=='conflict' and not a['conflict_resolved'] for a in audit)}",""]
+    if final is not None and "historical_tasks" in final and not any(p.code.startswith("E_") for p in problems):
+        lines += ["## Zeitliche Prüfung (FIX-09)","",
+                  "Historischer Stichtag: "+final["baseline_as_of"],
+                  "Aktueller Stichtag: "+final["current_as_of"],
+                  f"Historisch offene Einzelclaims: {len(final['historical_tasks'])}",
+                  "Historische Arbeit und heutige Fachfreigabe getrennt.",""]
+        for task in final["historical_tasks"]:
+            lines.append(f"- {task['candidate_id']} | {task['as_of']} | {task['work_state']} | {task['gap_reason']}")
+        lines.append("")
     lines += ["## Befunde",""]
     lines += [f"- {p.code} · {p.path}: {p.message}" for p in problems] or ["Keine technischen Befunde; dies ersetzt keine fachliche Quellenprüfung."]
     return "\n".join(lines)+"\n"

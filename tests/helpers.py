@@ -84,6 +84,44 @@ def synthetic_review_with_assessments(run,research,reviews):
             d["contradiction_resolutions"]=[{"contradiction_id":eid,"resolution_evidence_ids":decisive,
                 "reason":"Synthetic explicit resolution from existing fixture"} for eid in d.get("resolved_contradiction_ids",[])
                 if any(a["evidence_id"]==eid and a["usage"]=="conflict" for a in rows)]
+    # Old synthetic audit fixtures use a current cutoff earlier than their simulated retrieval.
+    # Explicitly mark the known synthetic dated document assertions for that cutoff.
+    for d in result.get("decisions",[]):
+        if d.get("target_type") not in {"candidate","criterion"}:continue
+        for a in d.get("evidence_assessments",[]):
+            e=evidence.get(a["evidence_id"],{})
+            src=next((x for x in research["sources"] if x["source_id"]==e.get("source_id")),{})
+            retrieved=src.get("retrieved_at")
+            if (a["usage"]=="decisive" and e.get("temporal_basis")=="dated_document" and isinstance(retrieved,str)
+                and retrieved[:10]>run["current_as_of"] and "temporal_check" not in a):
+                a["temporal_check"]={"as_of":run["current_as_of"],"method":"contemporaneous_document","claim_at_date":True,"reason":"Synthetic fixture at earlier cutoff"}
+    # Explicit fixture migration only: preserve the old deliberately supplied
+    # historical assertion as a separate review, never invent a missing assertion.
+    existing={d["target_id"] for d in result.get("decisions",[]) if d.get("target_type")=="historical_candidate"}
+    historical=[]
+    for d in result.get("decisions",[]):
+        if d.get("target_type")!="candidate":continue
+        event=d.get("event_checks",{})
+        if event.get("event_scope_matches") is True and event.get("event_evidence_ids"):
+            event.setdefault("occurred",True);event.setdefault("as_of",run["current_as_of"])
+        group=d.get("historical_checks",{})
+        ids=group.get("historical_evidence_ids",[])
+        if (d.get("outcome")!="approved" or d["target_id"] in existing
+            or group.get("baseline_supported") is not True or group.get("historical_scope_matches") is not True
+            or not ids or not set(ids).issubset(d.get("evidence_ids",[]))):continue
+        rows=[]
+        for a in d.get("evidence_assessments",[]):
+            if a["evidence_id"] in ids and a["usage"]=="decisive" and "status" in a["approved_fields"]:
+                a=copy.deepcopy(a);a.update(approved_fields=["status"],approved_profiles=[],
+                    temporal_check={"as_of":run["baseline_as_of"],"method":"contemporaneous_document","claim_at_date":True,"reason":"Synthetic fixture historical assertion"})
+                rows.append(a)
+        if len(rows)!=len(ids):continue
+        hist=copy.deepcopy(d)
+        hist.update(decision_id=d["decision_id"]+"-history",target_type="historical_candidate",as_of=run["baseline_as_of"],
+                    approved_profiles=[],evidence_ids=ids,evidence_assessments=rows)
+        hist.pop("event_checks",None)
+        historical.append(hist)
+    result["decisions"].extend(historical)
     return result
 
 
