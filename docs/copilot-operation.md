@@ -99,7 +99,7 @@ Dieser Minimaltest importiert bewusst keine Legacy-Zeilen. Für eine echte Basel
 
 ## 5. Fachlichen Auftrag bearbeiten
 
-Ausgefüllten Eröffnungsprompt nutzen. Bei einem Update ohne genannten Stichtag ist die Rückfrage erforderlich; bei „heute“ das Datum explizit auflösen. Scope und registrierte Baseline eindeutig wählen. Die gewünschte Reviewpolicy vor `init` festlegen. Bei Firmen-/Kategorien-Teilmengen genau die beauftragten Kombinationen prüfen.
+Ausgefüllten Eröffnungsprompt nutzen. Bei einem Update ohne genannten Stichtag ist die Rückfrage erforderlich; bei „heute“ das Datum explizit auflösen. Scope und registrierte Baseline eindeutig wählen. Für einen neuen Recherchelauf den Auftrag einschließlich Reviewpolicy in `request.json` erfassen und vor `init` mit `define` prüfen und in `run.json` überführen (Abschnitt 1 in `docs/workflow.md`). Bei Firmen-/Kategorien-Teilmengen genau die beauftragten Kombinationen prüfen.
 
 Recherche in `research.json` dokumentieren. Keine Suchergebnisse erfinden, um Coverage zu schließen. Für einen endgültigen `no_info` ohne Produktkandidaten ist ein Coverage-Review nach dokumentierter abgeschlossener Suche vorgesehen; dafür kein fiktives Produkt anlegen. Vorläufige Produktkandidaten und finale Freigaben bleiben getrennt.
 
