@@ -1,6 +1,7 @@
 """Derived Excel views; never use workbook colors as the data source."""
 from xlsx_writer import write_xlsx
 import json
+from report_metrics import compute_report_metrics, delta_sort_key, delta_priority, confirmed_product, display_status
 
 DISPLAY={"new":"Neu","changed":"Geändert","removed":"Entfernt / abgekündigt","unclear":"Unklar"}
 def _value(v):
@@ -26,8 +27,7 @@ def _work_label(cell,en):
 
 def _status(cell):
     # Defensive display for older draft artifacts without reliable completion.
-    status=cell.get("final_status")
-    return None if status in {"no_info","not_available"} and cell.get("complete") is not True else status
+    return display_status(cell)
 
 def _status_label(status,catalog,en):
     labels={'available':'available','planned':'planned','no_info':'no information','not_available':'not available'} if en else catalog['statuses']
@@ -167,7 +167,203 @@ REVIEW_HEADERS_EN=["Coverage ID","Company","Measurement principle","Technology",
                    "Work state","Research state (snapshot)","Review state (snapshot)","Blocker","Historical evidence",
                    "Open historical claims","Supported historical claims"]
 
-def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict)->list[dict]:
+
+DELTA_EN={"new":"New","changed":"Changed","removed":"Removed / discontinued","unclear":"Unclear","unchanged":"Unchanged"}
+CAUSE_LABELS={"market_event":("Marktereignis","Market event"),"baseline_correction":("Baseline-Korrektur","Baseline correction"),
+    "source_change":("Quellenänderung","Source change"),"criteria_change":("Kriterienänderung","Criteria change"),
+    "scope_change":("Umfangsänderung","Scope change"),"product_status":("Produktstatus","Product status"),
+    "unresolved":("Ungeklärt","Unresolved")}
+MARKET_LABELS={"yes":("Ja","Yes"),"no":("Nein","No"),"unknown":("Unklar","Unknown")}
+DELTA_HEADERS=["Priorität","Unternehmen","Messprinzip","Technologie","Delta","Änderungsursache","Marktänderung",
+    "Alter Fachstatus","Neuer Fachstatus","Alte Profile","Neue Profile","Alte Produkte","Neue Produkte",
+    "Alter Bearbeitungsstand","Neuer Bearbeitungsstand","Begründung","Ereignisdatum","Ereignisintervalle",
+    "Produktänderungen","Evidenz-IDs","Quellenreferenzen","Baseline-Stichtag","Aktueller Stichtag","Coverage-ID"]
+DELTA_HEADERS_EN=["Priority","Company","Measurement principle","Technology","Delta","Change cause","Market change",
+    "Old content status","New content status","Old profiles","New profiles","Old products","New products",
+    "Old work state","New work state","Reason","Event date","Event intervals","Product changes","Evidence IDs",
+    "Source references","Baseline cutoff","Current cutoff","Coverage ID"]
+
+def _local(mapping,value,en):
+    return mapping.get(value,("",""))[int(en)]
+
+def _delta_label(value,en):
+    return DELTA_EN.get(value,"") if en else (DISPLAY.get(value,"Unverändert") if value=="unchanged" else DISPLAY.get(value,""))
+
+def _display_work(c,en):
+    return _work_label(c,en) if c else ("No comparison state" if en else "kein Vergleichsstand")
+
+def _product_detail(c):
+    return [{k:p.get(k) for k in ("candidate_id","product_scope_id","product_scope","scope_kind","mode","claim_status","approved_profiles","evidence_ids")}
+            for p in (c or {}).get("products",[])]
+
+def _source_refs(state,c,extra=()):
+    if state is None:return {"available":False,"references":[]}
+    ids={eid for p in (c or {}).get("products",[]) for eid in p.get("evidence_ids",[])}|set(extra)
+    candidates=set((c or {}).get("approved_candidate_ids",[]))
+    # Criteria references only when the criterion has a released value.
+    ids.update(eid for k in state.get("criteria",[]) if k.get("candidate_id") in candidates and k.get("value") is not None and k.get("review_outcome")=="approved"
+               for eid in k.get("evidence_ids",[]))
+    evidence={e["evidence_id"]:e for e in state.get("evidence",[])}
+    sources={s["source_id"]:s for s in state.get("sources",[])}
+    rows=[]
+    for eid in sorted(ids):
+        e=evidence.get(eid,{})
+        s=sources.get(e.get("source_id"),{})
+        rows.append({"evidence_id":eid,"source_id":e.get("source_id"),"url":s.get("url"),"local_copy_ref":s.get("local_copy_ref"),
+                     "publication_date":s.get("publication_date"),"revision_date":s.get("revision_date"),"resolved":bool(s)})
+    return {"available":True,"references":rows}
+
+def _reason(x,en,catalog,problems):
+    de=lambda a,b:b if en else a
+    cause=x.get("change_cause");old=x.get("old_value") or {};new=x.get("new_value") or {}
+    reasons=[]
+    if cause=="market_event":reasons.append(de("Marktereignis im Betrachtungszeitraum belegt.","Market event supported within the period."))
+    elif cause=="baseline_correction":reasons.append(de("Historischer Status belegt; Korrektur des Kenntnisstands, keine Marktneuheit.","Historical status supported; correction of recorded knowledge, not a market launch."))
+    elif cause=="source_change":reasons.append(de("Geprüfte Dokumentreferenz oder Version unterscheidet sich; keine bestätigte Marktänderung.","Reviewed document reference or version differs; no confirmed market change."))
+    elif cause=="criteria_change":reasons.append(de("Dokumentierter Kriterienstand unterscheidet sich; keine bestätigte Marktänderung.","Recorded criterion state differs; no confirmed market change."))
+    elif cause=="scope_change":reasons.append(de("Position im Untersuchungsumfang ergänzt." if not old else "Position aus Untersuchungsumfang entfallen.","Position added to scope." if not old else "Position removed from scope."))
+    else:
+        if old.get("complete") is not True:reasons.append(de("Alter Vergleichsstand nicht vollständig freigegeben.","Old comparison state not fully released."))
+        if new.get("complete") is not True:reasons.append(de("Aktueller Bearbeitungsstand offen oder nicht vergleichbar.","Current work incomplete or not comparable."))
+        if old.get("approved_profiles",[])!=new.get("approved_profiles",[]):
+            reasons.append(de("Freigegebene Profile unterscheiden sich; Änderungszeitpunkt nicht bestätigt.","Approved profiles differ; timing of change not confirmed."))
+        if not reasons:reasons.append(de("Vergleich oder zeitliche Beleglage nicht ausreichend geklärt.","Comparison or temporal evidence not sufficiently resolved."))
+    codes={p.code for p in (problems or []) if p.path==x.get("coverage_id")}
+    for code,labels in {"W_BASELINE_DATE_OPEN":("Stichtagsbindung offen.","Cutoff binding unresolved."),
+                        "W_PRODUCT_IDENTITY_OPEN":("Produktidentität mehrdeutig.","Product identity ambiguous."),
+                        "W_COMPARE_IDENTITY_OPEN":("Quellen-/Kriterienidentität offen.","Source/criterion identity unresolved."),
+                        "W_PRODUCT_DELTA_OPEN":("Weitere Einzeländerungen ungeklärt.","Other product changes unresolved.")}.items():
+        if code in codes:reasons.append(labels[int(en)])
+    if any(confirmed_product(p) for p in x.get("product_changes",[])) and x.get("market_change")!="yes":
+        reasons.append(de("Separat bestätigtes Einzelereignis vorhanden; Coverage-Delta bleibt unverändert klassifiziert.",
+                          "Separately confirmed product event present; coverage classification retained."))
+    return " ".join(reasons)
+
+def build_change_sheet(run,final,changes,catalog,en,baseline=None,problems=None):
+    rows=[]
+    for x in sorted((x for x in changes if x.get("delta_type")!="unchanged"),key=delta_sort_key):
+        cid=x.get("coverage_id","");parts=cid.split("|")
+        co,pr,tech=parts if len(parts)==3 else ("","","")
+        old=x.get("old_value");new=x.get("new_value")
+        evidence_ids=sorted(set(x.get("evidence_ids",[]))|{eid for p in x.get("product_changes",[]) for eid in p.get("evidence_ids",[])})
+        detail=[]
+        for p in x.get("product_changes",[]):
+            detail.append({**p,"display_delta":_delta_label(p.get("delta_type"),en),
+                "display_cause":_local(CAUSE_LABELS,p.get("change_cause"),en),"display_market_change":_local(MARKET_LABELS,p.get("market_change"),en),
+                "display_old_status":_status_label(p.get("old_status"),catalog,en),"display_new_status":_status_label(p.get("new_status"),catalog,en)})
+        delta=x.get("delta_type")
+        rows.append([delta_priority(x),catalog["companies"].get(co,co),_principle_label(pr,catalog,en) if pr in catalog["principles"] else pr,
+            catalog["technologies"].get(tech,tech),(_delta_label(delta,en),DISPLAY.get(delta,"normal")),
+            _local(CAUSE_LABELS,x.get("change_cause"),en),_local(MARKET_LABELS,x.get("market_change"),en),
+            _status_label(_status(old or {}),catalog,en),_status_label(_status(new or {}),catalog,en),
+            " / ".join(_approved_profiles(old or {}))," / ".join(_approved_profiles(new or {})),_product_detail(old),_product_detail(new),
+            _display_work(old,en),_display_work(new,en),_reason(x,en,catalog,problems),x.get("event_date"),x.get("event_intervals",[]),
+            detail,evidence_ids,{"baseline":_source_refs(baseline,old),"current":_source_refs(final,new,evidence_ids)},
+            run["baseline_as_of"],run["current_as_of"],cid])
+    s=table_sheet("Change log" if en else "Delta- und Change-Log",DELTA_HEADERS_EN if en else DELTA_HEADERS,rows,
+        [12,25,24,20,22,25,20,23,23,30,30,55,55,28,28,65,20,50,75,30,75,20,20,40])
+    for target,source in zip(s["rows"][1:],rows):target[0]=source[0]
+    return s
+
+def build_management_sheet(run,m,catalog,en,label,changes):
+    L=lambda de,eng:eng if en else de
+    rows=[];merges=[]
+    def section(de,eng):
+        rows.append([(L(de,eng),"header")]);merges.append(f"A{len(rows)}:F{len(rows)}")
+    def item(de,eng,value):
+        rows.append([L(de,eng),value])
+    def note(de,eng):
+        rows.append([L(de,eng)]);merges.append(f"A{len(rows)}:F{len(rows)}")
+    def header(values):rows.append([(v,"header") for v in values])
+    rows.append([("Market Intelligence – Management Summary","title")]);merges.append("A1:F1")
+    rows.append([(label,"subtitle")]);merges.append("A2:F2")
+    section("01 Rechercheauftrag","01 Research scope")
+    item("Lauf","Run",run["run_id"]);item("Baseline","Baseline",run["baseline_id"])
+    item("Zeitraum","Period",run["baseline_as_of"]+" / "+run["current_as_of"])
+    item("Unternehmen","Companies",len(run["scope"]["company_ids"]))
+    item("Messprinzipien","Measurement principles",len(run["scope"]["principle_ids"]))
+    item("Technologien","Technologies",", ".join(catalog["technologies"][t] for t in run["scope"]["technology_ids"]))
+    section("02 Marktüberblick","02 Market overview")
+    ts=m["technologies"]
+    header([L("Fachstatus","Content status")]+[catalog["technologies"][t] for t in ts])
+    for status in ("available","planned","no_info","not_available","without_status"):
+        name=L("Ohne Fachstatus","Without content status") if status=="without_status" else _status_label(status,catalog,en)
+        rows.append([(name,catalog["statuses"].get(status,"normal"))]+[a["statuses"][status] for a in ts.values()])
+    for key,de,eng in (("total","Positionen gesamt","Total positions"),("completed","Vollständig bearbeitet","Completed"),
+                        ("open","Offen (auch positive Teilstände)","Open (including positive partial states)"),
+                        ("available_open","Verfügbar, noch offen","Available, still open"),("planned_open","Geplant, noch offen","Planned, still open")):
+        rows.append([L(de,eng)]+[a[key] for a in ts.values()])
+    note("Positionen = Unternehmen × Messprinzip × Technologie; keine Produktzahlen oder Marktanteile. Bearbeitungsstände überschneiden sich mit Fachstatus.",
+         "Positions = company × measurement principle × technology; not product counts or market shares. Work states overlap content statuses.")
+    section("03 KROHNE und Wettbewerber – APL","03 KROHNE and competitors – APL")
+    if m["krohne_comparison"] is None:note("KROHNE oder APL nicht im Scope; kein KROHNE-Vergleich.","KROHNE or APL outside scope; no KROHNE comparison.")
+    else:
+        header([L("Unternehmen","Company"),L("Verfügbar","Available"),L("Geplant","Planned"),L("Offen","Open"),L("Positionen","Positions")])
+        for a in sorted(m["apl_companies"],key=lambda a:(a["company_id"]!="krohne",a["company_id"])):
+            rows.append([catalog["companies"][a["company_id"]],a["statuses"]["available"],a["statuses"]["planned"],a["open"],a["total"]])
+        header([L("Messprinzip","Measurement principle"),"KROHNE",L("KROHNE vollständig","KROHNE complete"),
+                L("Wettbewerber verfügbar","Competitors available"),L("Wettbewerber offen","Competitors open"),L("Wettbewerber gesamt","Competitors total")])
+        for a in m["krohne_comparison"]:
+            rows.append([_principle_label(a["principle_id"],catalog,en),_status_label(a["krohne_status"],catalog,en) or L("Ohne Fachstatus","Without content status"),
+                L("Ja","Yes") if a["krohne_complete"] else L("Nein","No"),a["competitors_available"],a["competitors_open"],a["competitors_total"]])
+        note("Dokumentierte Portfolioabdeckung, kein Ranking. Fehlende Informationen beweisen keinen Rückstand.","Recorded portfolio coverage, not a ranking. Missing information does not prove a competitive gap.")
+    section("04 Bestätigte Marktänderungen","04 Confirmed market changes")
+    d=m["delta"]
+    if d is None:note("Vergleich nicht berechnet.","Comparison not computed.")
+    else:
+        for k,de,eng in (("confirmed_market_coverage","Bestätigte Marktänderungen (Coverage)","Confirmed market changes (coverage)"),
+                         ("confirmed_market_new_coverage","Neue Verfügbarkeit (Coverage)","New availability (coverage)"),
+                         ("confirmed_market_removed_coverage","Entfernt (Coverage)","Removed (coverage)"),
+                         ("confirmed_market_changed_coverage","Weitere Marktänderungen (Coverage)","Other market changes (coverage)"),
+                         ("confirmed_product_introductions","Produkteinführungen (Claims)","Product introductions (claims)"),
+                         ("confirmed_product_discontinuations","Produktabkündigungen (Claims)","Product discontinuations (claims)"),
+                         ("unclear_coverage_with_confirmed_product_event","Unklare Coverage mit bestätigtem Einzelereignis","Unclear coverage with confirmed product event")):
+            item(de,eng,d[k])
+        header([L("Technologie","Technology"),L("Markt-Coverage","Market coverage"),L("Einführungsclaims","Introduction claims"),L("Abkündigungsclaims","Discontinuation claims")])
+        for t,a in (m["delta_by_technology"] or {}).items():
+            rows.append([catalog["technologies"][t],a["confirmed_market_coverage"],a["confirmed_product_introductions"],a["confirmed_product_discontinuations"]])
+        header([L("Unternehmen","Company"),L("Messprinzip","Measurement principle"),L("Technologie","Technology"),L("Delta","Delta"),L("Marktänderung","Market change"),L("Produktclaims","Product claims")])
+        for x in sorted(changes or [],key=delta_sort_key):
+            if x.get("market_change")!="yes" and not any(confirmed_product(p) for p in x.get("product_changes",[])):continue
+            co,pr,tech=x["coverage_id"].split("|")
+            rows.append([catalog["companies"].get(co,co),_principle_label(pr,catalog,en) if pr in catalog["principles"] else pr,catalog["technologies"].get(tech,tech),
+                         _delta_label(x.get("delta_type"),en),_local(MARKET_LABELS,x.get("market_change"),en),
+                         "\n".join(p.get("product_scope","") for p in x.get("product_changes",[]) if confirmed_product(p))])
+        note("Coverage- und Produktclaims sind verschiedene Zählebenen, nicht addieren; derselbe Produktname kann mehrere Coverage-Claims haben.",
+             "Coverage and product claims are different counting levels, do not add them; one product name may have multiple coverage claims.")
+    section("05 Sonstige Veränderungen","05 Other changes")
+    if d is not None:
+        item("Vergleichspositionen (Alt-/Neu-Scope)","Comparison positions (old/new scope)",d["comparison_total"])
+        item("Change-Log-Positionen","Change log positions",d["published"])
+        for k in ("new","changed","removed","unclear","unchanged"):
+            rows.append([_delta_label(k,en),d["types"][k]])
+        item("Unveränderter Kenntnisstand, Markt unklar","Unchanged recorded knowledge, market unknown",d["unchanged_knowledge_only"])
+        for k in ("baseline_correction","source_change","criteria_change","scope_change","product_status","unresolved"):
+            rows.append([_local(CAUSE_LABELS,k,en),d["nonmarket_causes"].get(k,0)])
+        note("Unklar bleibt im Change-Log. Unverändert ist keine Aussage über lückenlose Marktstabilität. Scope-Entfall ist keine Abkündigung.",
+             "Unclear remains in the change log. Unchanged does not prove continuous market stability. Scope removal is not discontinuation.")
+    section("06 Recherchequalität","06 Research quality")
+    c=m["completion"]
+    for k,de,eng in (("total","Beauftragte Positionen","Requested positions"),("completed","Vollständig bearbeitete Positionen","Completed positions"),("open","Offene Positionen","Open positions"),("progress_pct","Bearbeitungsfortschritt (%)","Completion progress (%)")):
+        item(de,eng,c[k])
+    for k,v in c["work_counts"].items():rows.append([WORK_LABELS[k][int(en)],v])
+    history=m["history"];search=m["searches"]
+    item("Historisch offene Einzelclaims","Open historical claims",history["open_claims"] if history is not None else None)
+    item("Historisch betroffene Positionen","Coverage with open history",history["affected_coverage"] if history is not None else None)
+    for k,de,eng in (("total","Suchversuche","Search attempts"),("failed","Fehlgeschlagene Suchversuche","Failed searches"),("resolved","Vollständig aufgelöst","Fully resolved"),("open","Offene Suchfehler","Open search failures")):
+        item(de,eng,search[k] if search is not None else None)
+    item("Offene Kriterien","Open criteria",m["open_criteria"])
+    item("Vorgeschriebene Reviewart nicht erfüllt","Required review policy not met",
+         L("Ja","Yes") if m["review_policy_open"] is True else L("Nein","No") if m["review_policy_open"] is False else None)
+    item("Coverage vollständig","Coverage complete",L("Ja","Yes") if m["coverage_complete"] else L("Nein","No"))
+    item("Fachlicher Freigabestand","Content release",_local({"approved":("Freigegeben","Approved"),"partial":("Entwurf / Teilstand","Draft / partial"),"blocked":("Blockiert","Blocked")},m["content_release"],en) or L("Unbekannt","Unknown"))
+    item("Reviewart","Review kind",_local({"self":("Selbstprüfung","Self-review"),"independent":("Unabhängige Prüfung","Independent review")},m["review_kind"],en) or L("Nicht durchgeführt / unbekannt","Not performed / unknown"))
+    item("Technische Datenprüfung","Technical data validation",_local({"passed":("Bestanden","Passed"),"failed":("Fehlgeschlagen","Failed")},m["technical_validation"],en) or L("Unbekannt","Unknown"))
+    item("Unabhängige und visuelle Excel-Abnahme","Independent and visual Excel checks",L("Separat im Manifest; nicht automatisch freigegeben","Separate manifest; not automatically released"))
+    note("Leere Kennzahlen = nicht auswertbar. Historie getrennt von aktueller Freigabe. Keine automatische Quellenprüfung.","Blank metrics = not evaluable. History separate from current release. No automated source verification.")
+    return {"name":"Management Summary","rows":rows,"widths":[48,35,28,28,28,28],"merges":merges,"freeze_row":2}
+
+def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict,*,baseline=None,problems=None,metrics=None)->list[dict]:
     if run["route_id"]!="ethernet":raise ValueError("E_ROUTE_NOT_IMPLEMENTED: verification")
     scope=run["scope"];companies=scope["company_ids"];principles=scope["principle_ids"];techs=scope["technology_ids"]
     lookup={c["coverage_id"]:c for c in final["cells"]};sheets=[]
@@ -227,19 +423,9 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict)->li
         if not any(e["source_id"]==s["source_id"] for e in final.get("evidence",[])):
             erows.append(["","",s["source_id"],s["title"],s.get("url"),"Keine geprüfte Claimzuordnung","","",s.get("revision_date"),s.get("retrieved_at"),"",s["source_type"],s["access_state"]]+[""]*16+[s.get("publication_date")]+[""]*11)
     sheets.append(table_sheet("Quellenverzeichnis",["Evidenz-ID","Kandidat-ID","Quelle-ID","Quelle","Link","Fundstelle","Claim","Beziehung","Revision","Abruf","PDF-Prüfung","Quellenart","Zugriff","Review-ID","Zielart","Ziel-ID","Verwendung","Beantragte Felder","Freigegebene Felder","Freigegebene Profile","Review-Sicherheit","Zielfreigabe","Scope bestätigt","Herkunft geprüft","Direkter Claim","Bewertungsgrund","Widerspruch","Auflösungsbelege","Auflösungsgrund","Veröffentlichung","Zeitliche Belegart","Gültig ab","Gültig bis","Belegtes Ereignisdatum","Ereignis frühestens","Ereignis spätestens","Review-Stichtag","Zeitliche Methode","Zeitliche Begründung","Historisch freigegeben","Ereignis freigegeben"],erows,[18,20,20,45,60,30,45,18,16,16,18,24,20,20,18,20,18,32,32,32,20,20,20,20,20,50,20,32,50,18,22,18,18,22,22,22,20,32,50,24,24]))
-    drows=[[x.get("coverage_id"),(DISPLAY[x["delta_type"]],DISPLAY[x["delta_type"]]),x.get("change_cause"),x.get("market_change"),_stand(x.get("old_value"),catalog,en),_stand(x.get("new_value"),catalog,en),x.get("event_date"),x.get("evidence_ids"),"\n".join(
-        p["product_scope"]+" ["+p["product_scope_id"]+"] · "+p["delta_type"]+" · "+p["market_change"]+
-        (" · "+", ".join(sorted({ev.get("event_date") or str(ev.get("event_date_from"))+" / "+str(ev.get("event_date_to")) for ev in p["events"]})) if p["events"] else "")+
-        (" · "+", ".join(p["evidence_ids"]) if p["evidence_ids"] else "")
-        for p in x.get("product_changes",[]))] for x in changes if x["delta_type"]!="unchanged"]
-    for row,x in zip(drows,(x for x in changes if x["delta_type"]!="unchanged")):
-        row.extend([x.get("event_intervals",[]),run["baseline_as_of"],run["current_as_of"]])
-    sheets.append(table_sheet("Delta- und Change-Log",["Coverage-ID","Delta","Änderungsart","Marktänderung","Alt","Neu","Ereignisdatum","Evidenz","Produktänderungen","Ereignisintervalle","Baseline-Stichtag","Aktueller Stichtag"],drows,[35,20,24,20,55,55,18,30,65,65,20,20]))
-    sheets.append(table_sheet("Management Summary",["Merkmal","Wert"],[
-       ["Kennzeichnung",label],["Baseline",run["baseline_id"]],["Zeitraum",run["baseline_as_of"]+" / "+run["current_as_of"]],
-       ["Coverage vollständig",final.get("coverage_complete")],["Fachlicher Stand",final.get("content_release")],
-       ["Reviewart",final.get("review_kind")],["Offene historische Nachweise",sum(c.get("historical_state")=="open" for c in final["cells"])],
-       ["Technische Exportprüfung","Separat im Manifest; keine automatische Quellenprüfung"]],[38,90]))
+    metrics=metrics if metrics is not None else compute_report_metrics(run,final,changes,problems)
+    sheets.append(build_change_sheet(run,final,changes,catalog,en,baseline,problems))
+    sheets.append(build_management_sheet(run,metrics,catalog,en,label,changes))
     sheets.append(table_sheet("Review status" if en else "Prüfstand",REVIEW_HEADERS_EN if en else REVIEW_HEADERS,
         build_review_rows(final,catalog,en),[40,25,26,22,24,35,45,75,30,25,32,28,28,55,20,55,60]))
     if en:
@@ -263,7 +449,7 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict)->li
           'Keine geprüfte Claimzuordnung':'No reviewed claim relationship'}
         names={'Quellenverzeichnis':'Sources','Delta- und Change-Log':'Change log','Prüfstand':'Review status'}
         for sheet in sheets:
-            if sheet['name'] in {'Ethernet-APL Matrix','PoE-PoDL Matrix','Review status'}:continue
+            if sheet['name'] in {'Ethernet-APL Matrix','PoE-PoDL Matrix','Review status','Change log','Management Summary'}:continue
             sheet['name']=names.get(sheet['name'],sheet['name'])
             sheet['rows']=[[(translated.get(v[0],v[0]),v[1]) if isinstance(v,tuple) else translated.get(v,v) if isinstance(v,str) else v for v in row] for row in sheet['rows']]
     return sheets

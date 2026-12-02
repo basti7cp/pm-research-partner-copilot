@@ -48,6 +48,59 @@ def _criteria(state,cell):
     ids=set(cell.get("approved_candidate_ids",[]))
     return sorted((x["criterion_id"],json.dumps(x.get("value"),sort_keys=True)) for x in state.get("criteria",[]) if x["candidate_id"] in ids)
 
+def _source_identity(state,cell):
+    """Stable product + exact document location/version. IDs only resolve local references."""
+    products,ambiguous=_index(state,cell)
+    if ambiguous:return None
+    evidence={e["evidence_id"]:e for e in state.get("evidence",[])}
+    sources={s["source_id"]:s for s in state.get("sources",[])}
+    result={}
+    for key,p in products.items():
+        if not p.get("evidence_ids"):return None
+        for eid in p.get("evidence_ids",[]):
+            e=evidence.get(eid)
+            if not e or e.get("candidate_id")!=p.get("candidate_id"):return None
+            s=sources.get(e.get("source_id"))
+            if not s:return None
+            # A local download path is not a durable identity for a public document.
+            url=s.get("url")
+            location=("url",url) if isinstance(url,str) and url.strip() else (
+                "internal",s.get("local_copy_ref")) if s.get("source_type") in {"internal_primary","internal_secondary"} and isinstance(s.get("local_copy_ref"),str) and s["local_copy_ref"].strip() else None
+            if location is None:return None
+            identity=(key,location,s.get("publication_date"),s.get("revision_date"))
+            digest=s.get("content_sha256")
+            hashes=result.setdefault(identity,set())
+            if digest:hashes.add(digest)
+            if len(hashes)>1:return None
+    return result
+
+def _source_comparison(old,new,b,a):
+    left,right=_source_identity(old,b),_source_identity(new,a)
+    if left is None or right is None:return "unknown"
+    if set(left)!=set(right):return "changed"
+    for key in left:
+        # A newly recorded checksum alone does not establish a document revision.
+        if left[key] and right[key] and left[key]!=right[key]:return "changed"
+    return "equal"
+
+def _criterion_identity(state,cell):
+    products,ambiguous=_index(state,cell)
+    if ambiguous:return None
+    ids={p.get("candidate_id"):key for key,p in products.items()}
+    result={}
+    for x in state.get("criteria",[]):
+        if x.get("candidate_id") not in ids:continue
+        key=(ids[x["candidate_id"]],x.get("key"))
+        if not isinstance(key[1],str) or not key[1].strip() or key in result:return None
+        if x.get("review_outcome")!="approved" or x.get("value") is None:return None
+        result[key]=(json.dumps(x["value"],sort_keys=True,ensure_ascii=False),x.get("unit"))
+    return result
+
+def _criterion_comparison(old,new,b,a):
+    left,right=_criterion_identity(old,b),_criterion_identity(new,a)
+    if left is None or right is None:return "unknown"
+    return "equal" if left==right else "changed"
+
 def _historically_supported(p):
     return bool(p and p.get("historical_state")=="supported" and p.get("historical_evidence_ids"))
 
@@ -191,6 +244,14 @@ def compare_final(old:dict,new:dict,run:dict)->tuple[list[dict],list[Problem]]:
                 delta,cause,market="unclear","unresolved","unknown"
             elif a["final_status"]==b["final_status"]=="no_info":
                 delta,cause,market="unchanged","unresolved","unknown"
+            elif run.get("route_id")=="ethernet":
+                kc=_criterion_comparison(old,new,b,a)
+                sc=_source_comparison(old,new,b,a)
+                if kc=="unknown" or sc=="unknown":
+                    delta,cause,market="unclear","unresolved","unknown"
+                    problems.append(Problem("W_COMPARE_IDENTITY_OPEN",key,"Source or criterion identity is incomplete or ambiguous"))
+                elif kc=="changed":delta,cause="changed","criteria_change"
+                elif sc=="changed":delta,cause="changed","source_change"
             elif _criteria(old,b)!=_criteria(new,a):delta,cause="changed","criteria_change"
             elif _sources(old,b)!=_sources(new,a):delta,cause="changed","source_change"
         if delta=="unclear":

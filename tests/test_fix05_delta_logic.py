@@ -172,7 +172,8 @@ class DeltaLogicTests(unittest.TestCase):
             try:
                 rows=list(w["Delta- und Change-Log"].values)
                 self.assertEqual(2,len(rows))
-                self.assertEqual((unclear["coverage_id"],"Unklar","unresolved","unknown"),rows[1][:4])
+                row=dict(zip(rows[0],rows[1]))
+                self.assertEqual((unclear["coverage_id"],"Unklar","Ungeklärt","Unklar"),tuple(row[k] for k in ("Coverage-ID","Delta","Änderungsursache","Marktänderung")))
             finally:w.close()
 
     def test_complete_cell_in_partial_run_remains_comparable(self):

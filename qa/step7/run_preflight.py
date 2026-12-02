@@ -155,6 +155,15 @@ class Preflight:
   self.check(rd.name+': synthetic title', 'SYNTHETIC' in w.worksheets[0]['A1'].value)
   source=w['Sources' if language=='en' else 'Quellenverzeichnis'];self.check(rd.name+': source filter/panes',bool(source.auto_filter.ref) and source.freeze_panes=='A2')
   self.check(rd.name+': technical acceptance remains separate',manifest['export_release']=='pending_independent_and_visual_checks')
+  metrics=read_json(out/'report_metrics.json');final=read_json(out/'final.json');comparison=read_json(out/'comparison.json')['changes']
+  summary=list(w['Management Summary'].values);delta=w['Change log' if language=='en' else 'Delta- und Change-Log'];dr=list(delta.values)
+  index={k:i for i,k in enumerate(dr[0])};cid='Coverage ID' if language=='en' else 'Coverage-ID'
+  self.check(rd.name+': metrics coverage and numeric summary',metrics['completion']['total']==len(final['cells']) and metrics['completion']['completed']==sum(c['complete'] is True for c in final['cells']) and
+    any(r[0]==('Completed positions' if language=='en' else 'Vollständig bearbeitete Positionen') and type(r[1])==int and r[1]==metrics['completion']['completed'] for r in summary))
+  self.check(rd.name+': delta rows equal published comparison',len(dr[0])==24 and len(dr)-1==metrics['delta']['published'] and {r[index[cid]] for r in dr[1:]}=={x['coverage_id'] for x in comparison if x['delta_type']!='unchanged'})
+  self.check(rd.name+': confirmed market count and quality consistency',metrics['delta']['confirmed_market_coverage']==sum(x['market_change']=='yes' and x['delta_type']!='unchanged' for x in comparison) and
+    f"Bestätigte Marktänderungen (Coverage): {metrics['delta']['confirmed_market_coverage']}" in (out/'quality_report.md').read_text(encoding='utf-8') and
+    any(r[0]==('Confirmed market changes (coverage)' if language=='en' else 'Bestätigte Marktänderungen (Coverage)') and r[1]==metrics['delta']['confirmed_market_coverage'] for r in summary))
   if not blocked:
    self.check(rd.name+': APL profile visible',w['Ethernet-APL Matrix']['B5'].value=='PROFINET')
    self.check(rd.name+': planning shown',w['Ethernet-APL Matrix']['C5'].value==('planned' if language=='en' else 'in Planung'))
@@ -195,7 +204,8 @@ class Preflight:
    self.check(rd.name+': matrix-specific legends', 'PoE + PoDL' not in apl_labels and 'PoE + PoDL' in power_labels and
      ('available' if language=='en' else 'verfügbar') in apl_labels)
    delta=w['Change log' if language=='en' else 'Delta- und Change-Log']
-   self.check(rd.name+': product delta and evidence exported','launch-event' in str(delta['I2'].value))
+   pc=[c.value for c in delta[1]].index('Product changes' if language=='en' else 'Produktänderungen')+1
+   self.check(rd.name+': product delta and evidence exported','launch-event' in str(delta.cell(2,pc).value))
    rows=list(source.values);headers=rows[0]
    usage=headers.index('Usage' if language=='en' else 'Verwendung')
    typ=headers.index('Source type' if language=='en' else 'Quellenart')
@@ -236,10 +246,14 @@ class Preflight:
        row[col]=='Nicht begonnen' for row in list(w['Ethernet-APL Matrix'].values)[4:16] for col in range(1,9)))
    self.check('Real baseline: 17 review columns and unique coverage rows',len(review_rows[0])==17 and len({row[0] for row in review_rows[1:]})==288)
    self.check('Real baseline: open status and profiles remain empty',all(not row[review_rows[0].index('Fachstatus')] and not row[review_rows[0].index('Freigegebene Kommunikationsprofile')] and json.loads(row[review_rows[0].index('Produktbezogene Profilzuordnung')])==[] for row in review_rows[1:]))
-   rows=list(w['Delta- und Change-Log'].values)[1:]
+   delta=list(w['Delta- und Change-Log'].values);rows=[dict(zip(delta[0],r)) for r in delta[1:]]
    self.check('Real baseline: all unclear comparisons visible in Excel',
-              len(rows)==288 and {row[0] for row in rows}=={c['coverage_id'] for c in changes}
-              and all(row[1]=='Unklar' and row[3]=='unknown' for row in rows))
+              len(rows)==288 and {row['Coverage-ID'] for row in rows}=={c['coverage_id'] for c in changes}
+              and all(row['Delta']=='Unklar' and row['Marktänderung']=='Unklar' for row in rows))
+   metrics=read_json(rd/'output/round-001/report_metrics.json')
+   self.check('Real baseline: summary metrics no invented market events',metrics['delta']['types']['unclear']==288 and metrics['delta']['confirmed_market_coverage']==0 and metrics['delta']['confirmed_product_introductions']==0)
+   self.check('Real baseline: 288 open positions in numeric summary',any(r[0]=='Offene Positionen' and r[1]==288 and type(r[1])==int for r in w['Management Summary'].values))
+   self.check('Real baseline: manifest covers metrics',read_json(rd/'output/round-001/manifest.json')['output_hashes']['report_metrics.json']==sha256_file(rd/'output/round-001/report_metrics.json'))
   finally:w.close()
   reconstruction=read_json(rd/'output/round-001/baseline_reconstruction.json')
   self.check('Real baseline: reconstruction remains unapproved draft',reconstruction['approval_state']=='draft_not_promoted' and not reconstruction['coverage_complete'])
