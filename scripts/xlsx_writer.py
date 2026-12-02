@@ -57,6 +57,10 @@ def sheet_xml(rows: list[list], widths: list[int], merges=(), freeze_row=1, auto
             if value is None:
                 continue
             ref = f"{col_name(column_number)}{row_number}"
+            if type(value) in (int,float):
+                if not math.isfinite(value):raise ValueError("E_NUMERIC_CELL: "+ref)
+                cells.append(f'<c r="{ref}" s="{STYLE.get(style, 0)}" t="n"><v>{value}</v></c>')
+                continue
             text = escape(str(value))
             cells.append(f'<c r="{ref}" s="{STYLE.get(style, 0)}" t="inlineStr"><is><t xml:space="preserve">{text}</t></is></c>')
         line_count=1

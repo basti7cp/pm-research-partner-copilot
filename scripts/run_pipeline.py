@@ -16,6 +16,7 @@ from snapshots import freeze_round,verify_round,round_paths
 from review_state import validate_reviews,derive_final
 from compare_matrices import compare_final
 from quality_report import render_quality
+from report_metrics import compute_report_metrics
 from build_excel import build_report_sheets
 from xlsx_writer import write_xlsx
 ROOT=Path(__file__).resolve().parents[1]
@@ -154,14 +155,16 @@ def execute(args):
         print(render_quality(run,final,problems));return 1
     if not final["coverage_complete"] and not args.allow_partial:
         print(render_quality(run,final,problems,snapshot=snapshot));return 2
-    changes,cp=compare_final(baseline_state(baseline,run,catalog),final,run);problems+=cp
+    old=baseline_state(baseline,run,catalog)
+    changes,cp=compare_final(old,final,run);problems+=cp
     if any(p.code.startswith("E_") for p in problems):print(render_quality(run,final,problems));return 1
+    metrics=compute_report_metrics(run,final,changes,problems,snapshot)
     target=rd/"output"/args.round
     if target.exists():raise FileExistsError("E_OUTPUT_EXISTS: "+str(target))
     target.parent.mkdir(parents=True,exist_ok=True)
     temp=Path(tempfile.mkdtemp(prefix="."+args.round+"-",dir=target.parent))
     try:
-        for name,value in [("final.json",final),("comparison.json",{"changes":changes}),("changes.json",{"changes":[x for x in changes if x["delta_type"]!="unchanged"]}),
+        for name,value in [("final.json",final),("report_metrics.json",metrics),("comparison.json",{"changes":changes}),("changes.json",{"changes":[x for x in changes if x["delta_type"]!="unchanged"]}),
           ("open_coverage.json",{"coverage":[c for c in final["cells"] if not c["complete"]]}),("problems.json",{"problems":[asdict(p) for p in problems]})]:
             write_json_atomic(temp/name,value)
         if run["run_kind"]=="baseline_audit" and run["current_as_of"]==run["baseline_as_of"]:
@@ -169,8 +172,8 @@ def execute(args):
             importer=import_baseline01_xlsx if original.suffix.lower()==".xlsx" else import_legacy_csv
             _,original_report=importer(original,run,catalog)
             write_json_atomic(temp/"baseline_reconstruction.json",reconstruction_draft(run,final,original_report))
-        (temp/"quality_report.md").write_text(render_quality(run,final,problems,snapshot=snapshot),encoding="utf-8")
-        write_xlsx(temp/"market_intelligence.xlsx",build_report_sheets(run,final,changes,catalog))
+        (temp/"quality_report.md").write_text(render_quality(run,final,problems,snapshot=snapshot,metrics=metrics),encoding="utf-8")
+        write_xlsx(temp/"market_intelligence.xlsx",build_report_sheets(run,final,changes,catalog,baseline=old,problems=problems,metrics=metrics))
         from zipfile import ZipFile
         from xml.etree import ElementTree
         with ZipFile(temp/"market_intelligence.xlsx") as z:

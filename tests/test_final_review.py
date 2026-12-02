@@ -41,7 +41,7 @@ class FinalReviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td)/'x.xlsx';write_xlsx(p,build_report_sheets(self.run,f,changes,self.cat))
             import openpyxl
-            w=openpyxl.load_workbook(p);self.assertEqual('FF5B9BD5',w['Delta- und Change-Log']['B2'].fill.fgColor.rgb)
+            w=openpyxl.load_workbook(p);s=w['Delta- und Change-Log'];col=[c.value for c in s[1]].index('Delta')+1;self.assertEqual('FF5B9BD5',s.cell(2,col).fill.fgColor.rgb)
     def test_unreviewed_event_not_market_new(self):
         f,_=derive_final(self.run,self.r,self.v,self.cat);old=copy.deepcopy(f);old['cells'][0]['final_status']='planned';old['cells'][0]['products'][0].update(claim_status='planned',historical_state='supported',historical_evidence_ids=['e1']);f['cells'][0]['historical_state']='open'
         e=copy.deepcopy(f['evidence'][0]);e.update(evidence_id='unreviewed-event',temporal_basis='dated_event',event_type='availability_start',event_date='2026-10-01');f['evidence'].append(e)

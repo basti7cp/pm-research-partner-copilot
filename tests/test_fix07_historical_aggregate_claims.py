@@ -267,6 +267,13 @@ class HistoricalClaimTests(unittest.TestCase):
         old=self.final();new=copy.deepcopy(old)
         new["cells"][0]["products"][0]["candidate_id"]="new-run-local-id"
         new["cells"][0]["approved_candidate_ids"]=["new-run-local-id"]
+        # Rename consistently within the new run; a dangling local evidence reference is not equivalent.
+        for c in new["candidates"]:
+            if c["candidate_id"]=="c1":c["candidate_id"]="new-run-local-id"
+        for e in new["evidence"]:
+            if e["candidate_id"]=="c1":e["candidate_id"]="new-run-local-id"
+        for k in new["criteria"]:
+            if k["candidate_id"]=="c1":k["candidate_id"]="new-run-local-id"
         r,_=self.delta(old,new)
         self.assertEqual("unchanged",r["delta_type"])
         self.assertEqual([],r["product_changes"])
@@ -328,7 +335,8 @@ class HistoricalClaimTests(unittest.TestCase):
             ("en","Sources","Review status","Change log")):
             run=copy.deepcopy(self.run);run["language"]=language
             sheets={s["name"]:s for s in build_report_sheets(run,new,[r],self.cat)}
-            self.assertIn("event-c2",str(sheets[delta]["rows"][1][8]))
+            headers=[v[0] for v in sheets[delta]["rows"][0]]
+            self.assertIn("event-c2",str(sheets[delta]["rows"][1][headers.index("Product changes" if language=="en" else "Produktänderungen")]))
             self.assertIn("c2",str(sheets[review]["rows"][1][-2]))
             self.assertIn("e1",str(sheets[review]["rows"][1][-1]))
             self.assertTrue(any(row[0]=="event-c2" and row[-1]=="yes" for row in sheets[source]["rows"][1:]))

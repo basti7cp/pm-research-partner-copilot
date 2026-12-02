@@ -1,5 +1,6 @@
 """Technical reports do not claim to have verified market sources."""
 from contracts import Problem
+from report_metrics import completion_metrics
 
 
 def render_completion(final:dict|None,problems:list[Problem],snapshot:dict|None=None)->list[str]:
@@ -8,29 +9,13 @@ def render_completion(final:dict|None,problems:list[Problem],snapshot:dict|None=
     if final is None or any(p.code.startswith("E_") for p in problems):
         return lines+["Completion Gate: nicht auswertbar (technische Prüfung fehlgeschlagen)",
                       "Nächste Handlung: technische Fehler beheben; keine Abschlussfreigabe.",""]
+    metrics=completion_metrics(final,snapshot)
     cells=final["cells"]
-    opened=[c for c in cells if not c["complete"]]
-    done=len(cells)-len(opened)
-    source={c["coverage_id"]:c for c in (snapshot or {}).get("coverage",[])}
+    opened=[c for c in cells if c.get("complete") is not True]
+    done=metrics["completed"]
     labels={"blocked":"blockiert dokumentiert","not_started":"nicht begonnen","searching":"in Recherche",
             "search_open":"Suchprüfung offen","review_open":"in Prüfung / Abschluss offen","unknown":"Arbeitszustand unbekannt"}
-    groups={label:[] for label in labels.values()}
-    for c in opened:
-        cid=c["coverage_id"]
-        state=c.get("work_state")
-        reason=c.get("block_reason")
-        if state not in labels:
-            # Older final states: use documented snapshot only.
-            row=source.get(cid,{})
-            reason=row.get("block_reason")
-            r,v=row.get("research_state"),row.get("review_state")
-            if "blocked" in (r,v) and isinstance(reason,str) and reason.strip():state="blocked"
-            elif r=="not_started":state="not_started"
-            elif r=="searching":state="searching"
-            elif r=="searched":state="review_open"
-            else:state="unknown"
-        if state=="blocked" and not (isinstance(reason,str) and reason.strip()):state="unknown"
-        groups[labels[state]].append(f"{cid} | {reason}" if state=="blocked" else cid)
+    groups={label:metrics["work_groups"][state] for state,label in labels.items()}
     criteria=sorted({p.path for p in problems if p.code=="W_CRITERION_OPEN"})
     policy=any(p.code=="W_REVIEW_POLICY" for p in problems)
     blocked=len(groups["blockiert dokumentiert"])
@@ -61,7 +46,7 @@ def render_completion(final:dict|None,problems:list[Problem],snapshot:dict|None=
     return lines
 
 
-def render_quality(run:dict,final:dict|None,problems:list[Problem],*,snapshot:dict|None=None)->str:
+def render_quality(run:dict,final:dict|None,problems:list[Problem],*,snapshot:dict|None=None,metrics:dict|None=None)->str:
     report=final or {}
     lines=["# Prüfbericht","",f"Lauf: {run['run_id']}",f"Zeitraum: {run['baseline_as_of']} bis {run['current_as_of']}","",
       f"Technische Datenprüfung: {report.get('technical_validation','not_run')}",
@@ -117,6 +102,16 @@ def render_quality(run:dict,final:dict|None,problems:list[Problem],*,snapshot:di
         for task in final["historical_tasks"]:
             lines.append(f"- {task['candidate_id']} | {task['as_of']} | {task['work_state']} | {task['gap_reason']}")
         lines.append("")
+    if metrics is not None and metrics.get("delta") is not None:
+        d=metrics["delta"]
+        lines += ["## Berichtskonsistenz (FIX-11)","",
+                  f"Vergleichspositionen: {d['comparison_total']}",
+                  f"Change-Log-Positionen: {d['published']}",
+                  f"Bestätigte Marktänderungen (Coverage): {d['confirmed_market_coverage']}",
+                  f"Unklare Vergleiche: {d['types']['unclear']}",
+                  f"Bestätigte Produkteinführungen (Produkt-/Coverage-Claims): {d['confirmed_product_introductions']}",
+                  f"Bestätigte Produktabkündigungen (Produkt-/Coverage-Claims): {d['confirmed_product_discontinuations']}",
+                  "Kennzahlen aus report_metrics.json; keine zusätzliche fachliche Freigabe.",""]
     lines += ["## Befunde",""]
     lines += [f"- {p.code} · {p.path}: {p.message}" for p in problems] or ["Keine technischen Befunde; dies ersetzt keine fachliche Quellenprüfung."]
     return "\n".join(lines)+"\n"
