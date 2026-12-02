@@ -252,7 +252,13 @@ class Preflight:
    self.check('Real baseline: all open work states visible in review sheet',
               len(review_rows)==289 and all(row[work_col]=='Nicht begonnen' for row in review_rows[1:]))
    self.check('Real baseline: APL open status visible in matrix',w['Ethernet-APL Matrix']['B5'].value=='Nicht begonnen')
-   apl=w['Ethernet-APL Matrix'];self.check('Real baseline: A3 full matrix filter and print area',apl.page_setup.paperSize==8 and apl.auto_filter.ref=='A4:I16' and '$I
+   apl=w['Ethernet-APL Matrix']
+   self.check('Real baseline: A3 full matrix filter and print area',
+              apl.page_setup.paperSize==8 and apl.auto_filter.ref=='A4:I16'
+              and ('$I$'+str(apl.max_row)) in str(apl.print_area) and apl.freeze_panes=='B5')
+   self.check('Real baseline: print draft and detail header repeats',
+              all('ENTWURF' in s.oddFooter.left.text for s in w.worksheets)
+              and w['Prüfstand'].print_title_cols=='$A:$B' and w['Delta- und Change-Log'].print_title_cols=='$A:$D')
    self.check('Real baseline: all APL cells display open work, no positive status',all(
        row[col]=='Nicht begonnen' for row in list(w['Ethernet-APL Matrix'].values)[4:16] for col in range(1,9)))
    self.check('Real baseline: 17 review columns and unique coverage rows',len(review_rows[0])==17 and len({row[0] for row in review_rows[1:]})==288)
