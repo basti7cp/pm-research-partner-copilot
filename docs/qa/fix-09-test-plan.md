@@ -25,3 +25,7 @@ Für Wiederholung neuen Ausgabeordner verwenden. Soll: 313 Unit-Tests (270 + 40 
 - Stichtagsprüfung bei normalisierter Baseline. Legacy nur über hashgebundenen Run und Manifest; keine rückwirkende Änderung. Vergleich mit ungeprüfter oder zeitlich unpassender Baseline bleibt unklar. Baseline-Korrektur bei erstmals erfasstem historisch belegtem Produkt; widersprechender bekannter Altstatus ohne bestätigtes Ereignis bleibt offen. FIX-07-Aggregation unverändert. Keine automatische Umwandlung von Produkt- in Kategorieereignisse.
 - Same-Cutoff-Baseline-Audit erzeugt baseline_reconstruction.json als Zeilenabstimmungsentwurf mit Original-Hash und Herkunftsreferenzen; kein automatischer Korrekturentscheid oder Baseline-Promotion. Register und Originale unverändert; echte historische Rekonstruktion/Freigabe in Phase 3. Keine neuen Excel-Sheets oder fachlichen Statuswerte. Technischer Regelstand 1.1; strukturelle Zusatzfelder. Verifikationsroute fachlich unverändert.
 - Regression und Offline-Preflight laut Nutzer bestanden; tatsächliche LLM-Befolgung, Enterprise-Übertragung und reale Recherchequalität ausstehend. Quellen-/Kriterienidentität und Übersichtsgestaltung bleiben separate Aufgaben. 
+
+## Nachtrag zur Integration – 2026-12-02
+
+FIX-09-Implementierungscommit 972858cb ist über FIX-10 in main fe1c182bf758702742011abfb6ba61eae61b29f7 enthalten. Die frühere Unklarheit über den Integrationsstand ist damit für den Code behoben. Kein eigenständiger FIX-09-Merge-Commit belegt. Nutzerbestätigung der FIX-09-Tests bleibt unverändert.

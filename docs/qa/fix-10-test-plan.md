@@ -15,3 +15,10 @@ Stand 2026-12-02. Basis FIX-09 972858cb4c83a1fbf462435459be009c51d792cb. Nutzer 
     python qa/step7/run_preflight.py --output-dir data/runs/fix10-preflight
 
 Soll: 340 Unit-Tests, 144 Preflight-Prüfungen. Neuer Ausgabepfad für Wiederholung. Ist-Tests, Merge und unabhängige visuelle Abnahme nicht vorwegnehmen.
+
+## Technische Abnahme – 2026-12-02
+
+- Nutzer meldet 340 Unit-Tests OK und 144 Offline-Preflight-Prüfungen bestanden; beide Sollwerte erreicht. Kein eigener Testlauf, keine Rohlogs eingesehen.
+- Implementierung 15de4e5ec17e5ac6927d106334f647e144d433fa; Merge PR #9 in main fe1c182bf758702742011abfb6ba61eae61b29f7. Eltern und Tree verifiziert, Branch ist vollständig enthalten (0 ahead). FIX-09-Implementierung 972858cb ist über die Branch-Abstammung ebenfalls enthalten. Kein separater FIX-09-Merge-Commit verifiziert.
+- Technisch abgenommen gemäß Nutzerbestätigung. Keine echte Marktstudie, keine fachliche Herstellerverifikation, keine Baseline-Promotion, keine unabhängige visuelle Abnahme, keine Enterprise-Abnahme.
+- Phase 1: FIX-01 bis FIX-10 integriert; FIX-11 (Management Summary und Delta) und FIX-12 (Drucklayout) offen. Nächster Schritt: ausschließlich Ursachenanalyse FIX-11.
