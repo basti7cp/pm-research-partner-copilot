@@ -1,5 +1,6 @@
 """Derived Excel views; never use workbook colors as the data source."""
 from xlsx_writer import write_xlsx
+from excel_layout import apply_layout
 import json
 from report_metrics import compute_report_metrics, delta_sort_key, delta_priority, confirmed_product, display_status
 
@@ -267,9 +268,9 @@ def build_change_sheet(run,final,changes,catalog,en,baseline=None,problems=None)
 
 def build_management_sheet(run,m,catalog,en,label,changes):
     L=lambda de,eng:eng if en else de
-    rows=[];merges=[]
+    rows=[];merges=[];section_rows=[]
     def section(de,eng):
-        rows.append([(L(de,eng),"header")]);merges.append(f"A{len(rows)}:F{len(rows)}")
+        rows.append([(L(de,eng),"header")]);merges.append(f"A{len(rows)}:F{len(rows)}");section_rows.append(len(rows))
     def item(de,eng,value):
         rows.append([L(de,eng),value])
     def note(de,eng):
@@ -361,7 +362,7 @@ def build_management_sheet(run,m,catalog,en,label,changes):
     item("Technische Datenprüfung","Technical data validation",_local({"passed":("Bestanden","Passed"),"failed":("Fehlgeschlagen","Failed")},m["technical_validation"],en) or L("Unbekannt","Unknown"))
     item("Unabhängige und visuelle Excel-Abnahme","Independent and visual Excel checks",L("Separat im Manifest; nicht automatisch freigegeben","Separate manifest; not automatically released"))
     note("Leere Kennzahlen = nicht auswertbar. Historie getrennt von aktueller Freigabe. Keine automatische Quellenprüfung.","Blank metrics = not evaluable. History separate from current release. No automated source verification.")
-    return {"name":"Management Summary","rows":rows,"widths":[48,35,28,28,28,28],"merges":merges,"freeze_row":2}
+    return {"name":"Management Summary","rows":rows,"widths":[48,35,28,28,28,28],"merges":merges,"freeze_row":2,"section_rows":section_rows}
 
 def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict,*,baseline=None,problems=None,metrics=None)->list[dict]:
     if run["route_id"]!="ethernet":raise ValueError("E_ROUTE_NOT_IMPLEMENTED: verification")
@@ -452,7 +453,7 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict,*,ba
             if sheet['name'] in {'Ethernet-APL Matrix','PoE-PoDL Matrix','Review status','Change log','Management Summary'}:continue
             sheet['name']=names.get(sheet['name'],sheet['name'])
             sheet['rows']=[[(translated.get(v[0],v[0]),v[1]) if isinstance(v,tuple) else translated.get(v,v) if isinstance(v,str) else v for v in row] for row in sheet['rows']]
-    return sheets
+    return apply_layout(sheets,run,final)
 
 if __name__=="__main__":
     raise SystemExit("Bitte scripts/run_pipeline.py build mit --run-dir verwenden.")

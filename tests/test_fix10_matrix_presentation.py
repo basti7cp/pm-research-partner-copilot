@@ -199,7 +199,7 @@ class Fix10MatrixPresentation(unittest.TestCase):
                     self.assertEqual("PROFINET",r["Approved communication profiles" if en else "Freigegebene Kommunikationsprofile"])
                     m=json.loads(r["Product-specific profile mapping" if en else "Produktbezogene Profilzuordnung"])
                     self.assertEqual({"PROFINET":["e1"]},m[0]["profile_evidence_ids"])
-                    self.assertEqual("A1:Q2",s.auto_filter.ref);self.assertEqual("A2",s.freeze_panes)
+                    self.assertEqual("A1:Q2",s.auto_filter.ref);self.assertEqual("C2",s.freeze_panes)
                 finally:w.close()
             self.assertEqual(before,self.final)
 

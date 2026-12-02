@@ -19,6 +19,7 @@ from quality_report import render_quality
 from report_metrics import compute_report_metrics
 from build_excel import build_report_sheets
 from xlsx_writer import write_xlsx
+from excel_layout import layout_findings
 ROOT=Path(__file__).resolve().parents[1]
 
 def _root_path(p):
@@ -159,6 +160,11 @@ def execute(args):
     changes,cp=compare_final(old,final,run);problems+=cp
     if any(p.code.startswith("E_") for p in problems):print(render_quality(run,final,problems));return 1
     metrics=compute_report_metrics(run,final,changes,problems,snapshot)
+    sheets=build_report_sheets(run,final,changes,catalog,baseline=old,problems=problems,metrics=metrics)
+    layout=layout_findings(sheets)
+    problems.extend(Problem(x["code"],x["path"],x["message"]) for x in layout)
+    if any(x["code"].startswith("E_") for x in layout):
+        print(render_quality(run,final,problems,snapshot=snapshot,metrics=metrics));return 1
     target=rd/"output"/args.round
     if target.exists():raise FileExistsError("E_OUTPUT_EXISTS: "+str(target))
     target.parent.mkdir(parents=True,exist_ok=True)
@@ -173,7 +179,7 @@ def execute(args):
             _,original_report=importer(original,run,catalog)
             write_json_atomic(temp/"baseline_reconstruction.json",reconstruction_draft(run,final,original_report))
         (temp/"quality_report.md").write_text(render_quality(run,final,problems,snapshot=snapshot,metrics=metrics),encoding="utf-8")
-        write_xlsx(temp/"market_intelligence.xlsx",build_report_sheets(run,final,changes,catalog,baseline=old,problems=problems,metrics=metrics))
+        write_xlsx(temp/"market_intelligence.xlsx",sheets)
         from zipfile import ZipFile
         from xml.etree import ElementTree
         with ZipFile(temp/"market_intelligence.xlsx") as z:
@@ -185,7 +191,7 @@ def execute(args):
            "snapshot_hash":sha256_file(sp),"review_hash":vhash,"review_state":"not_started" if vhash is None else "recorded",
            "catalog_hash":sha256_file(Path(args.catalog)),"baseline_hash":run["baseline_sha256"],"rule_version":run["rule_version"],
            "exporter_version":"1.0","created_at":datetime.now(timezone.utc).isoformat(),"output_hashes":outputs,
-           "technical_data_validation":"passed","xml_package_check":"passed","independent_excel_validation":"not_run",
+           "technical_data_validation":"passed","xml_package_check":"passed","print_layout_version":"1.0","layout_warning_count":sum(x["code"]=="W_LAYOUT_OVERFLOW" for x in layout),"independent_excel_validation":"not_run",
            "visual_excel_validation":"not_run","export_release":"pending_independent_and_visual_checks","content_release":final["content_release"]}
         write_json_atomic(temp/"manifest.json",manifest)
         os.rename(temp,target)
