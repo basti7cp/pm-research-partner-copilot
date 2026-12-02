@@ -15,7 +15,7 @@ Vom Repository-Stamm, im richtigen Branch:
     python -m unittest discover -s tests -v
     python qa/step7/run_preflight.py --output-dir data/runs/fix09-preflight
 
-Für Wiederholung neuen Ausgabeordner verwenden. Soll: 313 Unit-Tests (270 + 40 + 3), 129 Offline-Preflight-Prüfungen (120 + 9). Keine Ist-Ergebnisse; technische Abnahme und Merge gesondert dokumentieren.
+Für Wiederholung neuen Ausgabeordner verwenden. Soll: 313 Unit-Tests (270 + 40 + 3), 129 Offline-Preflight-Prüfungen (120 + 9). Ist laut Nutzer am 02.12.2026: 313 Unit-Tests OK, 129 Preflight-Prüfungen bestanden; Merge vom Nutzer bestätigt. Connector zeigt weiterhin den vorigen main-Stand, Merge nicht unabhängig bestätigt. Kein eigener Testlauf. Weitere Grenzen siehe unten.
 
 ## Grenzen und Entscheidungen
 
@@ -24,4 +24,4 @@ Für Wiederholung neuen Ausgabeordner verwenden. Soll: 313 Unit-Tests (270 + 40 
 - Suchzwecke und historische Arbeitszustände additiv; ausschließlich historische/Event-Suchfehler blockieren nicht aktuelle Coverage, entsprechende historische/Event-Freigaben bleiben offen. Historische Aufgaben in final.json/Prüfstand/Qualitätsbericht. Historische-only Kandidaten getrennt von aktueller Coverage; kein historisches no_info als Produktclaim.
 - Stichtagsprüfung bei normalisierter Baseline. Legacy nur über hashgebundenen Run und Manifest; keine rückwirkende Änderung. Vergleich mit ungeprüfter oder zeitlich unpassender Baseline bleibt unklar. Baseline-Korrektur bei erstmals erfasstem historisch belegtem Produkt; widersprechender bekannter Altstatus ohne bestätigtes Ereignis bleibt offen. FIX-07-Aggregation unverändert. Keine automatische Umwandlung von Produkt- in Kategorieereignisse.
 - Same-Cutoff-Baseline-Audit erzeugt baseline_reconstruction.json als Zeilenabstimmungsentwurf mit Original-Hash und Herkunftsreferenzen; kein automatischer Korrekturentscheid oder Baseline-Promotion. Register und Originale unverändert; echte historische Rekonstruktion/Freigabe in Phase 3. Keine neuen Excel-Sheets oder fachlichen Statuswerte. Technischer Regelstand 1.1; strukturelle Zusatzfelder. Verifikationsroute fachlich unverändert.
-- Vollständige Regression, Offline-Preflight, tatsächliche LLM-Befolgung, Enterprise-Übertragung und reale Recherchequalität ausstehend. Quellen-/Kriterienidentität und Übersichtsgestaltung bleiben separate Aufgaben. 
+- Regression und Offline-Preflight laut Nutzer bestanden; tatsächliche LLM-Befolgung, Enterprise-Übertragung und reale Recherchequalität ausstehend. Quellen-/Kriterienidentität und Übersichtsgestaltung bleiben separate Aufgaben. 

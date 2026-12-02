@@ -143,3 +143,16 @@ Herkunft: freigegebene Regeln und lokale Implementierungsschritte 1–5, Stand 2
 - Ursachen: Datumsfallback vermischt Dokument- und Claimzeit, fehlende unabhängige historische Statusfreigabe, fehlende Zeitintervall-/Stichtagsprüfung und historische Arbeitsdiagnose. Preflight erzeugte Altstand mit aktuellem Stichtag.
 - Lösung: temporal_validation.py, eigenständige snapshotgebundene historische Kandidatenreviews, explizite zeitliche Methoden, aktuelle Gültigkeitsprüfung ohne Ausschluss alter gültiger Belege. Suchzwecke, historischer Arbeitszustand und Restaufgaben separat; FIX-04/05/06/07/08 bleiben maßgeblich. Ereignisse nur tatsächliche bestätigte Vorkommnisse, exakte/Intervall-Datierung, keine erfundenen Tage. Stichtagsgebundene normalisierte Baselines; Legacy nur mit hashgebundenem Run-/Manifestnachweis. Entwurf der Baseline-Rekonstruktion bei Same-Cutoff-Audit, keine Promotion. Excel/JSON/Prüfbericht erweitert.
 - Alte synthetische Fixtures zeitlich präzisiert, keine echten Reviewaussagen erzeugt. Verifikationsroute fachlich unverändert, Regelstand 1.1/Schema 1.0. Keine reale Recherche und keine Baseline-Freigabe. Semantische Prüfung und Enterprise-Erprobung bleiben Phase 3. Prüfplan: docs/qa/fix-09-test-plan.md.
+
+
+### Abnahmestand FIX-09 – 2026-12-02
+
+- Nutzer meldet 313 Unit-Tests OK und 129 Offline-Preflight-Prüfungen bestanden; Sollwerte erreicht. Nutzer bestätigt Merge in main. Connector zeigt weiterhin 5064d167 und FIX-09-Implementierungscommit 972858cb als einen Commit voraus; PR 9 nicht abrufbar. Merge daher nicht unabhängig bestätigt, kein eigener erneuter Merge. Keine reale Recherche.
+- GitHub-Berechtigung auf Allow read actions geändert und verifiziert; Schreibaktionen erfordern Genehmigung. Nutzer führt Merges selbst aus.
+- Wissenspflege ausdrücklich im Entwicklungsrepo pm-research-partner-copilot und der ChatGPT-Library; separates Second-Brain-Repo später gesammelt.
+
+## FIX-10 – Matrixdarstellung (2026-12-02)
+
+- Korrigierte Ursachenanalyse: Profilanzeige statt available ist beabsichtigte Präsentation und kein nachgewiesener Bewertungs-/Delta-Fehler. Fachstatus und Profile bleiben in JSON getrennt. Externe Excel-/LLM-Auswertung kann aggregierte Profile oder Farben missinterpretieren.
+- Nutzer genehmigt Variante C und alle acht Lösungsansätze: Hauptmatrix mit Profilanzeige beibehalten, Prüfstand auf 17 Spalten erweitern, produktbezogene Profile und Evidenzreferenzen aus final.json, PoE/PoDL-Einzelstatus, technologiespezifische Legenden, isolierte Darstellungsfunktionen, DE/EN, JSON-Excel-Abgleich. Keine neuen Blätter/Status, keine Änderung der fachlichen Gates/Delta-Logik.
+- Base 972858cb (FIX-09) wegen widersprüchlichem main-Lesestand; keine main-Schreibaktion. Prüfplan docs/qa/fix-10-test-plan.md. Ist-Tests und Merge separat dokumentieren.

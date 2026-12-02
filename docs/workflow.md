@@ -78,14 +78,14 @@ Output je Runde:
 - comparison.json: Vergleich einschließlich unveränderter Einträge;
 - changes.json: ausschließlich unverändert herausgefiltert; unklare Vergleiche bleiben erhalten (FIX-05);
 - open_coverage.json mit abgeleitetem work_state, Snapshotzuständen und Blocker je offener Coverage; problems.json und quality_report.md mit konsistenter Arbeitsdiagnose (FIX-06);
-- market_intelligence.xlsx mit Matrixansichten und Prüfstand;
+- market_intelligence.xlsx mit Matrixansichten und Prüfstand (FIX-10: APL-Profilanzeige unverändert, getrennt filterbare Fachstatus, Profile, Unternehmen und Prinzipien, produktbezogene Zuordnungen und Evidenzreferenzen; PoE/PoDL-Einzelstatus je Coverage-ID; technologiespezifische Legenden; keine zusätzliche Matrix);
 - manifest.json mit Input-/Outputhashes und noch offenen Exportprüfungen.
 
 Vorhandene Outputs werden nicht überschrieben. Vorhandene identische Artefakte können gelesen werden; ein neuer Stand benötigt eine neue Runde.
 
 ## 6. Excel separat abnehmen
 
-Der Writer prüft gültige XML-Zeichen und Blattnamen; die Pipeline parst die XML-Dateien. Dies ist noch keine unabhängige Excel-Kompatibilitätsprüfung.
+Der Writer prüft gültige XML-Zeichen und Blattnamen; die Pipeline parst die XML-Dateien. Dies ist noch keine unabhängige Excel-Kompatibilitätsprüfung. FIX-10: unabhängige Tests gleichen Status, Profile, Produkt-/Evidenzreferenzen und Farb-/Zellanzeige mit final.json ab. Bei Mehrfachprofilen Excel-Enthält-Filter verwenden. Excel ist kein operativer Eingabe-/Bewertungsspeicher; keine fachlichen Claims aus Farben ableiten. Visuelle Abnahme bleibt separat.
 
 ```python
 from pathlib import Path
