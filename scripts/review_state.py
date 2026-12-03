@@ -1,7 +1,7 @@
 """Review records are assertions by identified reviewers, not automatic fact discovery."""
 import copy
 from contracts import Problem, COMMON_CHECKS, VERIFY_CHECKS, validate_contract,valid_time,valid_date,STATUSES
-from source_weighting import validate_assessments,assess_decision
+from source_weighting import validate_assessments,assess_decision,source_access_ok
 from temporal_validation import purposes,actual_event_supported,event_interval,classify_temporal_gap
 
 def _active(reviews):
@@ -176,7 +176,7 @@ def derive_work_state(cov:dict,complete:bool,searched:bool)->str:
     return "unknown"
 
 
-def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,list[Problem]]:
+def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict,*,attested=False)->tuple[dict,list[Problem]]:
     problems=validate_reviews(run,snapshot,{"research_sha256":reviews.get("snapshot_sha256")},reviews,catalog)
     active={(d["target_type"],d["target_id"]):d for d in _active(reviews)} if not any(p.code.startswith("E_") for p in problems) else {}
     candidates={x["candidate_id"]:x for x in snapshot["candidates"]}
@@ -184,6 +184,10 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
     searches={x["search_id"]:x for x in snapshot["searches"]}
     policy=run["review_policy"];kind=reviews.get("review_kind")
     policy_ok=policy=="self_allowed" or (policy=="human_required" and kind=="human") or (policy=="independent_required" and kind in {"independent_ai","human"})
+    strict = run.get("restrictions_version") == 1
+    if strict and kind in ("human", "independent_ai") and not attested:
+        policy_ok = False
+        problems.append(Problem("W_REVIEW_ORIGIN", "reviews", "Reviewer signature or independent identity unconfirmed"))
     if not policy_ok:problems.append(Problem("W_REVIEW_POLICY","reviews","Required reviewer independence not met"))
     ethernet=run["route_id"]=="ethernet"
     gates={}
@@ -193,7 +197,7 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
             required={e["evidence_id"] for e in evidence.values() if e["candidate_id"]==owner
                       and e["relationship"]=="contradicts" and (criterion is None or criterion in e.get("supports_fields",[]))}
             historic=d["target_type"]=="historical_candidate"
-            gates[key]=assess_decision(d,evidence,sources,required,as_of=run["baseline_as_of"] if historic else run["current_as_of"],historical=historic)
+            gates[key]=assess_decision(d,evidence,sources,required,as_of=run["baseline_as_of"] if historic else run["current_as_of"],historical=historic,strict=strict)
         return gates[key]
     def released_profiles(c,d):
         if ethernet:return gate(d,c["candidate_id"])["profiles"]
@@ -202,10 +206,7 @@ def derive_final(run:dict,snapshot:dict,reviews:dict,catalog:dict)->tuple[dict,l
         return []
     def evidence_ready(e):
         s=sources[e["source_id"]]
-        if s["access_state"]!="retrieved" or not s["source_type"].startswith("official_"):return False
-        if e["pdf_visual_check"] not in {"passed","not_applicable"}:return False
-        pdf_required=".pdf" in str(s.get("url","")).lower() or e.get("pdf_required") is True
-        return not pdf_required or e["pdf_visual_check"]=="passed"
+        return s["source_type"].startswith("official_") and source_access_ok(s,e,strict)
     def claim_ok(c,d):
         if not d or d.get("outcome")!="approved" or not policy_ok:return False
         checks=d.get("checks",{});required=set(COMMON_CHECKS)

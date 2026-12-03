@@ -14,3 +14,5 @@ Original-Baselines, eingefrorene Snapshots und vorhandene Outputs nicht übersch
 `ethernet` ist im Python-Workflow ausführbar. `verification` ist fachlich definiert; produktiver Baseline-02-Import und `build` dieser Route fehlen; `validate` kann strukturierte Verifikationsdaten prüfen. Keine fertige Verifikationsausgabe behaupten oder durch Umbenennen der Route erzwingen.
 
 Abschluss: Dateipfade, bearbeiteter/noch offener Umfang, tatsächliche Reviewart, technische Prüfungen und fachlicher Freigabestand getrennt nennen. Die Enterprise-Erprobung ist noch offen. Für Codeänderungen: `python -m unittest discover -s tests -v`; Tests sind kein Herstellerbeleg.
+
+Für neue operative Läufe gelten die DEV-03-Regeln in docs/workflow.md. Beauftragte Run-ID bei Schreibbefehlen übergeben. Sichtzugriff und Herkunft bei der konkreten Fundstelle dokumentieren. Unbestätigte externe Reviews offenlassen.

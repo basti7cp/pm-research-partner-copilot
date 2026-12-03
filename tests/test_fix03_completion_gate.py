@@ -35,7 +35,7 @@ class CompletionGateTests(unittest.TestCase):
             "approval_state": "legacy_unreviewed"}]})
 
     def cmd(self, op, *args, expected=0):
-        p = subprocess.run([sys.executable, str(ROOT / "scripts/run_pipeline.py"), op,
+        p = subprocess.run([sys.executable, str(ROOT / "scripts/run_pipeline.py"), op,"--technical-test",
                             "--run-dir", str(self.rd), "--catalog", str(self.cat_path),
                             "--baselines", str(self.registry), *args],
                            capture_output=True, text=True, encoding="utf-8",

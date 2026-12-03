@@ -20,7 +20,7 @@ class Preflight:
   if not condition:raise AssertionError(label)
   self.records.append({'check':label,'result':'passed'})
  def cli(self,rd,op,*extra,registry=None,expected=0):
-  args=[sys.executable,str(ROOT/'scripts/run_pipeline.py'),op,'--run-dir',str(rd),*extra]
+  args=[sys.executable,str(ROOT/'scripts/run_pipeline.py'),op,'--technical-test','--run-dir',str(rd),*extra]
   if registry:args+=['--baselines',str(registry)]
   p=subprocess.run(args,cwd=ROOT,capture_output=True,text=True)
   self.check(f'{rd.name}: {op} {" ".join(extra)} exits {expected}',p.returncode==expected)

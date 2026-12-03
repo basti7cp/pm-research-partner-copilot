@@ -6,15 +6,15 @@ Für neue Rechercheläufe legt Copilot den geklärten Auftrag als `request.json`
 
 ```bash
 python scripts/run_pipeline.py define --run-dir data/runs/apl-coriolis-demo --check-only
-python scripts/run_pipeline.py define --run-dir data/runs/apl-coriolis-demo
-python scripts/run_pipeline.py init --run-dir data/runs/apl-coriolis-demo
+python scripts/run_pipeline.py define --run-dir data/runs/apl-coriolis-demo --run-id apl-coriolis-demo
+python scripts/run_pipeline.py init --run-dir data/runs/apl-coriolis-demo --run-id apl-coriolis-demo
 ```
 
-Der erste Befehl prüft ohne Ausgabe einer Datei. Der zweite erzeugt einmalig die geprüfte `run.json`. Bei einem Fehler endet die Auftragsprüfung mit Exit 1. Bei erfolgreichem Preflight sind noch alle Recherchepositionen offen. Bereits initialisierte Läufe über ihren bisherigen Einstieg wiederaufnehmen.
+Der erste Befehl prüft ohne Ausgabe einer Datei. Der zweite erzeugt einmalig die geprüfte `run.json`. Bei einem Fehler endet die Auftragsprüfung mit Exit 1. Bei erfolgreichem Preflight sind noch alle Recherchepositionen offen. Für operative Schreibbefehle die beauftragte ID als --run-id angeben. Regeln für neue Läufe und den lesenden Zugriff auf Altstände stehen im Abschnitt DEV-03 unten.
 
 Run-ID, Route, Laufart, aktueller Stichtag, Reviewpolicy, Ausführungskontext und gelesene Dateien sind Pflichtfelder. Teilmengen je Scope-Dimension als explizite ID-Liste angeben. Ohne Vorgabe gelten Katalogunternehmen und -kategorien sowie die Standardtechnologien der Route. Die Standardsprache kommt aus dem Routing. Bei mehreren passenden Baselines muss der Auftrag die Auswahl per ID oder eindeutigem Stichtag eingrenzen. Bei widersprüchlichen Angaben ist Klärung erforderlich. Der Baseline-Status bleibt der des Registers.
 
-`parameter_sources` dokumentiert die Herkunft der Auftragsparameter. Die Pipeline bindet die Request-Datei, die Originalbaseline, den Katalog und die gelesenen Regeldateien an ihre SHA256-Werte. Die deklarierte Leseliste muss die Pflichtdateien der Route enthalten. Sie dokumentiert die Angabe des Bearbeiters über den Lesevorgang. Technische Fixtures und bestehende manuell angelegte Läufe können weiterhin direkt über `init` verwendet werden.
+`parameter_sources` dokumentiert die Herkunft der Auftragsparameter. Die Pipeline bindet die Request-Datei, die Originalbaseline, den Katalog und die gelesenen Regeldateien an ihre SHA256-Werte. Die deklarierte Leseliste muss die Pflichtdateien der Route enthalten. Sie dokumentiert die Angabe des Bearbeiters über den Lesevorgang. Technische Fixtures werden explizit mit --technical-test ausgeführt. Historische Auftragsdaten lassen sich mit inspect ansehen.
 
 ## 2. Initialisieren und importieren
 
@@ -120,3 +120,20 @@ Stichtagsbindung: final.json enthält baseline_id, baseline_as_of und current_as
 FIX-11: Build erzeugt report_metrics.json mit denselben Kennzahlen wie Management Summary und Prüfbericht; Manifest enthält Hash. Vergleiche in comparison.json bleiben vollständig, changes.json und Change-Log enthalten auch unclear, aber kein unchanged. Sortierung und Lokalisierung im Excel ändern keine fachliche Delta-Freigabe. Alt-/Neuquellen getrennt aus geprüftem Baseline-Objekt und final. Unabhängige XLSX-Prüfung und visuelle Abnahme getrennt, kein Nachweis echter Herstellerrecherche. Bei Teilaufträgen tatsächliche Scope-Nenner verwenden.
 
 FIX-12: Excel-Export mit individuellen Druckprofilen; Filter und Fixierungen erhalten/erweitert. Layoutwarnungen in problems.json und quality_report.md, Überlänge als expliziter Exportfehler ohne Datenverlust in Quellartefakten. Druckeigenschaften unabhängig mit openpyxl lesen, alle Blätter (inklusive Detailseiten, Legenden, Abschnittsgrenzen, Kopf-/Fußzeilen, lange Werte) anschließend in Excel-Druckvorschau prüfen. Druckvorschau und tatsächlicher Druck hängen von Excel/Schrift/Drucker ab; manuelle Umbrüche können bei Fit-to-page ignoriert werden. Visuelle Prüfung mit identischem Workbook-Hash separat dokumentieren, ursprüngliches Manifest nicht überschreiben. Bei Warnung vollständigen Zellwert oder JSON einsehen, keine fachliche Neubewertung aus Layout. Keine echte Recherche.
+
+## DEV-03 · Technische Anforderungen
+
+- Operative Aufträge liegen in `data/runs/<run_id>/`. Die beauftragte ID beim Schreiben zusätzlich mit `--run-id` übergeben (define, init, import-legacy, freeze, build). Beim lesenden define --check-only darf ein Beispielordner verwendet werden. Umgeleitete Laufpfade, Arbeitsdateien und Rundenziele werden geprüft. Die Kontrolle betrifft die CLI in einem vom Betreiber kontrollierten Arbeitsverzeichnis. Für fremde Editorwerkzeuge und gleichzeitige externe Änderungen der Verzeichnisstruktur gelten die Rechte des Betriebssystems.
+- Unter `execution_context.capabilities` stehen web, pdf_visual, python und write mit `state` (available/unavailable/unchecked) und `basis` (Begründung). Fehlende Einträge erhalten unchecked. Die Startangabe ist eine dokumentierte Beobachtung. Eine spätere erfolgreiche Einzelprüfung im Snapshot kann einen inzwischen geänderten Zugang dokumentieren.
+- Bei erforderlicher oder behaupteter PDF-Sichtprüfung im Beleg `access_method: page_view`, konkrete Seite/Tabelle in `locator` und Herkunft der Beobachtung in `view_basis` erfassen. Bei Textauszug `access_method: text_only` verwenden. Der Einzelbeleg muss zur Variante und zum jeweiligen Stichtag passen. Ein Widerspruch sperrt die Nutzung als entscheidender Beleg. Eine andere Quelle kann als eigene Evidenz bewertet und die ungeeignete als Kontext geführt werden. Dieselbe Zugangsregel gilt für beide Routen. Ein dokumentierter Sichtzugang ist kein unabhängig gemessener Lesevorgang.
+- Für externes Review `execution_context.researcher_identity` bei Auftragsanlage dokumentieren. Der Reviewer prüft die eingefrorene Runde, finalisiert die Reviewdatei und bestätigt deren Bytes separat. Die Pipeline prüft für human/independent_ai eine abgesetzte OpenSSH-Signatur (Namespace `pm-research-review`) unter `reviews/<round>.sig`. Bestätigte Identität und deklarierte Bearbeiteridentität müssen verschieden sein. Unter self_allowed ist review_kind=self ohne Signatur zulässig.
+- Betreiber provisionieren auf dem Prüfhost außerhalb des Agenten-Schreibbereichs `/etc/pm-research-partner/allowed_signers`. Ein Beispielprinzipal ist `human/alice`, gefolgt vom öffentlichen SSH-Schlüssel. Private Schlüssel bleiben beim Reviewer. Keine Schlüssel oder geschützte Identitätsverwaltung werden durch das Projekt installiert. Bei fehlender Vertrauenskonfiguration, fehlendem OpenSSH oder fehlender Signatur bleibt eine externe Freigabe offen. Die organisatorische Zuordnung von Bearbeitern und Prüfern liegt beim Betreiber.
+- Signiert werden die UTF-8-Bytes der Zeile `<SHA256 von run.json> <round-ID> <SHA256 der Reviewdatei>` mit einem abschließenden LF. Beispiel im Bash-Terminal des unabhängigen Prüfers, aus dem Laufordner, nach Prüfung der Dokumente:
+
+```bash
+r=round-001
+printf '%s %s %s\n' "$(sha256sum run.json | cut -d' ' -f1)" "$r" "$(sha256sum "reviews/$r.json" | cut -d' ' -f1)" |
+  ssh-keygen -Y sign -f ~/.ssh/reviewer -n pm-research-review > "reviews/$r.sig"
+```
+
+- Altstände einschließlich ihrer originalen Akten bleiben lesbar (`inspect --run-dir ...`). Die historische Validierung braucht die dazugehörigen unveränderten Regeldateien. Ein neuer operativer Export benötigt einen DEV-03-Auftrag. Für explizite Offline-Fixtures gilt `--technical-test` mit Oberfläche `offline-python-acceptance`. Ihre simulierten Fachentscheidungen sind im Workbook gekennzeichnet. Final und Manifest führen release_scope=technical_test, das Manifest operational_release=false. Ein solcher Finalstand ist keine operative normalisierte Baseline.

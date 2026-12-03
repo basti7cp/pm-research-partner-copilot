@@ -15,7 +15,7 @@ class PipelineV2Tests(unittest.TestCase):
           'baseline_id':self.run['baseline_id'],'route_id':'ethernet','as_of':'2026-06-29','original_path':str(self.original),
           'original_sha256':self.run['baseline_sha256'],'normalized_path':None,'approval_state':'legacy_unreviewed'}]})
     def cmd(self,op,*extra,expected=0):
-        p=subprocess.run([sys.executable,str(ROOT/'scripts/run_pipeline.py'),op,'--run-dir',str(self.rd),'--catalog',str(self.catalog),'--baselines',str(self.registry),*extra],capture_output=True,text=True)
+        p=subprocess.run([sys.executable,str(ROOT/'scripts/run_pipeline.py'),op,'--technical-test','--run-dir',str(self.rd),'--catalog',str(self.catalog),'--baselines',str(self.registry),*extra],capture_output=True,text=True)
         self.assertEqual(expected,p.returncode,p.stdout+p.stderr);return p
     def test_import_has_no_side_effect(self):
         p=subprocess.run([sys.executable,'-c',"import sys;sys.path.insert(0,'scripts');import run_pipeline;print('IMPORTED')"],cwd=ROOT,capture_output=True,text=True)
