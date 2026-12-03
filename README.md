@@ -22,14 +22,15 @@ python -m unittest discover -s tests -v
 python scripts/run_pipeline.py --help
 ```
 
-Den Laufauftrag zuerst als `data/runs/<id>/run.json` anlegen. Anleitung und Beispielgenerator: [docs/workflow.md](docs/workflow.md).
+Für neue operative Läufe den geklärten Auftrag unter `data/runs/<id>/request.json` ablegen. Anleitung und Beispielgenerator: [docs/workflow.md](docs/workflow.md).
 
 ```bash
-python scripts/run_pipeline.py init --run-dir data/runs/baseline01-audit
-python scripts/run_pipeline.py import-legacy --run-dir data/runs/baseline01-audit --input data/baselines/original/ausgangsmatrix-01.xlsx --format baseline01
-python scripts/run_pipeline.py freeze --run-dir data/runs/baseline01-audit --round round-001
+python scripts/run_pipeline.py define --run-id baseline01-audit --run-dir data/runs/baseline01-audit
+python scripts/run_pipeline.py init --run-id baseline01-audit --run-dir data/runs/baseline01-audit
+python scripts/run_pipeline.py import-legacy --run-id baseline01-audit --run-dir data/runs/baseline01-audit --input data/baselines/original/ausgangsmatrix-01.xlsx --format baseline01
+python scripts/run_pipeline.py freeze --run-id baseline01-audit --run-dir data/runs/baseline01-audit --round round-001
 python scripts/run_pipeline.py validate --run-dir data/runs/baseline01-audit --round round-001
-python scripts/run_pipeline.py build --run-dir data/runs/baseline01-audit --round round-001 --allow-partial
+python scripts/run_pipeline.py build --run-id baseline01-audit --run-dir data/runs/baseline01-audit --round round-001 --allow-partial
 ```
 
 Diese Befehle erzeugen nach Legacy-Import ausschließlich einen Entwurf. Die Pipeline führt keine Webrecherche durch. Ein menschlicher oder KI-Prüfer muss Quellen tatsächlich prüfen und seine Entscheidungen in der passenden Reviewdatei erfassen.

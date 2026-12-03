@@ -12,6 +12,7 @@ from pathlib import Path
 from contracts import Problem,load_catalog,validate_contract,expected_keys,STATUSES
 from storage import read_json,write_json_atomic,sha256_file
 from import_legacy import initial_research,import_legacy_csv,import_baseline01_xlsx,reconstruction_draft
+from restrictions import check_artifact_paths, check_run_path, review_attested
 from request_definition import resolve_request
 from snapshots import freeze_round,verify_round,round_paths
 from review_state import validate_reviews,derive_final
@@ -31,6 +32,24 @@ def context(args):
     rp=rd/"run.json"
     if args.run and Path(args.run).name!="run.json":raise ValueError("Run filename must be run.json")
     run=read_json(rp);catalog=load_catalog(Path(args.catalog))
+    strict = run.get("restrictions_version") == 1
+    technical = args.technical_test
+    if strict:
+        if technical or "request_ref" not in run:
+            raise ValueError("E_RUN_MODE: operational run requires a bound request")
+        check_run_path(rd, run["run_id"])
+        if args.command != "validate" and args.run_id != run["run_id"]:
+            raise ValueError("E_RUN_PATH: --run-id must identify the assigned operational run")
+    elif technical:
+        if run.get("execution_context", {}).get("surface") != "offline-python-acceptance" or "request_ref" in run:
+            raise ValueError("E_RUN_MODE: synthetic fixture required")
+        if rd.absolute() != rd.resolve():
+            raise ValueError("E_RUN_PATH: redirected fixture directory")
+    elif args.command != "validate":
+        raise ValueError("E_RUN_MODE: historical run is read-only; define a new operational request")
+    else:
+        print("Historischer Regelstand: Fähigkeiten und Reviewherkunft damals nicht erfasst.")
+    check_artifact_paths(rd, getattr(args, "round", None))
     init_receipt=rd/'init.receipt.json'
     if init_receipt.exists():
         if read_json(init_receipt).get('run_sha256')!=sha256_file(rp):raise ValueError('E_ORIGINAL_HASH: run changed after initialization')
@@ -38,7 +57,7 @@ def context(args):
         raise ValueError('E_ORIGINAL_HASH: init receipt missing; incomplete initialization or unregistered run')
     request = rd / "request.json"
     if "request_ref" in run or request.exists():
-        if run != resolve_request(request, run["created_at"]):
+        if run != resolve_request(request, run["created_at"], restrictions=strict):
             raise ValueError("E_ORIGINAL_HASH: request or derived run changed")
         if Path(args.baselines).resolve() != ROOT / read_json(ROOT / "prompts/routing.json")["baseline_registry_path"]:
             raise ValueError("Request-bound runs require the registered baseline file")
@@ -70,7 +89,10 @@ def reviewed(rd,run,catalog,round_id):
     if v.get("snapshot_ref") not in {sp.name,str(Path("snapshots")/sp.name)}:
         problems.append(Problem("E_SNAPSHOT_HASH","reviews.snapshot_ref","Wrong snapshot path"))
     if any(p.code.startswith("E_") for p in problems):return None,problems,vhash,snapshot
-    final,derived=derive_final(run,snapshot,v,catalog)
+    if vhash and sha256_file(vp) != vhash:
+        raise ValueError("Review changed while reading")
+    attested = run.get("restrictions_version") == 1 and review_attested(run,rd,round_id,v,vhash)
+    final,derived=derive_final(run,snapshot,v,catalog,attested=attested)
     return final,problems+derived,vhash,snapshot
 
 def baseline_state(baseline,run,catalog):
@@ -78,7 +100,7 @@ def baseline_state(baseline,run,catalog):
         p=_root_path(baseline["normalized_path"])
         if not baseline.get("normalized_sha256") or sha256_file(p)!=baseline["normalized_sha256"]:raise ValueError("E_ORIGINAL_HASH: normalized baseline changed")
         state=read_json(p)
-        if (baseline.get("approval_state")!="approved" or not isinstance(state,dict)
+        if ((isinstance(state, dict) and state.get("release_scope") == "technical_test") or baseline.get("approval_state")!="approved" or not isinstance(state,dict)
             or state.get("schema_version")!="1.0" or state.get("route_id")!=run["route_id"]
             or state.get("content_release")!="approved" or state.get("coverage_complete") is not True
             or state.get("technical_validation")!="passed"):
@@ -124,11 +146,23 @@ def baseline_state(baseline,run,catalog):
        "sources":[],"evidence":[],"criteria":[]}
 
 def execute(args):
+    if args.command == "inspect":
+        rd = Path(args.run_dir)
+        run = read_json(rd / "run.json")
+        version = run.get("restrictions_version")
+        print(json.dumps({"run_id": run["run_id"], "restrictions_version": version,
+                          "provenance": "recorded under DEV-03" if version == 1 else "damals nicht erfasst",
+                          "execution_context": run.get("execution_context", {})}, ensure_ascii=False))
+        return 0
     if args.command == "define":
         rd = Path(args.run_dir)
         run = resolve_request(rd / "request.json", datetime.now(timezone.utc).isoformat())
         count = len(expected_keys(run, {}))
         if not args.check_only:
+            check_run_path(rd, run["run_id"])
+            if args.run_id != run["run_id"]:
+                raise ValueError("E_RUN_PATH: --run-id must identify the assigned operational run")
+            check_artifact_paths(rd)
             if any((rd / name).exists() for name in ("research.json", "init.receipt.json")):
                 raise ValueError("Run directory already initialized")
             write_json_atomic(rd / "run.json", run)
@@ -173,6 +207,7 @@ def execute(args):
         print(render_quality(run,final,problems));return 1
     if not final["coverage_complete"] and not args.allow_partial:
         print(render_quality(run,final,problems,snapshot=snapshot));return 2
+    final["release_scope"] = "technical_test" if args.technical_test else "operational"
     old=baseline_state(baseline,run,catalog)
     changes,cp=compare_final(old,final,run);problems+=cp
     if any(p.code.startswith("E_") for p in problems):print(render_quality(run,final,problems));return 1
@@ -210,6 +245,9 @@ def execute(args):
            "exporter_version":"1.0","created_at":datetime.now(timezone.utc).isoformat(),"output_hashes":outputs,
            "technical_data_validation":"passed","xml_package_check":"passed","print_layout_version":"1.0","layout_warning_count":sum(x["code"]=="W_LAYOUT_OVERFLOW" for x in layout),"independent_excel_validation":"not_run",
            "visual_excel_validation":"not_run","export_release":"pending_independent_and_visual_checks","content_release":final["content_release"]}
+        manifest["restrictions_version"] = run.get("restrictions_version")
+        manifest["release_scope"] = final["release_scope"]
+        manifest["operational_release"] = final["release_scope"] == "operational" and final["content_release"] == "approved"
         write_json_atomic(temp/"manifest.json",manifest)
         os.rename(temp,target)
     finally:
@@ -220,12 +258,17 @@ def execute(args):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="command",required=True)
+    inspect = sub.add_parser("inspect",help="Read stored run metadata without granting a new release")
+    inspect.add_argument("--run-dir",required=True)
     define = sub.add_parser("define", help="Resolve request.json and create run.json")
     define.add_argument("--run-dir", required=True)
+    define.add_argument("--run-id",help="Assigned operational run ID for writes")
     define.add_argument("--check-only", action="store_true", help="Validate without writing")
     for op in ["init","import-legacy","freeze","validate","build"]:
         p=sub.add_parser(op);g=p.add_mutually_exclusive_group(required=True)
         g.add_argument("--run-dir");g.add_argument("--run")
+        p.add_argument("--run-id",help="Assigned operational run ID for writes")
+        p.add_argument("--technical-test",action="store_true",help="Run synthetic offline fixtures only")
         p.add_argument("--catalog",default=str(ROOT/"config/catalog.json"));p.add_argument("--baselines",default=str(ROOT/"config/baselines.json"))
         if op in {"freeze","validate","build"}:p.add_argument("--round",required=True)
         if op=="import-legacy":p.add_argument("--input",required=True);p.add_argument("--format",choices=["baseline01","csv"],required=True)

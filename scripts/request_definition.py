@@ -1,6 +1,7 @@
 """Resolve a structured research request against the active project registers."""
 from pathlib import Path
 
+from restrictions import capability_record
 from contracts import validate_contract
 from import_legacy import initial_research
 from storage import read_json, sha256_file
@@ -25,7 +26,7 @@ def file_ref(path):
     return {"path": path, "sha256": sha256_file(project_file(path))}
 
 
-def resolve_request(request_path, created_at):
+def resolve_request(request_path, created_at, *, restrictions=True):
     request_hash = sha256_file(request_path)
     request = read_json(request_path)
     if sha256_file(request_path) != request_hash:
@@ -95,6 +96,12 @@ def resolve_request(request_path, created_at):
                baseline_sha256=baseline["original_sha256"], catalog_ref=file_ref(catalog_path),
                instruction_refs=[file_ref(p) for p in paths],
                request_ref={"path": "request.json", "sha256": request_hash}, parameter_sources=origins)
+    if restrictions:
+        identity = context.get("researcher_identity")
+        if identity is not None and (not isinstance(identity, str) or not identity.strip()):
+            raise ValueError("Invalid researcher_identity")
+        run["restrictions_version"] = 1
+        run["execution_context"] = {**context, "capabilities": capability_record(context)}
     errors = validate_contract(run, initial_research(run, catalog), catalog)
     if errors:
         raise ValueError("; ".join(f"{e.path}: {e.message}" for e in errors))

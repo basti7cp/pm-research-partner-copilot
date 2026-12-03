@@ -1,5 +1,6 @@
 """Derived Excel views; never use workbook colors as the data source."""
 from xlsx_writer import write_xlsx
+from source_weighting import source_access_ok
 from excel_layout import apply_layout
 import json
 from report_metrics import compute_report_metrics, delta_sort_key, delta_priority, confirmed_product, display_status
@@ -372,6 +373,8 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict,*,ba
     label="ENTWURF – NICHT FINAL FREIGEGEBEN" if draft else "FACHLICH FREIGEGEBEN – technische Exportabnahme separat"
     en=run.get("language")=="en"
     if en:label="DRAFT – NOT RELEASED" if draft else "CONTENT APPROVED – export verification separate"
+    if final.get("release_scope") == "technical_test":
+        label = ("SYNTHETIC TEST · " if en else "SYNTHETISCHER TEST · ") + label
     def cell(co,pr,t):return lookup.get("|".join((co,pr,t)),{})
     for name,selected in [("Ethernet-APL Matrix",[t for t in techs if t=="ethernet_apl"]),
                           ("PoE-PoDL Matrix",[t for t in techs if t in {"poe","podl"}])]:
@@ -410,7 +413,11 @@ def build_report_sheets(run:dict,final:dict,changes:list[dict],catalog:dict,*,ba
         if not rows:rows=[{}]
         for a in rows:
             resolution=a.get("resolution") or {}
-            erows.append([e["evidence_id"],e["candidate_id"],s["source_id"],s["title"],s.get("url"),e["locator"],e["claim_scope"],e["relationship"],s.get("revision_date"),s.get("retrieved_at"),e["pdf_visual_check"],
+            pdf_result = e["pdf_visual_check"]
+            if run.get("restrictions_version") == 1 and pdf_result == "passed":
+                pdf_result = " · ".join([("passed" if source_access_ok(s,e,True) else "open"), str(e.get("access_method") or "unknown"),
+                                         str(e.get("view_basis") or "undocumented")])
+            erows.append([e["evidence_id"],e["candidate_id"],s["source_id"],s["title"],s.get("url"),e["locator"],e["claim_scope"],e["relationship"],s.get("revision_date"),s.get("retrieved_at"),pdf_result,
                 s["source_type"],s["access_state"],a.get("decision_id"),a.get("target_type"),a.get("target_id"),a.get("usage","unassessed"),
                 a.get("requested_fields",[]),a.get("effective_fields",[]),a.get("effective_profiles",[]),a.get("review_confidence"),a.get("target_released"),
                 a.get("scope_matches"),a.get("authenticity_checked"),a.get("direct_claim"),a.get("reason"),

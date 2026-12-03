@@ -93,6 +93,8 @@ def _run_reference(run_id):
 def _headers(sheet,run,final):
     en=run.get("language")=="en"
     status=("CONTENT APPROVED – export checks separate" if en else "FACHLICH FREIGEGEBEN – Exportprüfung separat") if final.get("content_release")=="approved" else ("DRAFT – NOT RELEASED" if en else "ENTWURF – NICHT FINAL FREIGEGEBEN")
+    if final.get("release_scope") == "technical_test":
+        status = ("SYNTHETIC TEST · " if en else "SYNTHETISCHER TEST · ") + status
     header="&L&K"+BRAND_BLUE+"PM Research Partner&C"+_header_literal(sheet["name"])+"&R"+("As of: " if en else "Stand: ")+_header_literal(run["current_as_of"])
     footer="&L"+status+"&C Run: "+_header_literal(_run_reference(run["run_id"]))+"&R"+("Page " if en else "Seite ")+"&P / &N"
     return header,footer

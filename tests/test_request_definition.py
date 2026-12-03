@@ -11,18 +11,20 @@ EXAMPLE = ROOT / "examples/request-definition/request.json"
 
 class RequestDefinitionTests(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
+        (ROOT / "data/runs").mkdir(exist_ok=True)
+        temp = tempfile.TemporaryDirectory(dir=ROOT / "data/runs")
         self.addCleanup(temp.cleanup)
         self.directory = Path(temp.name)
         self.request = json.loads(EXAMPLE.read_text())
         self.save()
 
     def save(self):
+        self.request["run_id"] = self.directory.name
         (self.directory / "request.json").write_text(json.dumps(self.request))
 
     def cli(self, op, *args, expected=0):
         result = subprocess.run([sys.executable, str(ROOT / "scripts/run_pipeline.py"),
-                                 op, "--run-dir", str(self.directory), *args],
+                                 op, "--run-dir", str(self.directory), "--run-id", self.directory.name, *args],
                                 capture_output=True, text=True)
         self.assertEqual(expected, result.returncode, result.stderr)
         self.assertNotIn("Traceback", result.stderr)
@@ -76,3 +78,19 @@ class RequestDefinitionTests(unittest.TestCase):
                 self.save()
                 self.cli("define", expected=1)
                 self.assertFalse((self.directory / "run.json").exists())
+
+    def test_assigned_id_required_before_operational_write(self):
+        self.cli("define", "--run-id", "different-run", expected=1)
+        self.assertFalse((self.directory / "run.json").exists())
+        self.cli("define")
+        self.cli("init", "--run-id", "different-run", expected=1)
+        self.assertFalse((self.directory / "research.json").exists())
+        self.cli("init", "--technical-test", expected=1)
+
+    def test_legacy_inspection_requires_no_live_rules(self):
+        path = self.directory / "run.json"
+        path.write_text(json.dumps({"run_id": "old-run", "execution_context": {}}))
+        result = subprocess.run([sys.executable, str(ROOT / "scripts/run_pipeline.py"), "inspect",
+                                 "--run-dir", str(self.directory)], capture_output=True, text=True, check=True)
+        self.assertEqual("damals nicht erfasst", json.loads(result.stdout)["provenance"])
+        self.cli("freeze", "--round", "round-001", expected=1)

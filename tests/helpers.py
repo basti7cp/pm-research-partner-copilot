@@ -16,7 +16,7 @@ def run_fixture(company_ids=None, principle_ids=None, technology_ids=None):
       "scope":{"company_ids":COMPANIES if company_ids is None else company_ids,
                "principle_ids":PRINCIPLES if principle_ids is None else principle_ids,
                "technology_ids":["ethernet_apl","poe","podl"] if technology_ids is None else technology_ids},
-      "instruction_refs":[],"baseline_sha256":"0"*64,"rule_version":"1.0","execution_context":{},
+      "instruction_refs":[],"baseline_sha256":"0"*64,"rule_version":"1.0","execution_context":{"surface":"offline-python-acceptance"},
       "review_policy":"self_allowed","created_at":"2026-10-19T14:00:00Z"}
 def empty_research(run, catalog):
     from contracts import expected_keys

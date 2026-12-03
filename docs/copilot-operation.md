@@ -74,7 +74,7 @@ run = {
               "technology_ids": ["ethernet_apl"]},
     "catalog_ref": {"path": "config/catalog.json", "sha256": digest("config/catalog.json")},
     "instruction_refs": [{"path": p, "sha256": digest(p)} for p in files],
-    "execution_context": {"surface": "local-python-technical-smoke", "model": None},
+    "execution_context": {"surface": "offline-python-acceptance", "model": None},
     "review_policy": "self_allowed",
     "created_at": datetime.now(timezone.utc).isoformat(),
 }
@@ -87,10 +87,10 @@ print(run_dir)
 Danach im Repository-Stamm:
 
 ```bash
-python scripts/run_pipeline.py init --run-dir data/runs/copilot-technical-smoke-2026-10-19
-python scripts/run_pipeline.py freeze --run-dir data/runs/copilot-technical-smoke-2026-10-19 --round round-001
-python scripts/run_pipeline.py validate --run-dir data/runs/copilot-technical-smoke-2026-10-19 --round round-001
-python scripts/run_pipeline.py build --run-dir data/runs/copilot-technical-smoke-2026-10-19 --round round-001 --allow-partial
+python scripts/run_pipeline.py init --technical-test --run-dir data/runs/copilot-technical-smoke-2026-10-19
+python scripts/run_pipeline.py freeze --technical-test --run-dir data/runs/copilot-technical-smoke-2026-10-19 --round round-001
+python scripts/run_pipeline.py validate --technical-test --run-dir data/runs/copilot-technical-smoke-2026-10-19 --round round-001
+python scripts/run_pipeline.py build --technical-test --run-dir data/runs/copilot-technical-smoke-2026-10-19 --round round-001 --allow-partial
 ```
 
 Erwartung: genau eine offene Coverage-ID, keine behauptete abgeschlossene Suche, keine erfundene Reviewidentität und ein als Entwurf gekennzeichnetes Excel. Dies ist ein technischer Starttest, keine erledigte Baselineprüfung. Ohne `--allow-partial` erwartet `build` bei offenem Stand Exit 2. Vorhandene Outputs nicht überschreiben; einen neuen Lauf oder eine neue gültige Runde verwenden.

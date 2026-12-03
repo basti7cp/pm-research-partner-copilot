@@ -86,10 +86,14 @@ def validate_assessments(d,candidate,evidence):
     return problems
 
 
-def source_access_ok(source,e):
+def source_access_ok(source,e,strict=False):
     if source.get("access_state")!="retrieved":return False
     if e.get("pdf_visual_check") not in {"passed","not_applicable"}:return False
     pdf_required=".pdf" in str(source.get("url","")).lower() or e.get("pdf_required") is True
+    if strict and (pdf_required or e["pdf_visual_check"] == "passed"):
+        return (e["pdf_visual_check"] == "passed" and e.get("access_method") == "page_view"
+                and isinstance(e.get("locator"), str) and bool(e["locator"].strip())
+                and isinstance(e.get("view_basis"), str) and bool(e["view_basis"].strip()))
     return not pdf_required or e["pdf_visual_check"]=="passed"
 
 
@@ -100,7 +104,7 @@ def source_eligible(source_type,field,status):
     return True
 
 
-def assess_decision(d,evidence,sources,required_conflicts,as_of=None,historical=False):
+def assess_decision(d,evidence,sources,required_conflicts,as_of=None,historical=False,strict=False):
     """Evaluate declared use per reviewed evidence, not number of sources.
     The caller still enforces target, outcome, review policy and common checks.
     """
@@ -120,7 +124,7 @@ def assess_decision(d,evidence,sources,required_conflicts,as_of=None,historical=
         fields=a["approved_fields"]
         valid=(e["relationship"] in {"anchor","support"}
                and all(a.get(k) is True for k in ("scope_matches","authenticity_checked","direct_claim"))
-               and source_access_ok(src,e)
+               and source_access_ok(src,e,strict)
                and all(source_eligible(src["source_type"],f,status) for f in fields)
                and ("status" not in fields or a.get("status_supported")==status)
                and (as_of is None or not set(fields)-{"event_date"} or evaluate_status_at_date(e,src,a,as_of,status,historical)))
@@ -139,7 +143,7 @@ def assess_decision(d,evidence,sources,required_conflicts,as_of=None,historical=
         refs=set(r["resolution_evidence_ids"]) if r else set()
         matching_fields={f for rid in refs if rid in decisive for f in decisive[rid]["approved_fields"]}
         if (cid in legacy and cid in conflict_ids and r and a and a.get("authenticity_checked") is True
-                and source_access_ok(sources[e["source_id"]],e)
+                and source_access_ok(sources[e["source_id"]],e,strict)
                 and sources[e["source_id"]]["source_type"]!="search_result"
                 and refs and refs.issubset(decisive) and disputed.issubset(matching_fields)):
             resolved.append(cid)
