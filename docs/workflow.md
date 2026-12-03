@@ -2,36 +2,19 @@
 
 ## 1. Laufauftrag erzeugen
 
-Beispiel für einen vollständigen originalerhaltenden Baseline-Audit. Der Code wird aus dem Repository-Stamm ausgeführt und erzeugt keine Marktfreigabe:
+Für neue Rechercheläufe legt Copilot den geklärten Auftrag als `request.json` im neuen Laufordner ab. Ein ausgefülltes Muster steht in `examples/request-definition/request.json`. Das Muster grenzt den Auftrag auf KROHNE × Coriolis × Ethernet-APL ein. Für einen echten Auftrag Werte anpassen und unter `read_paths` die tatsächlich gelesenen Dateien einschließlich optional genutzter Vorlagen angeben.
 
-```python
-import sys
-from pathlib import Path
-sys.path.insert(0, "scripts")
-from storage import read_json, write_json_atomic, sha256_file
-from datetime import datetime, timezone
-catalog = Path("config/catalog.json")
-c = read_json(catalog)
-base = read_json(Path("config/baselines.json"))["baselines"][0]
-run = {
-    "schema_version": "1.0", "run_id": "baseline01-audit",
-    "route_id": "ethernet", "run_kind": "baseline_audit",
-    "baseline_id": base["baseline_id"], "baseline_as_of": base["as_of"],
-    "current_as_of": "2026-10-19", "language": "de",
-    "scope": {"company_ids": list(c["companies"]),
-              "principle_ids": list(c["principles"]),
-              "technology_ids": ["ethernet_apl", "poe", "podl"]},
-    "baseline_sha256": base["original_sha256"], "rule_version": read_json(Path("prompts/routing.json"))["rule_version"],
-    "catalog_ref": {"path": str(catalog), "sha256": sha256_file(catalog)},
-    "instruction_refs": [],
-    "execution_context": {"surface": "local-python", "model": None},
-    "review_policy": "self_allowed",
-    "created_at": datetime.now(timezone.utc).isoformat()
-}
-write_json_atomic(Path("data/runs/baseline01-audit/run.json"), run)
+```bash
+python scripts/run_pipeline.py define --run-dir data/runs/apl-coriolis-demo --check-only
+python scripts/run_pipeline.py define --run-dir data/runs/apl-coriolis-demo
+python scripts/run_pipeline.py init --run-dir data/runs/apl-coriolis-demo
 ```
 
-Abrufdatum für einen tatsächlichen neuen Auftrag bewusst anpassen. Leere instruction_refs sind für diesen isolierten technischen Import zulässig; eine spätere Copilot-Recherche muss ihre tatsächlich gelesenen aktiven Anweisungen referenzieren. catalog_ref bindet die tatsächliche Katalogdatei an den Auftrag.
+Der erste Befehl prüft ohne Ausgabe einer Datei. Der zweite erzeugt einmalig die geprüfte `run.json`. Bei einem Fehler endet die Auftragsprüfung mit Exit 1. Bei erfolgreichem Preflight sind noch alle Recherchepositionen offen. Bereits initialisierte Läufe über ihren bisherigen Einstieg wiederaufnehmen.
+
+Run-ID, Route, Laufart, aktueller Stichtag, Reviewpolicy, Ausführungskontext und gelesene Dateien sind Pflichtfelder. Teilmengen je Scope-Dimension als explizite ID-Liste angeben. Ohne Vorgabe gelten Katalogunternehmen und -kategorien sowie die Standardtechnologien der Route. Die Standardsprache kommt aus dem Routing. Bei mehreren passenden Baselines muss der Auftrag die Auswahl per ID oder eindeutigem Stichtag eingrenzen. Bei widersprüchlichen Angaben ist Klärung erforderlich. Der Baseline-Status bleibt der des Registers.
+
+`parameter_sources` dokumentiert die Herkunft der Auftragsparameter. Die Pipeline bindet die Request-Datei, die Originalbaseline, den Katalog und die gelesenen Regeldateien an ihre SHA256-Werte. Die deklarierte Leseliste muss die Pflichtdateien der Route enthalten. Sie dokumentiert die Angabe des Bearbeiters über den Lesevorgang. Technische Fixtures und bestehende manuell angelegte Läufe können weiterhin direkt über `init` verwendet werden.
 
 ## 2. Initialisieren und importieren
 

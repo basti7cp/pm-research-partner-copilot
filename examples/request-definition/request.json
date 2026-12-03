@@ -1,0 +1,26 @@
+{
+  "run_id": "apl-coriolis-demo",
+  "run_kind": "market_update",
+  "route_id": "ethernet",
+  "scope": {
+    "company_ids": ["krohne"],
+    "principle_ids": ["coriolis"],
+    "technology_ids": ["ethernet_apl"]
+  },
+  "current_as_of": "2026-12-02",
+  "review_policy": "self_allowed",
+  "execution_context": {"surface": "local-python", "model": null},
+  "read_paths": [
+    ".github/copilot-instructions.md",
+    "prompts/system.md",
+    "prompts/routing.json",
+    "prompts/masters/ethernet.md",
+    "config/catalog.json",
+    "config/baselines.json",
+    "knowledge/index.md",
+    "docs/data-contract.md",
+    "docs/implementation-notes.md",
+    "docs/workflow.md",
+    "docs/copilot-operation.md"
+  ]
+}

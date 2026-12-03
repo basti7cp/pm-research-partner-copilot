@@ -12,6 +12,7 @@ from pathlib import Path
 from contracts import Problem,load_catalog,validate_contract,expected_keys,STATUSES
 from storage import read_json,write_json_atomic,sha256_file
 from import_legacy import initial_research,import_legacy_csv,import_baseline01_xlsx,reconstruction_draft
+from request_definition import resolve_request
 from snapshots import freeze_round,verify_round,round_paths
 from review_state import validate_reviews,derive_final
 from compare_matrices import compare_final
@@ -35,6 +36,12 @@ def context(args):
         if read_json(init_receipt).get('run_sha256')!=sha256_file(rp):raise ValueError('E_ORIGINAL_HASH: run changed after initialization')
     elif args.command!='init' or (rd/'research.json').exists():
         raise ValueError('E_ORIGINAL_HASH: init receipt missing; incomplete initialization or unregistered run')
+    request = rd / "request.json"
+    if "request_ref" in run or request.exists():
+        if run != resolve_request(request, run["created_at"]):
+            raise ValueError("E_ORIGINAL_HASH: request or derived run changed")
+        if Path(args.baselines).resolve() != ROOT / read_json(ROOT / "prompts/routing.json")["baseline_registry_path"]:
+            raise ValueError("Request-bound runs require the registered baseline file")
     ref=run.get("catalog_ref")
     if not ref or ref.get("sha256")!=sha256_file(Path(args.catalog)):raise ValueError("E_ORIGINAL_HASH: catalog version missing or changed")
     for ref in run.get("instruction_refs",[]):
@@ -117,6 +124,16 @@ def baseline_state(baseline,run,catalog):
        "sources":[],"evidence":[],"criteria":[]}
 
 def execute(args):
+    if args.command == "define":
+        rd = Path(args.run_dir)
+        run = resolve_request(rd / "request.json", datetime.now(timezone.utc).isoformat())
+        count = len(expected_keys(run, {}))
+        if not args.check_only:
+            if any((rd / name).exists() for name in ("research.json", "init.receipt.json")):
+                raise ValueError("Run directory already initialized")
+            write_json_atomic(rd / "run.json", run)
+        print(f"Preflight OK: {run['route_id']}, {run['baseline_id']}, {count} Coverage-IDs.")
+        return 0
     rd,run,catalog,baseline=context(args)
     if args.command=="init":
         p=rd/"research.json"
@@ -203,6 +220,9 @@ def execute(args):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="command",required=True)
+    define = sub.add_parser("define", help="Resolve request.json and create run.json")
+    define.add_argument("--run-dir", required=True)
+    define.add_argument("--check-only", action="store_true", help="Validate without writing")
     for op in ["init","import-legacy","freeze","validate","build"]:
         p=sub.add_parser(op);g=p.add_mutually_exclusive_group(required=True)
         g.add_argument("--run-dir");g.add_argument("--run")
