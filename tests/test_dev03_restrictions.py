@@ -56,6 +56,7 @@ class RestrictionTests(unittest.TestCase):
             review = {"reviewer_identity": "alice", "review_kind": "human"}
             key = base / "key"
             subprocess.run(["ssh-keygen","-q","-t","ed25519","-N","","-f",str(key)],check=True)
+            key.chmod(0o600)  # OpenSSH requires an owner-only private key.
             trust = base / "allowed_signers"
             trust.write_text("human/alice " + key.with_suffix(".pub").read_text())
             message = rd / "reviews/round-001"
